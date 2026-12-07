@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.lcc.sollib.api.common.registry.SolModContainer;
 import net.lyof.phantasm.block.ModBlockEntities;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.config.ModConfig;
@@ -43,7 +44,7 @@ import java.util.List;
 
 public class Phantasm implements ModInitializer {
 	public static final String MOD_ID = "phantasm";
-    public static final Logger LOGGER = LoggerFactory.getLogger("End's Phantasm");
+	public static final SolModContainer MOD = new SolModContainer("End's Phantasm", MOD_ID);
 
     @Override
 	public void onInitialize() {
@@ -139,13 +140,13 @@ public class Phantasm implements ModInitializer {
 			level = 1;
 
 		if (level == 0)
-			LOGGER.info("[Phantasm] {}", message);
+			MOD.getLogger().info(message);
 		else if (level == 1)
-			LOGGER.warn("[Phantasm] {}", message);
+			MOD.getLogger().warn(message);
 		else if (level == 2)
-			LOGGER.error("[Phantasm] {}", message);
+			MOD.getLogger().error(message);
 		else if (level == 3)
-			LOGGER.debug("[Phantasm] {}", message);
+			MOD.getLogger().debug(message);
 		return message;
 	}
 

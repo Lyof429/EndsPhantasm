@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version '1.9-SNAPSHOT'
+	id 'fabric-loom' version '1.15-SNAPSHOT'
 	id 'maven-publish'
 }
 
@@ -73,6 +73,7 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
 	include(implementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.2")))
+	modImplementation "maven.modrinth:sollib:${project.sollib_version}"
 
 	// Farmer's Delight
 	modCompileOnly "maven.modrinth:farmers-delight-refabricated:${project.farmersdelight_version}"
@@ -84,10 +85,6 @@ dependencies {
 	// EMI
 	modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
 	modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
-
-	modLocalRuntime "maven.modrinth:emi-plus-backport:tbcT7hXz"
-	modLocalRuntime "net.fabricmc:fabric-language-kotlin:1.13.9+kotlin.2.3.10"
-	modLocalRuntime "maven.modrinth:forge-config-api-port:v8.0.3-1.20.1-Fabric"
 
 	// Trinkets
 	modCompileOnly "dev.emi:trinkets:3.7.2"

@@ -1,7 +1,7 @@
 package net.lyof.phantasm.entity.goal;
 
 import net.lyof.phantasm.entity.custom.BehemothEntity;
-import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.Goal;
 
 public class SleepGoal extends Goal {
     public BehemothEntity self;
@@ -11,12 +11,12 @@ public class SleepGoal extends Goal {
     }
 
     @Override
-    public boolean canStart() {
+    public boolean canUse() {
         return !self.isAngry();
     }
 
     @Override
-    public boolean canStop() {
+    public boolean isInterruptable() {
         return self.isAngry();
     }
 

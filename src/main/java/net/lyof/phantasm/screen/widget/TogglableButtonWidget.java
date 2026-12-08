@@ -1,13 +1,13 @@
 package net.lyof.phantasm.screen.widget;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.TexturedButtonWidget;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.function.Supplier;
 
-public class TogglableButtonWidget extends TexturedButtonWidget {
-    public TogglableButtonWidget(int x, int y, int width, int height, int u, int v, Identifier texture, Supplier<Boolean> toggle, PressAction pressAction) {
+public class TogglableButtonWidget extends ImageButton {
+    public TogglableButtonWidget(int x, int y, int width, int height, int u, int v, ResourceLocation texture, Supplier<Boolean> toggle, OnPress pressAction) {
         super(x, y, width, height, u, v, texture, pressAction);
         this.toggled = toggle;
     }
@@ -15,11 +15,11 @@ public class TogglableButtonWidget extends TexturedButtonWidget {
     protected Supplier<Boolean> toggled;
 
     @Override
-    public void drawTexture(DrawContext context, Identifier texture, int x, int y, int u, int v, int hoveredVOffset, int width, int height, int textureWidth, int textureHeight) {
+    public void renderTexture(GuiGraphics context, ResourceLocation texture, int x, int y, int u, int v, int hoveredVOffset, int width, int height, int textureWidth, int textureHeight) {
         if (!this.active) return;
         
         this.setFocused(false);
-        super.drawTexture(context, texture, x, y, this.toggled.get() ? u + this.width : u, v, hoveredVOffset, width, height,
+        super.renderTexture(context, texture, x, y, this.toggled.get() ? u + this.width : u, v, hoveredVOffset, width, height,
                 textureWidth, textureHeight);
     }
 }

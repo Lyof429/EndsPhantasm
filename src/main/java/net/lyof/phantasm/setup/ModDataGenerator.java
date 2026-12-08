@@ -9,11 +9,11 @@ import net.lyof.phantasm.setup.datagen.fabric.*;
 import net.lyof.phantasm.world.biome.ModBiomes;
 import net.lyof.phantasm.world.feature.ModConfiguredFeatures;
 import net.lyof.phantasm.world.feature.ModPlacedFeatures;
-import net.minecraft.block.Block;
-import net.minecraft.item.ItemConvertible;
-import net.minecraft.registry.RegistryBuilder;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Pair;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 
 import java.util.Map;
 
@@ -33,22 +33,22 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 	}
 
 	@Override
-	public void buildRegistry(RegistryBuilder builder) {
-		builder.addRegistry(RegistryKeys.CONFIGURED_FEATURE, ModConfiguredFeatures::bootstrap);
-		builder.addRegistry(RegistryKeys.PLACED_FEATURE, ModPlacedFeatures::bootstrap);
-		builder.addRegistry(RegistryKeys.BIOME, ModBiomes::bootstrap);
+	public void buildRegistry(RegistrySetBuilder builder) {
+		builder.add(Registries.CONFIGURED_FEATURE, ModConfiguredFeatures::bootstrap);
+		builder.add(Registries.PLACED_FEATURE, ModPlacedFeatures::bootstrap);
+		builder.add(Registries.BIOME, ModBiomes::bootstrap);
 	}
 
 
 	public static void registerFuels() {
-		for (Map.Entry<ItemConvertible, Integer> entry : ModRegistry.ITEM_BURNABLE.entrySet())
+		for (Map.Entry<ItemLike, Integer> entry : ModRegistry.ITEM_BURNABLE.entrySet())
 			FuelRegistry.INSTANCE.add(entry.getKey(), entry.getValue());
 	}
 
 	public static void registerBurnable() {
 		FlammableBlockRegistry registry = FlammableBlockRegistry.getDefaultInstance();
-		for (Map.Entry<Block, Pair<Integer, Integer>> entry : ModRegistry.BLOCK_FLAMMABLE.entrySet()) {
-			registry.add(entry.getKey(), entry.getValue().getLeft(), entry.getValue().getRight());
+		for (Map.Entry<Block, Tuple<Integer, Integer>> entry : ModRegistry.BLOCK_FLAMMABLE.entrySet()) {
+			registry.add(entry.getKey(), entry.getValue().getA(), entry.getValue().getB());
 		}
 	}
 

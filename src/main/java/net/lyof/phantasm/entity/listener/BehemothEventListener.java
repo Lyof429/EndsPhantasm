@@ -3,13 +3,13 @@ package net.lyof.phantasm.entity.listener;
 import net.lyof.phantasm.config.ConfigEntries;
 import net.lyof.phantasm.entity.custom.BehemothEntity;
 import net.lyof.phantasm.setup.ModTags;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.event.EntityPositionSource;
-import net.minecraft.world.event.GameEvent;
-import net.minecraft.world.event.PositionSource;
-import net.minecraft.world.event.listener.GameEventListener;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.gameevent.EntityPositionSource;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEventListener;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.phys.Vec3;
 
 public class BehemothEventListener implements GameEventListener {
     private final BehemothEntity behemoth;
@@ -19,20 +19,20 @@ public class BehemothEventListener implements GameEventListener {
     }
 
     @Override
-    public PositionSource getPositionSource() {
-        return new EntityPositionSource(behemoth, behemoth.getStandingEyeHeight());
+    public PositionSource getListenerSource() {
+        return new EntityPositionSource(behemoth, behemoth.getEyeHeight());
     }
 
     @Override
-    public int getRange() {
+    public int getListenerRadius() {
         return ConfigEntries.behemothAggroRange;
     }
 
     @Override
-    public boolean listen(ServerWorld world, GameEvent event, GameEvent.Emitter emitter, Vec3d emitterPos) {
-        if (event.isIn(ModTags.GameEvents.BEHEMOTH_CAN_LISTEN) && !(emitter.sourceEntity() instanceof BehemothEntity)) {
-            if (emitter.sourceEntity() instanceof PlayerEntity player && !player.isCreative() && !player.isSpectator()) {
-                if (player.isSneaking()) {
+    public boolean handleGameEvent(ServerLevel world, GameEvent event, GameEvent.Context emitter, Vec3 emitterPos) {
+        if (event.is(ModTags.GameEvents.BEHEMOTH_CAN_LISTEN) && !(emitter.sourceEntity() instanceof BehemothEntity)) {
+            if (emitter.sourceEntity() instanceof Player player && !player.isCreative() && !player.isSpectator()) {
+                if (player.isShiftKeyDown()) {
                     if (player.distanceTo(behemoth) < ConfigEntries.behemothSneakAggroRange)
                         behemoth.setTarget(player);
                 } else

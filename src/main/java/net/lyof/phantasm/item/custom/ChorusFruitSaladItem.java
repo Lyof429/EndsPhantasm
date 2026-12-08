@@ -1,39 +1,39 @@
 package net.lyof.phantasm.item.custom;
 
 import net.lyof.phantasm.config.ConfigEntries;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 public class ChorusFruitSaladItem extends DescribedItem {
-    public ChorusFruitSaladItem(Settings settings) {
+    public ChorusFruitSaladItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-        if (world instanceof ServerWorld server && user.canUsePortals() && !user.isSneaking() && ConfigEntries.chorusSaladTeleportation) {
-            RegistryKey<World> registryKey = world.getRegistryKey() == World.END ? World.OVERWORLD : World.END;
-            ServerWorld serverWorld = server.getServer().getWorld(registryKey);
+    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
+        if (world instanceof ServerLevel server && user.canChangeDimensions() && !user.isShiftKeyDown() && ConfigEntries.chorusSaladTeleportation) {
+            ResourceKey<Level> registryKey = world.dimension() == Level.END ? Level.OVERWORLD : Level.END;
+            ServerLevel serverWorld = server.getServer().getLevel(registryKey);
             if (serverWorld == null)
-                return super.finishUsing(stack, world, user);
-            user.moveToWorld(serverWorld);
+                return super.finishUsingItem(stack, world, user);
+            user.changeDimension(serverWorld);
         }
 
-        super.finishUsing(stack, world, user);
+        super.finishUsingItem(stack, world, user);
         ItemStack remainder = this.getRecipeRemainder(stack);
-        if (user instanceof PlayerEntity player) {
+        if (user instanceof Player player) {
             if (stack.isEmpty()) {
                 if (player.getInventory().contains(remainder))
-                    player.giveItemStack(remainder);
+                    player.addItem(remainder);
                 else
                     return remainder;
             }
             else if (!player.isCreative())
-                player.giveItemStack(remainder);
+                player.addItem(remainder);
         }
         return stack;
     }

@@ -3,34 +3,34 @@ package net.lyof.phantasm.block.custom;
 import net.lyof.phantasm.block.entity.DormantPolyppieBlockEntity;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.entity.custom.PolyppieEntity;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class DormantPolyppieBlock extends DirectionalBlock implements BlockEntityProvider {
-    public DormantPolyppieBlock(Settings properties) {
+public class DormantPolyppieBlock extends DirectionalBlock implements EntityBlock {
+    public DormantPolyppieBlock(Properties properties) {
         super(properties);
     }
 
     @Override
-    public boolean onSyncedBlockEvent(BlockState state, World world, BlockPos pos, int type, int data) {
+    public boolean triggerEvent(BlockState state, Level world, BlockPos pos, int type, int data) {
         if (type == 0) {
-            world.breakBlock(pos, false);
+            world.destroyBlock(pos, false);
             PolyppieEntity polyppie = ModEntities.POLYPPIE.create(world);
-            polyppie.setPosition(pos.toCenterPos());
-            world.spawnEntity(polyppie);
+            polyppie.setPos(pos.getCenter());
+            world.addFreshEntity(polyppie);
             return true;
         }
 
         BlockEntity blockEntity = world.getBlockEntity(pos);
-        return blockEntity != null && blockEntity.onSyncedBlockEvent(type, data);
+        return blockEntity != null && blockEntity.triggerEvent(type, data);
     }
 
     @Override
-    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new DormantPolyppieBlockEntity(pos, state);
     }
 }

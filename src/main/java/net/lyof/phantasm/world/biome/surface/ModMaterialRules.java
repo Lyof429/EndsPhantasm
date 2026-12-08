@@ -3,70 +3,66 @@ package net.lyof.phantasm.world.biome.surface;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.config.ConfigEntries;
-import net.lyof.phantasm.mixin.access.ChunkGeneratorSettingsAccessor;
-import net.minecraft.block.Block;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
+import net.lyof.phantasm.mixin.access.NoiseGeneratorSettingsMixin;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.biome.BiomeKeys;
-import net.minecraft.world.dimension.DimensionOptions;
-import net.minecraft.world.gen.YOffset;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.ChunkGeneratorSettings;
-import net.minecraft.world.gen.chunk.NoiseChunkGenerator;
-import net.minecraft.world.gen.noise.NoiseParametersKeys;
-import net.minecraft.world.gen.surfacebuilder.MaterialRules;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.*;
 
 public class ModMaterialRules {
-    private static MaterialRules.MaterialRule block(Block b) {
-        return MaterialRules.block(b.getDefaultState());
+    private static SurfaceRules.RuleSource block(Block b) {
+        return SurfaceRules.state(b.defaultBlockState());
     }
 
-    private static final MaterialRules.MaterialRule RAW_PURPUR = block(ModBlocks.RAW_PURPUR);
+    private static final SurfaceRules.RuleSource RAW_PURPUR = block(ModBlocks.RAW_PURPUR);
 
-    public static MaterialRules.MaterialRule createPhantasmRules() {
+    public static SurfaceRules.RuleSource createPhantasmRules() {
 
         int start = ConfigEntries.rawPurpurStart;
-        MaterialRules.MaterialCondition band_y_below = MaterialRules.verticalGradient("raw_purpur_stripes_below1",
-                YOffset.fixed(start + 21), YOffset.fixed(start + 23));
-        MaterialRules.MaterialCondition band_y_above = MaterialRules.not(MaterialRules.verticalGradient("raw_purpur_stripes_above1",
-                YOffset.fixed(start + 16), YOffset.fixed(start + 18)));
+        SurfaceRules.ConditionSource band_y_below = SurfaceRules.verticalGradient("raw_purpur_stripes_below1",
+                VerticalAnchor.absolute(start + 21), VerticalAnchor.absolute(start + 23));
+        SurfaceRules.ConditionSource band_y_above = SurfaceRules.not(SurfaceRules.verticalGradient("raw_purpur_stripes_above1",
+                VerticalAnchor.absolute(start + 16), VerticalAnchor.absolute(start + 18)));
 
-        MaterialRules.MaterialCondition band_y_below2 = MaterialRules.verticalGradient("raw_purpur_stripes_below2",
-                YOffset.fixed(start + 13), YOffset.fixed(start + 15));
-        MaterialRules.MaterialCondition band_y_above2 = MaterialRules.not(MaterialRules.verticalGradient("raw_purpur_stripes_above2",
-                YOffset.fixed(start + 8), YOffset.fixed(start + 10)));
+        SurfaceRules.ConditionSource band_y_below2 = SurfaceRules.verticalGradient("raw_purpur_stripes_below2",
+                VerticalAnchor.absolute(start + 13), VerticalAnchor.absolute(start + 15));
+        SurfaceRules.ConditionSource band_y_above2 = SurfaceRules.not(SurfaceRules.verticalGradient("raw_purpur_stripes_above2",
+                VerticalAnchor.absolute(start + 8), VerticalAnchor.absolute(start + 10)));
 
-        MaterialRules.MaterialCondition band_y_below3 = MaterialRules.verticalGradient("raw_purpur_stripes_below3",
-                YOffset.fixed(start + 5), YOffset.fixed(start + 7));
-        MaterialRules.MaterialCondition band_y_above3 = MaterialRules.not(MaterialRules.verticalGradient("raw_purpur_stripes_above3",
-                YOffset.fixed(start), YOffset.fixed(start + 2)));
+        SurfaceRules.ConditionSource band_y_below3 = SurfaceRules.verticalGradient("raw_purpur_stripes_below3",
+                VerticalAnchor.absolute(start + 5), VerticalAnchor.absolute(start + 7));
+        SurfaceRules.ConditionSource band_y_above3 = SurfaceRules.not(SurfaceRules.verticalGradient("raw_purpur_stripes_above3",
+                VerticalAnchor.absolute(start), VerticalAnchor.absolute(start + 2)));
 
 
         // RAW PURPUR RULES
-        MaterialRules.MaterialRule raw_purpur_stripes =
-                MaterialRules.condition(MaterialRules.not(MaterialRules.biome(BiomeKeys.THE_END)),
-                        MaterialRules.sequence(
-                        MaterialRules.condition(
+        SurfaceRules.RuleSource raw_purpur_stripes =
+                SurfaceRules.ifTrue(SurfaceRules.not(SurfaceRules.isBiome(Biomes.THE_END)),
+                        SurfaceRules.sequence(
+                        SurfaceRules.ifTrue(
                                 band_y_above,
-                                MaterialRules.condition(band_y_below,
-                                        MaterialRules.condition(MaterialRules.noiseThreshold(NoiseParametersKeys.VEGETATION,
+                                SurfaceRules.ifTrue(band_y_below,
+                                        SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.VEGETATION,
                                                         0.1),
                                                 RAW_PURPUR
                                         )
                                 )
-                        ), MaterialRules.condition(
+                        ), SurfaceRules.ifTrue(
                                 band_y_above2,
-                                MaterialRules.condition(band_y_below2,
-                                        MaterialRules.condition(MaterialRules.noiseThreshold(NoiseParametersKeys.CALCITE,
+                                SurfaceRules.ifTrue(band_y_below2,
+                                        SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.CALCITE,
                                                         0),
                                                 RAW_PURPUR
                                         )
                                 )
-                        ), MaterialRules.condition(
+                        ), SurfaceRules.ifTrue(
                                 band_y_above3,
-                                MaterialRules.condition(band_y_below3,
-                                        MaterialRules.condition(MaterialRules.noiseThreshold(NoiseParametersKeys.SURFACE,
+                                SurfaceRules.ifTrue(band_y_below3,
+                                        SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.SURFACE,
                                                         0),
                                                 RAW_PURPUR
                                         )
@@ -76,25 +72,25 @@ public class ModMaterialRules {
         );
 
 
-        return ConfigEntries.doRawPurpur ? raw_purpur_stripes : MaterialRules.sequence();
+        return ConfigEntries.doRawPurpur ? raw_purpur_stripes : SurfaceRules.sequence();
     }
 
-    public static void addModMaterialRules(MinecraftServer server, RegistryKey<DimensionOptions> dimensionKey) {
-        DimensionOptions levelStem = server.getCombinedDynamicRegistries().getCombinedRegistryManager()
-                .get(RegistryKeys.DIMENSION).get(dimensionKey);
+    public static void addModMaterialRules(MinecraftServer server, ResourceKey<LevelStem> dimensionKey) {
+        LevelStem levelStem = server.registries().compositeAccess()
+                .registryOrThrow(Registries.LEVEL_STEM).get(dimensionKey);
         if (levelStem == null) {
-            Phantasm.LOGGER.error("Couldn't find the End noise generation provider");
+            Phantasm.MOD.getLogger().error("Couldn't find the End noise generation provider");
             return;
         }
 
-        ChunkGenerator chunkGenerator = levelStem.chunkGenerator();
-        boolean hasEndBiomes = chunkGenerator.getBiomeSource().getBiomes().stream().anyMatch(
-                biomeHolder -> biomeHolder.getKey().orElseThrow().getValue().getNamespace().equals(Phantasm.MOD_ID));
+        ChunkGenerator chunkGenerator = levelStem.generator();
+        boolean hasEndBiomes = chunkGenerator.getBiomeSource().possibleBiomes().stream().anyMatch(
+                biomeHolder -> biomeHolder.unwrapKey().orElseThrow().location().getNamespace().equals(Phantasm.MOD_ID));
         if (hasEndBiomes) {
-            if (chunkGenerator instanceof NoiseChunkGenerator noiseGenerator) {
-                ChunkGeneratorSettings settings = noiseGenerator.getSettings().value();
-                ((ChunkGeneratorSettingsAccessor) (Object) settings).addSurfaceRule(
-                        MaterialRules.sequence(
+            if (chunkGenerator instanceof NoiseBasedChunkGenerator noiseGenerator) {
+                NoiseGeneratorSettings settings = noiseGenerator.generatorSettings().value();
+                ((NoiseGeneratorSettingsMixin) (Object) settings).addSurfaceRule(
+                        SurfaceRules.sequence(
                             ModMaterialRules.createPhantasmRules(), settings.surfaceRule()
                         )
                 );

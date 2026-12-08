@@ -6,14 +6,14 @@ import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.item.ModItems;
 import net.lyof.phantasm.setup.ModRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.data.client.BlockStateModelGenerator;
-import net.minecraft.data.client.ItemModelGenerator;
-import net.minecraft.data.client.Model;
-import net.minecraft.data.client.Models;
-import net.minecraft.data.family.BlockFamily;
-import net.minecraft.item.Item;
-import net.minecraft.util.Identifier;
+import net.minecraft.data.BlockFamily;
+import net.minecraft.data.models.BlockModelGenerators;
+import net.minecraft.data.models.ItemModelGenerators;
+import net.minecraft.data.models.model.ModelTemplate;
+import net.minecraft.data.models.model.ModelTemplates;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 import java.util.Map;
 import java.util.Optional;
@@ -24,27 +24,27 @@ public class ModModelProvider extends FabricModelProvider {
     }
 
     @Override
-    public void generateBlockStateModels(BlockStateModelGenerator generator) {
-        BlockStateModelGenerator.BlockTexturePool pool;
-        BlockStateModelGenerator.LogTexturePool poollog;
+    public void generateBlockStateModels(BlockModelGenerators generator) {
+        BlockModelGenerators.BlockFamilyProvider pool;
+        BlockModelGenerators.WoodProvider poollog;
 
         for (Block block : ModRegistry.getModelList(ModRegistry.Models.CUBE))
-            generator.registerSimpleCubeAll(block);
+            generator.createTrivialCube(block);
         for (Block block : ModRegistry.getModelList(ModRegistry.Models.ROTATABLE))
-            generator.registerRotatable(block);
+            generator.createRotatedVariantBlock(block);
         for (Block block : ModRegistry.getModelList(ModRegistry.Models.PILLAR))
-            generator.registerLog(block).log(block);
+            generator.woodProvider(block).logWithHorizontal(block);
         for (Block block : ModRegistry.getModelList(ModRegistry.Models.CROSS))
-            generator.registerTintableCross(block, BlockStateModelGenerator.TintType.NOT_TINTED);
+            generator.createCrossBlockWithDefaultItem(block, BlockModelGenerators.TintState.NOT_TINTED);
         for (Block block : ModRegistry.getModelList(ModRegistry.Models.DOOR))
-            generator.registerDoor(block);
+            generator.createDoor(block);
         for (Block block : ModRegistry.getModelList(ModRegistry.Models.TRAPDOOR))
-            generator.registerTrapdoor(block);
+            generator.createTrapdoor(block);
 
         for (Block block : ModRegistry.BLOCK_SETS.keySet()) {
             if (ModRegistry.BLOCK_SETS.get(block).containsKey(ModRegistry.Models.WOOD)) {
-                poollog = generator.registerLog(block);
-                poollog.log(block);
+                poollog = generator.woodProvider(block);
+                poollog.logWithHorizontal(block);
                 for (Map.Entry<ModRegistry.Models, Block> entry : ModRegistry.BLOCK_SETS.get(block).entrySet()) {
                     if (entry.getKey() == ModRegistry.Models.WOOD)
                         poollog.wood(entry.getValue());
@@ -54,12 +54,12 @@ public class ModModelProvider extends FabricModelProvider {
             else if (ModRegistry.BLOCK_SETS.get(block).containsKey(ModRegistry.Models.PANE)) {
                 for (Map.Entry<ModRegistry.Models, Block> entry : ModRegistry.BLOCK_SETS.get(block).entrySet()) {
                     if (entry.getKey() == ModRegistry.Models.PANE)
-                        generator.registerGlassPane(block, entry.getValue());
+                        generator.createGlassBlocks(block, entry.getValue());
                 }
             }
 
             else {
-                pool = generator.registerCubeAllModelTexturePool(block);
+                pool = generator.family(block);
                 for (Map.Entry<ModRegistry.Models, Block> entry : ModRegistry.BLOCK_SETS.get(block).entrySet()) {
                     if (entry.getKey() == ModRegistry.Models.STAIRS)
                         pool.stairs(entry.getValue());
@@ -76,42 +76,42 @@ public class ModModelProvider extends FabricModelProvider {
                     if (entry.getKey() == ModRegistry.Models.WALL)
                         pool.wall(entry.getValue());
                     if (entry.getKey() == ModRegistry.Models.SIGN)
-                        pool.family(new BlockFamily.Builder(block)
+                        pool.generateFor(new BlockFamily.Builder(block)
                                 .sign(entry.getValue(), ModRegistry.BLOCK_SETS.get(block).get(ModRegistry.Models.WALL_SIGN))
-                                .build());
+                                .getFamily());
                 }
             }
         }
 
-        generator.registerHangingSign(ModBlocks.STRIPPED_PREAM_LOG,
+        generator.createHangingSign(ModBlocks.STRIPPED_PREAM_LOG,
                 ModBlocks.PREAM_HANGING_SIGN, ModBlocks.PREAM_WALL_HANGING_SIGN);
 
-        generator.registerParentedItemModel(ModBlocks.PURPUR_LAMP, Phantasm.makeID("block/purpur_lamp"));
+        generator.delegateItemModel(ModBlocks.PURPUR_LAMP, Phantasm.makeID("block/purpur_lamp"));
 
-        generator.registerParentedItemModel(ModBlocks.CRYSTALILY, Phantasm.makeID("block/crystalily"));
+        generator.delegateItemModel(ModBlocks.CRYSTALILY, Phantasm.makeID("block/crystalily"));
 
-        generator.registerParentedItemModel(ModBlocks.VIVID_NIHILIUM, Phantasm.makeID("block/vivid_nihilium"));
-        generator.registerDoubleBlock(ModBlocks.TALL_VIVID_NIHILIS, BlockStateModelGenerator.TintType.NOT_TINTED);
-        generator.registerParentedItemModel(ModBlocks.STARFLOWER, Phantasm.makeID("block/starflower"));
+        generator.delegateItemModel(ModBlocks.VIVID_NIHILIUM, Phantasm.makeID("block/vivid_nihilium"));
+        generator.createDoublePlant(ModBlocks.TALL_VIVID_NIHILIS, BlockModelGenerators.TintState.NOT_TINTED);
+        generator.delegateItemModel(ModBlocks.STARFLOWER, Phantasm.makeID("block/starflower"));
 
-        generator.registerParentedItemModel(ModBlocks.ACIDIC_NIHILIUM, Phantasm.makeID("block/acidic_nihilium"));
-        generator.registerDoubleBlock(ModBlocks.TALL_ACIDIC_NIHILIS, BlockStateModelGenerator.TintType.NOT_TINTED);
-        generator.registerParentedItemModel(ModBlocks.POMB, Phantasm.makeID("block/pomb"));
+        generator.delegateItemModel(ModBlocks.ACIDIC_NIHILIUM, Phantasm.makeID("block/acidic_nihilium"));
+        generator.createDoublePlant(ModBlocks.TALL_ACIDIC_NIHILIS, BlockModelGenerators.TintState.NOT_TINTED);
+        generator.delegateItemModel(ModBlocks.POMB, Phantasm.makeID("block/pomb"));
 
-        generator.registerFlowerPotPlant(ModBlocks.PREAM_SAPLING, ModBlocks.POTTED_PREAM_SAPLING, BlockStateModelGenerator.TintType.NOT_TINTED);
+        generator.createPlant(ModBlocks.PREAM_SAPLING, ModBlocks.POTTED_PREAM_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
     }
 
     @Override
-    public void generateItemModels(ItemModelGenerator generator) {
-        for (Map.Entry<Item, Model> entry : ModRegistry.ITEM_MODELS.entrySet())
-            generator.register(entry.getKey(), entry.getValue());
+    public void generateItemModels(ItemModelGenerators generator) {
+        for (Map.Entry<Item, ModelTemplate> entry : ModRegistry.ITEM_MODELS.entrySet())
+            generator.generateFlatItem(entry.getKey(), entry.getValue());
 
-        generator.register(ModBlocks.DORMANT_POLYPPIE.asItem(), Models.GENERATED);
+        generator.generateFlatItem(ModBlocks.DORMANT_POLYPPIE.asItem(), ModelTemplates.FLAT_ITEM);
 
-        Optional<Identifier> spawnEgg = Optional.of(Identifier.of("minecraft", "item/template_spawn_egg"));
-        generator.register(ModItems.CRYSTIE_SPAWN_EGG, new Model(spawnEgg, Optional.empty()));
-        generator.register(ModItems.BEHEMOTH_SPAWN_EGG, new Model(spawnEgg, Optional.empty()));
-        generator.register(ModItems.POLYPPIE_SPAWN_EGG, new Model(spawnEgg, Optional.empty()));
-        generator.register(ModItems.SOUR_SLUDGE_SPAWN_EGG, new Model(spawnEgg, Optional.empty()));
+        Optional<ResourceLocation> spawnEgg = Optional.of(ResourceLocation.tryBuild("minecraft", "item/template_spawn_egg"));
+        generator.generateFlatItem(ModItems.CRYSTIE_SPAWN_EGG, new ModelTemplate(spawnEgg, Optional.empty()));
+        generator.generateFlatItem(ModItems.BEHEMOTH_SPAWN_EGG, new ModelTemplate(spawnEgg, Optional.empty()));
+        generator.generateFlatItem(ModItems.POLYPPIE_SPAWN_EGG, new ModelTemplate(spawnEgg, Optional.empty()));
+        generator.generateFlatItem(ModItems.SOUR_SLUDGE_SPAWN_EGG, new ModelTemplate(spawnEgg, Optional.empty()));
     }
 }

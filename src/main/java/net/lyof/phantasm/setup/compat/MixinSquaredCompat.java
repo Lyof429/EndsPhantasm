@@ -7,7 +7,7 @@ import java.util.List;
 public class MixinSquaredCompat implements MixinCanceller {
     @Override
     public boolean shouldCancel(List<String> targets, String mixin) {
-        if (mixin.equals("net.lyof.phantasm.mixin.PlayerScreenHandlerMixinSquared")) {
+        if (mixin.equals("net.lyof.phantasm.mixin.InventoryMenuMixinSquared")) {
             try {
                 Class.forName("dev.emi.trinkets.api.TrinketsApi");
             } catch (ClassNotFoundException e) {

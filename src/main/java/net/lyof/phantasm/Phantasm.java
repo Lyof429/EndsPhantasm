@@ -33,11 +33,9 @@ import net.lyof.phantasm.world.feature.custom.tree.ModTreePlacerTypes;
 import net.lyof.phantasm.world.noise.ModDensityFunctions;
 import net.lyof.phantasm.world.structure.ModProcessorTypes;
 import net.lyof.phantasm.world.structure.ModStructures;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -102,15 +100,15 @@ public class Phantasm implements ModInitializer {
 	private static void registerPack(String id, String name, boolean force) {
 		Phantasm.log("Enabling module : " + name, 0);
 		FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(container ->
-				ResourceManagerHelper.registerBuiltinResourcePack(makeID(id), container, Text.literal(name),
+				ResourceManagerHelper.registerBuiltinResourcePack(makeID(id), container, Component.literal(name),
 						force ? ResourcePackActivationType.ALWAYS_ENABLED : ResourcePackActivationType.DEFAULT_ENABLED));
 	}
 
 	private static void registerEvents() {
 		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
-			List<PacketByteBuf> packets = new ArrayList<>();
+			List<FriendlyByteBuf> packets = new ArrayList<>();
 
-			PacketByteBuf packet = PacketByteBufs.create();
+			FriendlyByteBuf packet = PacketByteBufs.create();
 			packet.writeInt(0);
 			packets.add(packet);
 
@@ -126,8 +124,8 @@ public class Phantasm implements ModInitializer {
 	}
 
 
-	public static Identifier makeID(String id) {
-		return new Identifier(MOD_ID, id);
+	public static ResourceLocation makeID(String id) {
+		return new ResourceLocation(MOD_ID, id);
 	}
 
 	@Deprecated

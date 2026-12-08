@@ -1,17 +1,17 @@
 package net.lyof.phantasm.sound.custom;
 
-import net.minecraft.client.sound.AbstractSoundInstance;
-import net.minecraft.entity.Entity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.client.resources.sounds.AbstractSoundInstance;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 
 public class PolyppieDiscSoundInstance extends AbstractSoundInstance implements PolyppieSoundInstance {
     protected Entity entity;
     protected boolean done;
 
     public PolyppieDiscSoundInstance(SoundEvent sound, float pitch, Entity entity, long seed) {
-        super(sound, SoundCategory.RECORDS, Random.create(seed));
+        super(sound, SoundSource.RECORDS, RandomSource.create(seed));
         this.volume = 4;
         this.pitch = pitch;
         this.entity = entity;
@@ -31,7 +31,7 @@ public class PolyppieDiscSoundInstance extends AbstractSoundInstance implements 
     }
 
     @Override
-    public boolean isDone() {
+    public boolean isStopped() {
         return this.done;
     }
 
@@ -43,6 +43,6 @@ public class PolyppieDiscSoundInstance extends AbstractSoundInstance implements 
     @Override
     public void setFinished() {
         this.done = true;
-        this.repeat = false;
+        this.looping = false;
     }
 }

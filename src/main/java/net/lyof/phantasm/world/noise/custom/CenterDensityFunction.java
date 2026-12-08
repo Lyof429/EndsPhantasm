@@ -2,24 +2,24 @@ package net.lyof.phantasm.world.noise.custom;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.dynamic.CodecHolder;
-import net.minecraft.util.dynamic.Codecs;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.gen.densityfunction.DensityFunction;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.KeyDispatchDataCodec;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.DensityFunction;
 
-public record CenterDensityFunction(int distance) implements DensityFunction.Base {
+public record CenterDensityFunction(int distance) implements DensityFunction.SimpleFunction {
     public static final Codec<CenterDensityFunction> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    Codecs.NONNEGATIVE_INT.fieldOf("distance").forGetter(CenterDensityFunction::distance)
+                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("distance").forGetter(CenterDensityFunction::distance)
             ).apply(instance, CenterDensityFunction::new));
-    public static final CodecHolder<CenterDensityFunction> CODEC_HOLDER = CodecHolder.of(CODEC);
+    public static final KeyDispatchDataCodec<DensityFunction> CODEC_HOLDER = KeyDispatchDataCodec.of(DIRECT_CODEC);
 
 
     @Override
-    public double sample(NoisePos pos) {
+    public double compute(FunctionContext pos) {
         float f = pos.blockX();
         float h = pos.blockZ();
-        float distance = MathHelper.sqrt(f * f + h * h);
+        float distance = Mth.sqrt(f * f + h * h);
         return distance > this.distance() ? this.minValue() : this.maxValue();
     }
 
@@ -34,7 +34,7 @@ public record CenterDensityFunction(int distance) implements DensityFunction.Bas
     }
 
     @Override
-    public CodecHolder<? extends DensityFunction> getCodecHolder() {
+    public KeyDispatchDataCodec<? extends DensityFunction> codec() {
         return CODEC_HOLDER;
     }
 }

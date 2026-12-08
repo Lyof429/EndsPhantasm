@@ -11,24 +11,23 @@ import net.lyof.phantasm.item.custom.*;
 import net.lyof.phantasm.setup.ModRegistry;
 import net.lyof.phantasm.setup.compat.FarmersDelightCompat;
 import net.lyof.phantasm.sound.ModSounds;
-import net.minecraft.block.DispenserBlock;
-import net.minecraft.block.dispenser.ProjectileDispenserBehavior;
-import net.minecraft.data.client.Models;
-import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.*;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.Rarity;
-import net.minecraft.util.math.Position;
-import net.minecraft.world.World;
+import net.minecraft.core.Position;
+import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.minecraft.data.models.model.ModelTemplates;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
 
 public class ModItems {
     public static void register() {
-        DispenserBlock.registerBehavior(CHORAL_ARROW, new ProjectileDispenserBehavior() {
-            protected ProjectileEntity createProjectile(World world, Position position, ItemStack stack) {
-                ArrowEntity arrowEntity = ChoralArrowEntity.create(world, position.getX(), position.getY(), position.getZ());
-                arrowEntity.pickupType = PersistentProjectileEntity.PickupPermission.ALLOWED;
+        DispenserBlock.registerBehavior(CHORAL_ARROW, new AbstractProjectileDispenseBehavior() {
+            protected Projectile getProjectile(Level world, Position position, ItemStack stack) {
+                Arrow arrowEntity = ChoralArrowEntity.create(world, position.x(), position.y(), position.z());
+                arrowEntity.pickup = AbstractArrow.Pickup.ALLOWED;
                 return arrowEntity;
             }
         });
@@ -47,19 +46,19 @@ public class ModItems {
 
     public static final Item CRYSTALLINE_SHOVEL = ModRegistry.ofItem("crystalline_shovel",
             new ShovelItem(ModTiers.CRYSTALLINE, 2, -3f, new FabricItemSettings()))
-            .model(Models.HANDHELD).tag(ItemTags.SHOVELS).build();
+            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.SHOVELS).build();
     public static final Item CRYSTALLINE_PICKAXE = ModRegistry.ofItem("crystalline_pickaxe",
             new PickaxeItem(ModTiers.CRYSTALLINE, 2, -2.8f, new FabricItemSettings()))
-            .model(Models.HANDHELD).tag(ItemTags.PICKAXES).build();
+            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.PICKAXES).build();
     public static final Item CRYSTALLINE_AXE = ModRegistry.ofItem("crystalline_axe",
             new AxeItem(ModTiers.CRYSTALLINE, 7, -3f, new FabricItemSettings()))
-            .model(Models.HANDHELD).tag(ItemTags.AXES).build();
+            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.AXES).build();
     public static final Item CRYSTALLINE_HOE = ModRegistry.ofItem("crystalline_hoe",
             new HoeItem(ModTiers.CRYSTALLINE, 0, -3f, new FabricItemSettings()))
-            .model(Models.HANDHELD).tag(ItemTags.HOES).build();
+            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.HOES).build();
     public static final Item CRYSTALLINE_SWORD = ModRegistry.ofItem("crystalline_sword",
             new SwordItem(ModTiers.CRYSTALLINE, 4, -2.4f, new FabricItemSettings()))
-            .model(Models.HANDHELD).tag(ItemTags.SWORDS).build();
+            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.SWORDS).build();
 
     public static Item CRYSTALLINE_KNIFE = null;
 
@@ -77,8 +76,8 @@ public class ModItems {
             .fuel(200).build();
 
     public static final Item CHORUS_FRUIT_SALAD = ModRegistry.ofItem("chorus_fruit_salad",
-            new ChorusFruitSaladItem(new FabricItemSettings().food(ModRegistry.Foods.CHORUS_SALAD).recipeRemainder(Items.BOWL)
-                    .maxCount(ConfigEntries.chorusSaladStack)))
+            new ChorusFruitSaladItem(new FabricItemSettings().food(ModRegistry.Foods.CHORUS_SALAD).craftRemainder(Items.BOWL)
+                    .stacksTo(ConfigEntries.chorusSaladStack)))
             .tag(ConventionalItemTags.FOODS)
             .model().build();
 
@@ -103,7 +102,7 @@ public class ModItems {
             .tag(ConventionalItemTags.FOODS).model().build();
 
     public static final Item MUSIC_DISC_ABRUPTION = ModRegistry.ofItem("music_disc_abruption",
-            new MusicDiscItem(4, ModSounds.MUSIC_DISC_ABRUPTION, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE), 239))
+            new RecordItem(4, ModSounds.MUSIC_DISC_ABRUPTION, new FabricItemSettings().stacksTo(1).rarity(Rarity.RARE), 239))
             .model().tag(ItemTags.MUSIC_DISCS).build();
 
     public static final Item CHORAL_ARROW = ModRegistry.ofItem("choral_arrow",

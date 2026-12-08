@@ -2,10 +2,10 @@ package net.lyof.phantasm.block.entity;
 
 import net.lyof.phantasm.block.ModBlockEntities;
 import net.lyof.phantasm.entity.listener.DormantPolyppieEventListener;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.event.listener.GameEventListener;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEventListener;
 
 public class DormantPolyppieBlockEntity extends BlockEntity implements GameEventListener.Holder<DormantPolyppieEventListener> {
     protected final DormantPolyppieEventListener listener;
@@ -16,7 +16,7 @@ public class DormantPolyppieBlockEntity extends BlockEntity implements GameEvent
     }
 
     @Override
-    public DormantPolyppieEventListener getEventListener() {
+    public DormantPolyppieEventListener getListener() {
         return this.listener;
     }
 }

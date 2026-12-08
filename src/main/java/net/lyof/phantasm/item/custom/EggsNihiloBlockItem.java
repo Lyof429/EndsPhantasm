@@ -1,56 +1,56 @@
 package net.lyof.phantasm.item.custom;
 
 import net.lyof.phantasm.Phantasm;
-import net.minecraft.block.Block;
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.utility.TextUtils;
 
 import java.util.List;
 
 public class EggsNihiloBlockItem extends BlockItem {
-    public EggsNihiloBlockItem(Block block, Settings settings) {
+    public EggsNihiloBlockItem(Block block, Properties settings) {
         super(block, settings);
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        return TypedActionResult.pass(user.getStackInHand(hand));
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        return InteractionResultHolder.pass(user.getItemInHand(hand));
     }
 
     @Override
-    public ActionResult useOnBlock(ItemUsageContext context) {
-        return this.place(new ItemPlacementContext(context));
+    public InteractionResult useOn(UseOnContext context) {
+        return this.place(new BlockPlaceContext(context));
     }
 
     protected String descKey;
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
+    public void appendHoverText(ItemStack stack, @Nullable Level world, List<Component> tooltip, TooltipFlag context) {
+        super.appendHoverText(stack, world, tooltip, context);
 
         if (Phantasm.isFarmersDelightLoaded())
             TextUtils.addFoodEffectTooltip(stack, tooltip, 1);
 
-        String[] txt = Text.translatable(this.getOrCreateDescTranslationKey()).getString().split("\\n");
+        String[] txt = Component.translatable(this.getOrCreateDescTranslationKey()).getString().split("\\n");
         for (String t : txt)
-            tooltip.add(Text.literal(t).formatted(Formatting.GRAY));
+            tooltip.add(Component.literal(t).withStyle(ChatFormatting.GRAY));
     }
 
     public String getOrCreateDescTranslationKey() {
         if (this.descKey == null)
-            this.descKey = this.getOrCreateTranslationKey() + ".desc";
+            this.descKey = this.getOrCreateDescriptionId() + ".desc";
         return this.descKey;
     }
 }

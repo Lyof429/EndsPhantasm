@@ -1,7 +1,7 @@
 package net.lyof.phantasm.sound.custom;
 
-import net.minecraft.client.sound.TickableSoundInstance;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.world.entity.Entity;
 
 public interface PolyppieSoundInstance extends TickableSoundInstance {
     void update(Entity entity);
@@ -17,7 +17,7 @@ public interface PolyppieSoundInstance extends TickableSoundInstance {
         }
     }
 
-    default boolean canPlay() {
+    default boolean canPlaySound() {
         return !this.getEntity().isSilent();
     }
 }

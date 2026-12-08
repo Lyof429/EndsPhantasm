@@ -9,32 +9,32 @@ import com.vinurl.util.Constants;
 import net.lyof.phantasm.entity.custom.PolyppieEntity;
 import net.lyof.phantasm.sound.SongHandler;
 import net.lyof.phantasm.sound.custom.PolyppieSoundInstance;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.TickableSoundInstance;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
 public class VinURLCompat {
-    public static Text getDescription(ItemStack stack) {
-        String fileName = SoundManager.hashURL(stack.getOrCreateNbt().getString("music_url"));
+    public static Component getDescription(ItemStack stack) {
+        String fileName = SoundManager.hashURL(stack.getOrCreateTag().getString("music_url"));
         if (fileName.isEmpty())
-            return Text.empty();
-        return Text.literal(SoundManager.getDescription(fileName)).formatted(Formatting.GRAY);
+            return Component.empty();
+        return Component.literal(SoundManager.getDescription(fileName)).withStyle(ChatFormatting.GRAY);
     }
 
     public static boolean isVinURLDisc(ItemStack stack) {
-        return stack.isOf(Constants.CUSTOM_RECORD);
+        return stack.is(Constants.CUSTOM_RECORD);
     }
 
     public static void playSound(int id) {
         TickableSoundInstance soundInstance = SongHandler.instance.get(id);
         if (soundInstance instanceof FileSound fileSound) {
             VinURLClient.CLIENT.getSoundManager().play(soundInstance);
-            VinURLClient.CLIENT.inGameHud.setRecordPlayingOverlay(Text.literal(SoundManager.getDescription(fileSound.fileName)));
+            VinURLClient.CLIENT.gui.setNowPlaying(Component.literal(SoundManager.getDescription(fileSound.fileName)));
         }
     }
 
@@ -45,8 +45,8 @@ public class VinURLCompat {
     }
 
 
-    public static void playSound(PolyppieEntity polyppie, int soundKey, ItemStack item, MinecraftClient client) {
-        String url = item.getOrCreateNbt().getString(Constants.URL_KEY);
+    public static void playSound(PolyppieEntity polyppie, int soundKey, ItemStack item, Minecraft client) {
+        String url = item.getOrCreateTag().getString(Constants.URL_KEY);
         String fileName = SoundManager.hashURL(url);
 
         if (client.player != null && url != null && !url.isEmpty()) {
@@ -66,9 +66,9 @@ public class VinURLCompat {
                         return;
                     }
 
-                    client.player.sendMessage(Text.literal("Press ")
-                            .append(Text.literal(KeyListener.getHotKey()).formatted(Formatting.YELLOW))
-                            .append(" to whitelist ").append(Text.literal(baseURL).formatted(Formatting.YELLOW)), true);
+                    client.player.displayClientMessage(Component.literal("Press ")
+                            .append(Component.literal(KeyListener.getHotKey()).withStyle(ChatFormatting.YELLOW))
+                            .append(" to whitelist ").append(Component.literal(baseURL).withStyle(ChatFormatting.YELLOW)), true);
                     KeyListener.waitForKeyPress().thenAccept((confirmed) -> {
                         if (confirmed) {
                             whitelist.add(baseURL);
@@ -89,7 +89,7 @@ public class VinURLCompat {
         protected boolean done;
 
         public PolyppieUrlSoundInstance(String fileName, Entity entity) {
-            super(fileName, entity.getPos(), false);
+            super(fileName, entity.position(), false);
             this.entity = entity;
             this.done = false;
         }
@@ -107,7 +107,7 @@ public class VinURLCompat {
         }
 
         @Override
-        public boolean isDone() {
+        public boolean isStopped() {
             return this.done;
         }
 
@@ -119,7 +119,7 @@ public class VinURLCompat {
         @Override
         public void setFinished() {
             this.done = true;
-            this.repeat = false;
+            this.looping = false;
         }
     }
 }

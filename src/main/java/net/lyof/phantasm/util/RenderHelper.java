@@ -1,12 +1,12 @@
 package net.lyof.phantasm.util;
 
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -16,102 +16,102 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class RenderHelper {
-    public static void renderFace(MatrixStack matrices, VertexConsumer vertices, int light,
+    public static void renderFace(PoseStack matrices, VertexConsumer vertices, int light,
                            Point p1, Point p2, Point p3, Point p4) {
 
-        matrices.push();
+        matrices.pushPose();
 
-        MatrixStack.Entry entry = matrices.peek();
-        Matrix4f position = entry.getPositionMatrix();
-        Matrix3f normal = entry.getNormalMatrix();
+        PoseStack.Pose entry = matrices.last();
+        Matrix4f position = entry.pose();
+        Matrix3f normal = entry.normal();
 
 
         // Front face
         vertices.vertex(position, p1.x, p1.y, p1.z)
                 .color(255, 255, 255, 255)
-                .texture(p1.u, p1.v)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(light)
+                .uv(p1.u, p1.v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light)
                 .normal(normal, 1, 1, 1)
-                .next();
+                .endVertex();
         vertices.vertex(position, p2.x, p2.y, p2.z)
                 .color(255, 255, 255, 255)
-                .texture(p2.u, p2.v)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(light)
+                .uv(p2.u, p2.v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light)
                 .normal(normal, 1, 1, 1)
-                .next();
+                .endVertex();
         vertices.vertex(position, p3.x, p3.y, p3.z)
                 .color(255, 255, 255, 255)
-                .texture(p3.u, p3.v)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(light)
+                .uv(p3.u, p3.v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light)
                 .normal(normal, 1, 1, 1)
-                .next();
+                .endVertex();
         vertices.vertex(position, p4.x, p4.y, p4.z)
                 .color(255, 255, 255, 255)
-                .texture(p4.u, p4.v)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(light)
+                .uv(p4.u, p4.v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light)
                 .normal(normal, 1, 1, 1)
-                .next();
+                .endVertex();
 
 
-        matrices.multiply(p1.getRotation(p2),
+        matrices.rotateAround(p1.getRotation(p2),
                 (p1.x + p2.x + p3.x + p4.x) / 4,
                 (p1.y + p2.y + p3.y + p4.y) / 4,
                 (p1.z + p2.z + p3.z + p4.z) / 4);
 
-        entry = matrices.peek();
-        position = entry.getPositionMatrix();
-        normal = entry.getNormalMatrix();
+        entry = matrices.last();
+        position = entry.pose();
+        normal = entry.normal();
 
         // Back face
         vertices.vertex(position, p1.x, p1.y, p1.z)
                 .color(255, 255, 255, 255)
-                .texture(p1.u, p1.v)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(light)
+                .uv(p1.u, p1.v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light)
                 .normal(normal, 1, 1, 1)
-                .next();
+                .endVertex();
         vertices.vertex(position, p2.x, p2.y, p2.z)
                 .color(255, 255, 255, 255)
-                .texture(p2.u, p2.v)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(light)
+                .uv(p2.u, p2.v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light)
                 .normal(normal, 1, 1, 1)
-                .next();
+                .endVertex();
         vertices.vertex(position, p3.x, p3.y, p3.z)
                 .color(255, 255, 255, 255)
-                .texture(p3.u, p3.v)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(light)
+                .uv(p3.u, p3.v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light)
                 .normal(normal, 1, 1, 1)
-                .next();
+                .endVertex();
         vertices.vertex(position, p4.x, p4.y, p4.z)
                 .color(255, 255, 255, 255)
-                .texture(p4.u, p4.v)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(light)
+                .uv(p4.u, p4.v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light)
                 .normal(normal, 1, 1, 1)
-                .next();
+                .endVertex();
 
-        matrices.pop();
+        matrices.popPose();
     }
 
-    public static void renderCube(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Identifier texture, int light,
+    public static void renderCube(PoseStack matrices, MultiBufferSource vertexConsumers, ResourceLocation texture, int light,
                                   float x0, float x1, float y0, float y1, float z0, float z1) {
-        renderCube(matrices, vertexConsumers.getBuffer(RenderLayer.getEntitySolid(texture)), light,
+        renderCube(matrices, vertexConsumers.getBuffer(RenderType.entitySolid(texture)), light,
                 x0, x1, y0, y1, z0, z1);
     }
 
-    public static void renderCube(MatrixStack matrices, VertexConsumer vertices, int light,
+    public static void renderCube(PoseStack matrices, VertexConsumer vertices, int light,
                                   float x0, float x1, float y0, float y1, float z0, float z1) {
         renderCube(matrices, vertices, light,
                 x0, x1, y0, y1, z0, z1, false);
     }
 
-    public static void renderCube(MatrixStack matrices, VertexConsumer vertices, int light,
+    public static void renderCube(PoseStack matrices, VertexConsumer vertices, int light,
                            float x0, float x1, float y0, float y1, float z0, float z1, boolean scaleTexture) {
 
         float dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), dz = Math.abs(z1 - z0);
@@ -173,7 +173,7 @@ public class RenderHelper {
             String key = this.x + " " + this.y + " " + this.z + "/" + other.x + " " + other.y + " " + other.z;
             if (rotationCache.containsKey(key)) return rotationCache.get(key);
 
-            rotationCache.put(key, RotationAxis.of(new Vector3f(this.x - other.x, this.y - other.y, this.z - other.z))
+            rotationCache.put(key, Axis.of(new Vector3f(this.x - other.x, this.y - other.y, this.z - other.z))
                     .rotationDegrees(180));
             return rotationCache.get(key);
         }

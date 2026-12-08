@@ -11,17 +11,17 @@ import net.lyof.phantasm.effect.ModEffects;
 import net.lyof.phantasm.entity.access.Challenger;
 import net.lyof.phantasm.entity.access.Corrosive;
 import net.lyof.phantasm.item.ModItems;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -33,58 +33,58 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity implements Challenger, Corrosive {
-    public LivingEntityMixin(EntityType<?> type, World world) {
+    public LivingEntityMixin(EntityType<?> type, Level world) {
         super(type, world);
     }
 
-    @Shadow @Nullable public abstract StatusEffectInstance getStatusEffect(StatusEffect effect);
-    @Shadow public abstract boolean hasStatusEffect(StatusEffect effect);
+    @Shadow @Nullable public abstract MobEffectInstance getEffect(MobEffect effect);
+    @Shadow public abstract boolean hasEffect(MobEffect effect);
 
-    @Shadow public abstract boolean addStatusEffect(StatusEffectInstance effect);
+    @Shadow public abstract boolean addEffect(MobEffectInstance effect);
 
-    @WrapOperation(method = "eatFood", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;decrement(I)V"))
+    @WrapOperation(method = "eat", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
     public void keepOblifruit(ItemStack instance, int amount, Operation<Void> original) {
-        if (instance.isOf(ModItems.OBLIFRUIT) && Math.random() < 0.05 && instance.getCount() < instance.getMaxCount()) {
-            instance.increment(1);
+        if (instance.is(ModItems.OBLIFRUIT) && Math.random() < 0.05 && instance.getCount() < instance.getMaxStackSize()) {
+            instance.grow(1);
             return;
         }
-        if (instance.isOf(ModItems.OBLIFRUIT) && Math.random() < 0.4) return;
+        if (instance.is(ModItems.OBLIFRUIT) && Math.random() < 0.4) return;
         original.call(instance, amount);
     }
 
-    @ModifyReturnValue(method = "modifyAppliedDamage", at = @At("RETURN"))
+    @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"))
     public float applyVulnerability(float original) {
-        if (!this.hasStatusEffect(ModEffects.CORROSION)) return original;
+        if (!this.hasEffect(ModEffects.CORROSION)) return original;
 
-        int i = this.getStatusEffect(ModEffects.CORROSION).getAmplifier() + 1;
+        int i = this.getEffect(ModEffects.CORROSION).getAmplifier() + 1;
         return original * (1 + (float) ConfigEntries.corrosionMultiplier * i);
     }
 
-    @WrapMethod(method = "damage")
+    @WrapMethod(method = "hurt")
     public boolean doAttackEffects(DamageSource source, float amount, Operation<Boolean> original) {
-        if (source.getAttacker() instanceof LivingEntity attacker && attacker.hasStatusEffect(ModEffects.CHARM))
+        if (source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.CHARM))
             return false;
 
         boolean v = original.call(source, amount);
 
-        if (source.getAttacker() instanceof Corrosive corrosive && corrosive.isCorrosive())
-            this.addStatusEffect(new StatusEffectInstance(ModEffects.CORROSION, ConfigEntries.corrosiveDuration, ConfigEntries.corrosiveAmplifier));
+        if (source.getEntity() instanceof Corrosive corrosive && corrosive.isCorrosive())
+            this.addEffect(new MobEffectInstance(ModEffects.CORROSION, ConfigEntries.corrosiveDuration, ConfigEntries.corrosiveAmplifier));
         return v;
     }
 
-    @Inject(method = "getMovementSpeed()F", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getSpeed()F", at = @At("HEAD"), cancellable = true)
     public void charmMovementSpeed(CallbackInfoReturnable<Float> cir) {
-        if (this.hasStatusEffect(ModEffects.CHARM)) cir.setReturnValue(0f);
+        if (this.hasEffect(ModEffects.CHARM)) cir.setReturnValue(0f);
     }
 
-    @Inject(method = "jump", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true)
     public void charmMovement(CallbackInfo ci) {
-        if (this.hasStatusEffect(ModEffects.CHARM)) ci.cancel();
+        if (this.hasEffect(ModEffects.CHARM)) ci.cancel();
     }
 
-    @Inject(method = "onDeath", at = @At("HEAD"))
+    @Inject(method = "die", at = @At("HEAD"))
     public void countRuneKill(DamageSource damageSource, CallbackInfo ci) {
-        if (this.getChallengeRune() != null && this.getCommandTags().contains(Phantasm.MOD_ID + ".challenge"))
+        if (this.getChallengeRune() != null && this.getTags().contains(Phantasm.MOD_ID + ".challenge"))
             this.getChallengeRune().progress();
     }
 
@@ -95,20 +95,20 @@ public abstract class LivingEntityMixin extends Entity implements Challenger, Co
     }
 
 
-    @Inject(method = "writeCustomDataToNbt", at = @At("HEAD"))
-    private void writeRune(NbtCompound nbt, CallbackInfo ci) {
+    @Inject(method = "addAdditionalSaveData", at = @At("HEAD"))
+    private void writeRune(CompoundTag nbt, CallbackInfo ci) {
         if (this.getChallengeRune() != null) {
-            nbt.putInt(Phantasm.MOD_ID + "_RuneX", this.getChallengeRune().getPos().getX());
-            nbt.putInt(Phantasm.MOD_ID + "_RuneY", this.getChallengeRune().getPos().getY());
-            nbt.putInt(Phantasm.MOD_ID + "_RuneZ", this.getChallengeRune().getPos().getZ());
+            nbt.putInt(Phantasm.MOD_ID + "_RuneX", this.getChallengeRune().getBlockPos().getX());
+            nbt.putInt(Phantasm.MOD_ID + "_RuneY", this.getChallengeRune().getBlockPos().getY());
+            nbt.putInt(Phantasm.MOD_ID + "_RuneZ", this.getChallengeRune().getBlockPos().getZ());
         }
 
         if (this.corrosiveTicks > 0)
             nbt.putInt(Phantasm.MOD_ID + "_CorrosiveTicks", this.corrosiveTicks);
     }
 
-    @Inject(method = "readCustomDataFromNbt", at = @At("HEAD"))
-    private void readRune(NbtCompound nbt, CallbackInfo ci) {
+    @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
+    private void readRune(CompoundTag nbt, CallbackInfo ci) {
         if (nbt.contains(Phantasm.MOD_ID + "_RuneX"))
             this.challengePos = new BlockPos(nbt.getInt(Phantasm.MOD_ID + "_RuneX"),
                     nbt.getInt(Phantasm.MOD_ID + "_RuneY"),
@@ -123,12 +123,12 @@ public abstract class LivingEntityMixin extends Entity implements Challenger, Co
     @Unique private BlockPos challengePos = null;
 
     @Override
-    public PlayerEntity asPlayer() { return null; }
+    public Player asPlayer() { return null; }
 
     @Override
     public @Nullable ChallengeRuneBlockEntity getChallengeRune() {
         if (this.challengeRune == null && this.challengePos != null
-                && this.getWorld().getBlockEntity(this.challengePos) instanceof ChallengeRuneBlockEntity rune)
+                && this.level().getBlockEntity(this.challengePos) instanceof ChallengeRuneBlockEntity rune)
             this.challengeRune = rune;
         return this.challengeRune;
     }
@@ -136,7 +136,7 @@ public abstract class LivingEntityMixin extends Entity implements Challenger, Co
     @Override
     public void setChallengeRune(ChallengeRuneBlockEntity rune) {
         this.challengeRune = rune;
-        this.challengePos = rune == null ? null : rune.getPos();
+        this.challengePos = rune == null ? null : rune.getBlockPos();
     }
 
 

@@ -9,11 +9,11 @@ import net.lyof.phantasm.entity.custom.BehemothEntity;
 import net.lyof.phantasm.setup.ModTags;
 import net.lyof.phantasm.world.biome.ModBiomes;
 import net.lyof.phantasm.world.feature.ModPlacedFeatures;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.SpawnRestriction;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public class ModWorldGeneration {
     public static void register() {
@@ -28,12 +28,12 @@ public class ModWorldGeneration {
     private static void generateFeatures() {
         if (ConfigEntries.doFallenStars)
             BiomeModifications.addFeature(BiomeSelectors.foundInTheEnd(),
-                    GenerationStep.Feature.SURFACE_STRUCTURES,
+                    GenerationStep.Decoration.SURFACE_STRUCTURES,
                     ModPlacedFeatures.FALLEN_STAR);
 
         if (ConfigEntries.doRawPurpur)
             BiomeModifications.addFeature(BiomeSelectors.foundInTheEnd(),
-                    GenerationStep.Feature.UNDERGROUND_ORES,
+                    GenerationStep.Decoration.UNDERGROUND_ORES,
                     ModPlacedFeatures.RAW_PURPUR_COAL_ORE);
     }
 
@@ -47,23 +47,23 @@ public class ModWorldGeneration {
 
     private static void generateSpawns() {
         BiomeModifications.addSpawn(BiomeSelectors.tag(ModTags.Biomes.DREAMING_DEN),
-                SpawnGroup.MONSTER,
+                MobCategory.MONSTER,
                 ModEntities.CRYSTIE,
                 10, 2, 4);
 
         BiomeModifications.addSpawn(BiomeSelectors.tag(ModTags.Biomes.DREAMING_DEN),
-                SpawnGroup.MONSTER,
+                MobCategory.MONSTER,
                 ModEntities.BEHEMOTH,
                 7, 1, 1);
 
         BiomeModifications.addSpawn(BiomeSelectors.tag(ModTags.Biomes.ACIDBURNT_ABYSSES),
-                SpawnGroup.MONSTER,
+                MobCategory.MONSTER,
                 ModEntities.SOUR_SLUDGE,
                 10, 4, 6);
     }
 
     private static void generateSpawnRestrictions() {
-        SpawnRestriction.register(ModEntities.BEHEMOTH, SpawnRestriction.Location.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BehemothEntity::canMobSpawn);
-        SpawnRestriction.register(ModEntities.SOUR_SLUDGE, SpawnRestriction.Location.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
+        SpawnPlacements.register(ModEntities.BEHEMOTH, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BehemothEntity::checkMobSpawnRules);
+        SpawnPlacements.register(ModEntities.SOUR_SLUDGE, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules);
     }
 }

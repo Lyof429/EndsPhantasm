@@ -7,20 +7,20 @@ import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.item.ModItems;
 import net.lyof.phantasm.setup.ModRegistry;
 import net.lyof.phantasm.setup.ModTags;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StairsBlock;
-import net.minecraft.data.server.recipe.RecipeJsonProvider;
-import net.minecraft.data.server.recipe.ShapedRecipeJsonBuilder;
-import net.minecraft.data.server.recipe.ShapelessRecipeJsonBuilder;
-import net.minecraft.item.ItemConvertible;
-import net.minecraft.item.Items;
-import net.minecraft.recipe.CookingRecipeSerializer;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.book.RecipeCategory;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.SimpleCookingSerializer;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,15 +29,15 @@ import java.util.function.Consumer;
 
 public class ModRecipeProvider extends FabricRecipeProvider {
 
-    private static void offerTilesRecipe(Consumer<RecipeJsonProvider> exporter, ItemConvertible result, int amount,
-                                         ItemConvertible a, ItemConvertible b) {
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, result, amount)
+    private static void offerTilesRecipe(Consumer<FinishedRecipe> exporter, ItemLike result, int amount,
+                                         ItemLike a, ItemLike b) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, result, amount)
                 .pattern("AB").pattern("BA")
-                .input('A', a).input('B', b)
-                .criterion(hasItem(a), conditionsFromItem(a))
-                .criterion(hasItem(b), conditionsFromItem(b))
-                .group(Registries.ITEM.getId(result.asItem()).getPath())
-                .offerTo(exporter, Registries.ITEM.getId(result.asItem()));
+                .define('A', a).define('B', b)
+                .unlockedBy(getHasName(a), has(a))
+                .unlockedBy(getHasName(b), has(b))
+                .group(BuiltInRegistries.ITEM.getKey(result.asItem()).getPath())
+                .save(exporter, BuiltInRegistries.ITEM.getKey(result.asItem()));
     }
 
 
@@ -45,20 +45,20 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         super(output);
     }
 
-    private List<List<ItemConvertible>> getStoneCuttingRecipes() {
-        List<List<ItemConvertible>> result = new ArrayList<>();
+    private List<List<ItemLike>> getStoneCuttingRecipes() {
+        List<List<ItemLike>> result = new ArrayList<>();
 
-        List<ItemConvertible> crystal = List.of(ModBlocks.CRYSTAL_TILES, ModBlocks.CRYSTAL_TILE_STAIRS,
+        List<ItemLike> crystal = List.of(ModBlocks.CRYSTAL_TILES, ModBlocks.CRYSTAL_TILE_STAIRS,
                 ModBlocks.CRYSTAL_TILE_SLAB, ModBlocks.CRYSTAL_PILLAR);
-        List<ItemConvertible> void_crystal = List.of(ModBlocks.VOID_CRYSTAL_TILES, ModBlocks.VOID_CRYSTAL_TILE_STAIRS,
+        List<ItemLike> void_crystal = List.of(ModBlocks.VOID_CRYSTAL_TILES, ModBlocks.VOID_CRYSTAL_TILE_STAIRS,
                 ModBlocks.VOID_CRYSTAL_TILE_SLAB, ModBlocks.VOID_CRYSTAL_PILLAR);
-        List<ItemConvertible> polished_obsidian = List.of(ModBlocks.POLISHED_OBSIDIAN, ModBlocks.POLISHED_OBSIDIAN_BRICKS,
+        List<ItemLike> polished_obsidian = List.of(ModBlocks.POLISHED_OBSIDIAN, ModBlocks.POLISHED_OBSIDIAN_BRICKS,
                 ModBlocks.POLISHED_OBSIDIAN_BRICK_STAIRS, ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB,
                 ModBlocks.POLISHED_OBSIDIAN_PILLAR, ModBlocks.CHISELED_OBSIDIAN);
-        List<ItemConvertible> raw_purpur = List.of(ModBlocks.RAW_PURPUR, ModBlocks.RAW_PURPUR_BRICKS,
+        List<ItemLike> raw_purpur = List.of(ModBlocks.RAW_PURPUR, ModBlocks.RAW_PURPUR_BRICKS,
                 ModBlocks.RAW_PURPUR_BRICK_STAIRS, ModBlocks.RAW_PURPUR_BRICK_SLAB, ModBlocks.RAW_PURPUR_TILES,
                 ModBlocks.RAW_PURPUR_PILLAR, ModBlocks.RAW_PURPUR_BRICK_WALL);
-        List<ItemConvertible> cirite = List.of(ModBlocks.CIRITE, ModBlocks.CIRITE_BRICKS,
+        List<ItemLike> cirite = List.of(ModBlocks.CIRITE, ModBlocks.CIRITE_BRICKS,
                 ModBlocks.CIRITE_BRICK_STAIRS, ModBlocks.CIRITE_BRICK_SLAB, ModBlocks.CIRITE_PILLAR,
                 ModBlocks.CHISELED_CIRITE, ModBlocks.CIRITE_BRICK_WALL);
 
@@ -71,381 +71,381 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     }
 
     @Override
-    public void generate(Consumer<RecipeJsonProvider> exporter) {
-        for (List<ItemConvertible> pool : getStoneCuttingRecipes()) {
-            for (ItemConvertible out : pool) {
-                for (ItemConvertible in : pool) {
-                    if (out != in && !(in instanceof SlabBlock) && !(in instanceof StairsBlock))
-                        offerStonecuttingRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, out, in,
+    public void buildRecipes(Consumer<FinishedRecipe> exporter) {
+        for (List<ItemLike> pool : getStoneCuttingRecipes()) {
+            for (ItemLike out : pool) {
+                for (ItemLike in : pool) {
+                    if (out != in && !(in instanceof SlabBlock) && !(in instanceof StairBlock))
+                        stonecutterResultFromBase(exporter, RecipeCategory.BUILDING_BLOCKS, out, in,
                                 out instanceof SlabBlock ? 2 : 1);
                 }
             }
         }
 
-        offerStonecuttingRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.PURPUR_WALL, Blocks.PURPUR_BLOCK);
+        stonecutterResultFromBase(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.PURPUR_WALL, Blocks.PURPUR_BLOCK);
 
         for (Block parent : ModRegistry.BLOCK_SETS.keySet()) {
             for (Map.Entry<ModRegistry.Models, Block> entry : ModRegistry.BLOCK_SETS.get(parent).entrySet()) {
                 if (entry.getKey() == ModRegistry.Models.STAIRS)
-                    createStairsRecipe(entry.getValue(), Ingredient.ofItems(parent))
-                            .criterion(hasItem(parent), conditionsFromItem(parent))
-                            .offerTo(exporter);
+                    stairBuilder(entry.getValue(), Ingredient.of(parent))
+                            .unlockedBy(getHasName(parent), has(parent))
+                            .save(exporter);
 
                 if (entry.getKey() == ModRegistry.Models.SLAB)
-                    offerSlabRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, entry.getValue(), parent);
+                    slab(exporter, RecipeCategory.BUILDING_BLOCKS, entry.getValue(), parent);
 
                 if (entry.getKey() == ModRegistry.Models.PRESSURE_PLATE)
-                    offerPressurePlateRecipe(exporter, entry.getValue(), parent);
+                    pressurePlate(exporter, entry.getValue(), parent);
 
                 if (entry.getKey() == ModRegistry.Models.BUTTON)
-                    offerSingleOutputShapelessRecipe(exporter, entry.getValue(), parent, "pream_button");
+                    oneToOneConversionRecipe(exporter, entry.getValue(), parent, "pream_button");
 
                 if (entry.getKey() == ModRegistry.Models.FENCE)
-                    createFenceRecipe(entry.getValue(), Ingredient.ofItems(parent))
-                            .criterion(hasItem(parent), conditionsFromItem(parent))
-                            .offerTo(exporter);
+                    fenceBuilder(entry.getValue(), Ingredient.of(parent))
+                            .unlockedBy(getHasName(parent), has(parent))
+                            .save(exporter);
 
                 if (entry.getKey() == ModRegistry.Models.FENCE_GATE)
-                    createFenceGateRecipe(entry.getValue(), Ingredient.ofItems(parent))
-                            .criterion(hasItem(parent), conditionsFromItem(parent))
-                            .offerTo(exporter);
+                    fenceGateBuilder(entry.getValue(), Ingredient.of(parent))
+                            .unlockedBy(getHasName(parent), has(parent))
+                            .save(exporter);
 
                 if (entry.getKey() == ModRegistry.Models.SIGN)
-                    createSignRecipe(entry.getValue(), Ingredient.ofItems(parent))
-                            .criterion(hasItem(parent), conditionsFromItem(parent))
-                            .offerTo(exporter);
+                    signBuilder(entry.getValue(), Ingredient.of(parent))
+                            .unlockedBy(getHasName(parent), has(parent))
+                            .save(exporter);
 
                 if (entry.getKey() == ModRegistry.Models.PANE)
-                    ShapedRecipeJsonBuilder.create(RecipeCategory.DECORATIONS, entry.getValue(), 16)
-                            .input('#', parent)
+                    ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, entry.getValue(), 16)
+                            .define('#', parent)
                             .pattern("###").pattern("###")
-                            .group(Registries.ITEM.getId(entry.getValue().asItem()).getPath())
-                            .criterion(hasItem(parent),conditionsFromItem(parent))
-                            .offerTo(exporter);
+                            .group(BuiltInRegistries.ITEM.getKey(entry.getValue().asItem()).getPath())
+                            .unlockedBy(getHasName(parent),has(parent))
+                            .save(exporter);
 
                 if (entry.getKey() == ModRegistry.Models.WALL)
-                    ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, entry.getValue(), 6)
-                            .input('#', parent)
+                    ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, entry.getValue(), 6)
+                            .define('#', parent)
                             .pattern("###").pattern("###")
-                            .group(Registries.ITEM.getId(entry.getValue().asItem()).getPath())
-                            .criterion(hasItem(parent),conditionsFromItem(parent))
-                            .offerTo(exporter);
+                            .group(BuiltInRegistries.ITEM.getKey(entry.getValue().asItem()).getPath())
+                            .unlockedBy(getHasName(parent),has(parent))
+                            .save(exporter);
             }
         }
 
 
         // Polished Obisidian
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.POLISHED_OBSIDIAN, 8)
-                .input(Blocks.OBSIDIAN, 4).input(Items.DRAGON_BREATH)
-                .criterion(hasItem(Blocks.OBSIDIAN), conditionsFromItem(Blocks.OBSIDIAN))
-                .criterion(hasItem(Items.DRAGON_BREATH), conditionsFromItem(Items.DRAGON_BREATH))
-                .group("polished_obsidian").offerTo(exporter, Phantasm.makeID("polished_obsidian"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.POLISHED_OBSIDIAN, 8)
+                .requires(Blocks.OBSIDIAN, 4).requires(Items.DRAGON_BREATH)
+                .unlockedBy(getHasName(Blocks.OBSIDIAN), has(Blocks.OBSIDIAN))
+                .unlockedBy(getHasName(Items.DRAGON_BREATH), has(Items.DRAGON_BREATH))
+                .group("polished_obsidian").save(exporter, Phantasm.makeID("polished_obsidian"));
         // Polished Obsidian Bricks
-        createCondensingRecipe(RecipeCategory.BUILDING_BLOCKS, ModBlocks.POLISHED_OBSIDIAN_BRICKS,
-                Ingredient.ofItems(ModBlocks.POLISHED_OBSIDIAN))
-                .criterion(hasItem(ModBlocks.POLISHED_OBSIDIAN), conditionsFromItem(ModBlocks.POLISHED_OBSIDIAN))
-                .group("polished_obsidian_bricks").offerTo(exporter, Phantasm.makeID("polished_obsidian_bricks"));
+        polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.POLISHED_OBSIDIAN_BRICKS,
+                Ingredient.of(ModBlocks.POLISHED_OBSIDIAN))
+                .unlockedBy(getHasName(ModBlocks.POLISHED_OBSIDIAN), has(ModBlocks.POLISHED_OBSIDIAN))
+                .group("polished_obsidian_bricks").save(exporter, Phantasm.makeID("polished_obsidian_bricks"));
         // Polished Obisidian Pillar
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.POLISHED_OBSIDIAN_PILLAR, 2)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.POLISHED_OBSIDIAN_PILLAR, 2)
                 .pattern("O")
                 .pattern("O")
-                .input('O', ModBlocks.POLISHED_OBSIDIAN_BRICKS)
-                .criterion(hasItem(ModBlocks.POLISHED_OBSIDIAN_BRICKS), conditionsFromItem(ModBlocks.POLISHED_OBSIDIAN_BRICKS))
-                .group("polished_obsidian_pillar").offerTo(exporter, Phantasm.makeID("polished_obsidian_pillar"));
+                .define('O', ModBlocks.POLISHED_OBSIDIAN_BRICKS)
+                .unlockedBy(getHasName(ModBlocks.POLISHED_OBSIDIAN_BRICKS), has(ModBlocks.POLISHED_OBSIDIAN_BRICKS))
+                .group("polished_obsidian_pillar").save(exporter, Phantasm.makeID("polished_obsidian_pillar"));
         // Chiseled Obsidian
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHISELED_OBSIDIAN)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHISELED_OBSIDIAN)
                 .pattern("O")
                 .pattern("O")
-                .input('O', ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB)
-                .criterion(hasItem(ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB), conditionsFromItem(ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB))
-                .group("chiseled_obsidian").offerTo(exporter, Phantasm.makeID("chiseled_obsidian"));
+                .define('O', ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB)
+                .unlockedBy(getHasName(ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB), has(ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB))
+                .group("chiseled_obsidian").save(exporter, Phantasm.makeID("chiseled_obsidian"));
 
 
         // Crystal Tiles
         offerTilesRecipe(exporter, ModBlocks.CRYSTAL_TILES, 2, ModBlocks.CRYSTAL_SHARD, Blocks.END_STONE);
         // Crystal Block
-        offer2x2CompactingRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.CRYSTAL_BLOCK, ModBlocks.CRYSTAL_SHARD);
+        twoByTwoPacker(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.CRYSTAL_BLOCK, ModBlocks.CRYSTAL_SHARD);
         // Crystal Pillar
-        offerMosaicRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.CRYSTAL_PILLAR, ModBlocks.CRYSTAL_TILE_SLAB);
+        mosaicBuilder(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.CRYSTAL_PILLAR, ModBlocks.CRYSTAL_TILE_SLAB);
         // Crystal Glass
         offerTilesRecipe(exporter, ModBlocks.CRYSTAL_GLASS, 2, ModBlocks.CRYSTAL_SHARD, Blocks.GLASS);
 
         // Void Crystal Tiles
         offerTilesRecipe(exporter, ModBlocks.VOID_CRYSTAL_TILES, 2, ModBlocks.VOID_CRYSTAL_SHARD, Blocks.END_STONE);
         // Void Crystal Block
-        offer2x2CompactingRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.VOID_CRYSTAL_BLOCK, ModBlocks.VOID_CRYSTAL_SHARD);
+        twoByTwoPacker(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.VOID_CRYSTAL_BLOCK, ModBlocks.VOID_CRYSTAL_SHARD);
         // Void Crystal Pillar
-        offerMosaicRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.VOID_CRYSTAL_PILLAR, ModBlocks.VOID_CRYSTAL_TILE_SLAB);
+        mosaicBuilder(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.VOID_CRYSTAL_PILLAR, ModBlocks.VOID_CRYSTAL_TILE_SLAB);
         // Void Crystal Glass
         offerTilesRecipe(exporter, ModBlocks.VOID_CRYSTAL_GLASS, 2, ModBlocks.VOID_CRYSTAL_SHARD, Blocks.GLASS);
 
 
         // Crystalline Sword
-        ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, ModItems.CRYSTALLINE_SWORD)
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.CRYSTALLINE_SWORD)
                 .pattern("C")
                 .pattern("V")
                 .pattern("S")
-                .input('C', ModBlocks.CRYSTAL_BLOCK).input('V', ModBlocks.VOID_CRYSTAL_BLOCK)
-                .input('S', Items.STICK)
-                .criterion(hasItem(ModBlocks.CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.CRYSTAL_BLOCK))
-                .criterion(hasItem(ModBlocks.VOID_CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.VOID_CRYSTAL_BLOCK))
-                .criterion(hasItem(Items.STICK), conditionsFromItem(Items.STICK))
-                .group("crystalline_sword").offerTo(exporter, Phantasm.makeID("crystalline_sword"));
+                .define('C', ModBlocks.CRYSTAL_BLOCK).define('V', ModBlocks.VOID_CRYSTAL_BLOCK)
+                .define('S', Items.STICK)
+                .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
+                .group("crystalline_sword").save(exporter, Phantasm.makeID("crystalline_sword"));
         // Crystalline Shovel
-        ShapedRecipeJsonBuilder.create(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_SHOVEL)
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_SHOVEL)
                 .pattern("V")
                 .pattern("S")
                 .pattern("S")
-                .input('V', ModBlocks.VOID_CRYSTAL_BLOCK)
-                .input('S', Items.STICK)
-                .criterion(hasItem(ModBlocks.CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.CRYSTAL_BLOCK))
-                .criterion(hasItem(ModBlocks.VOID_CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.VOID_CRYSTAL_BLOCK))
-                .criterion(hasItem(Items.STICK), conditionsFromItem(Items.STICK))
-                .group("crystalline_shovel").offerTo(exporter, Phantasm.makeID("crystalline_shovel"));
+                .define('V', ModBlocks.VOID_CRYSTAL_BLOCK)
+                .define('S', Items.STICK)
+                .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
+                .group("crystalline_shovel").save(exporter, Phantasm.makeID("crystalline_shovel"));
         // Crystalline Pickaxe
-        ShapedRecipeJsonBuilder.create(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_PICKAXE)
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_PICKAXE)
                 .pattern("CVC")
                 .pattern(" S ")
                 .pattern(" S ")
-                .input('C', ModBlocks.CRYSTAL_BLOCK).input('V', ModBlocks.VOID_CRYSTAL_BLOCK)
-                .input('S', Items.STICK)
-                .criterion(hasItem(ModBlocks.CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.CRYSTAL_BLOCK))
-                .criterion(hasItem(ModBlocks.VOID_CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.VOID_CRYSTAL_BLOCK))
-                .criterion(hasItem(Items.STICK), conditionsFromItem(Items.STICK))
-                .group("crystalline_pickaxe").offerTo(exporter, Phantasm.makeID("crystalline_pickaxe"));
+                .define('C', ModBlocks.CRYSTAL_BLOCK).define('V', ModBlocks.VOID_CRYSTAL_BLOCK)
+                .define('S', Items.STICK)
+                .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
+                .group("crystalline_pickaxe").save(exporter, Phantasm.makeID("crystalline_pickaxe"));
         // Crystalline Axe
-        ShapedRecipeJsonBuilder.create(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_AXE)
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_AXE)
                 .pattern("CV")
                 .pattern("CS")
                 .pattern(" S")
-                .input('C', ModBlocks.CRYSTAL_BLOCK).input('V', ModBlocks.VOID_CRYSTAL_BLOCK)
-                .input('S', Items.STICK)
-                .criterion(hasItem(ModBlocks.CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.CRYSTAL_BLOCK))
-                .criterion(hasItem(ModBlocks.VOID_CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.VOID_CRYSTAL_BLOCK))
-                .criterion(hasItem(Items.STICK), conditionsFromItem(Items.STICK))
-                .group("crystalline_axe").offerTo(exporter, Phantasm.makeID("crystalline_axe"));
+                .define('C', ModBlocks.CRYSTAL_BLOCK).define('V', ModBlocks.VOID_CRYSTAL_BLOCK)
+                .define('S', Items.STICK)
+                .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
+                .group("crystalline_axe").save(exporter, Phantasm.makeID("crystalline_axe"));
         // Crystalline Hoe
-        ShapedRecipeJsonBuilder.create(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_HOE)
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_HOE)
                 .pattern("CV")
                 .pattern(" S")
                 .pattern(" S")
-                .input('C', ModBlocks.CRYSTAL_BLOCK).input('V', ModBlocks.VOID_CRYSTAL_BLOCK)
-                .input('S', Items.STICK)
-                .criterion(hasItem(ModBlocks.CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.CRYSTAL_BLOCK))
-                .criterion(hasItem(ModBlocks.VOID_CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.VOID_CRYSTAL_BLOCK))
-                .criterion(hasItem(Items.STICK), conditionsFromItem(Items.STICK))
-                .group("crystalline_hoe").offerTo(exporter, Phantasm.makeID("crystalline_hoe"));
+                .define('C', ModBlocks.CRYSTAL_BLOCK).define('V', ModBlocks.VOID_CRYSTAL_BLOCK)
+                .define('S', Items.STICK)
+                .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
+                .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
+                .group("crystalline_hoe").save(exporter, Phantasm.makeID("crystalline_hoe"));
 
         // Delayer
-        ShapedRecipeJsonBuilder.create(RecipeCategory.REDSTONE, ModBlocks.DELAYER)
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.DELAYER)
                 .pattern("RCT")
                 .pattern("SSS")
-                .input('C', ModBlocks.CRYSTAL_BLOCK)
-                .input('T', Items.REDSTONE_TORCH)
-                .input('R', Items.REDSTONE)
-                .input('S', Items.STONE)
-                .criterion(hasItem(ModBlocks.CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.CRYSTAL_BLOCK))
-                .group("delayer").offerTo(exporter, Phantasm.makeID("delayer"));
+                .define('C', ModBlocks.CRYSTAL_BLOCK)
+                .define('T', Items.REDSTONE_TORCH)
+                .define('R', Items.REDSTONE)
+                .define('S', Items.STONE)
+                .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
+                .group("delayer").save(exporter, Phantasm.makeID("delayer"));
         // Splitter
-        ShapedRecipeJsonBuilder.create(RecipeCategory.REDSTONE, ModBlocks.SPLITTER)
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SPLITTER)
                 .pattern(" T ")
                 .pattern("TCT")
                 .pattern("SSS")
-                .input('C', ModBlocks.CRYSTAL_BLOCK)
-                .input('T', Items.REDSTONE_TORCH)
-                .input('S', Items.STONE)
-                .criterion(hasItem(ModBlocks.CRYSTAL_BLOCK), conditionsFromItem(ModBlocks.CRYSTAL_BLOCK))
-                .group("splitter").offerTo(exporter, Phantasm.makeID("splitter"));
+                .define('C', ModBlocks.CRYSTAL_BLOCK)
+                .define('T', Items.REDSTONE_TORCH)
+                .define('S', Items.STONE)
+                .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
+                .group("splitter").save(exporter, Phantasm.makeID("splitter"));
 
         // Pream Planks
-        offerPlanksRecipe(exporter, ModBlocks.PREAM_PLANKS, ModTags.Items.PREAM_LOGS, 4);
-        createCondensingRecipe(RecipeCategory.BUILDING_BLOCKS, ModBlocks.PREAM_WOOD,
-                Ingredient.ofItems(ModBlocks.PREAM_LOG))
-                .criterion(hasItem(ModBlocks.PREAM_LOG), conditionsFromItem(ModBlocks.PREAM_LOG))
-                .group("pream_wood").offerTo(exporter, Phantasm.makeID("pream_wood"));
-        createCondensingRecipe(RecipeCategory.BUILDING_BLOCKS, ModBlocks.STRIPPED_PREAM_WOOD,
-                Ingredient.ofItems(ModBlocks.STRIPPED_PREAM_LOG))
-                .criterion(hasItem(ModBlocks.STRIPPED_PREAM_LOG), conditionsFromItem(ModBlocks.STRIPPED_PREAM_LOG))
-                .group("stripped_pream_wood").offerTo(exporter, Phantasm.makeID("stripped_pream_wood"));
+        planksFromLogs(exporter, ModBlocks.PREAM_PLANKS, ModTags.Items.PREAM_LOGS, 4);
+        polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.PREAM_WOOD,
+                Ingredient.of(ModBlocks.PREAM_LOG))
+                .unlockedBy(getHasName(ModBlocks.PREAM_LOG), has(ModBlocks.PREAM_LOG))
+                .group("pream_wood").save(exporter, Phantasm.makeID("pream_wood"));
+        polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.STRIPPED_PREAM_WOOD,
+                Ingredient.of(ModBlocks.STRIPPED_PREAM_LOG))
+                .unlockedBy(getHasName(ModBlocks.STRIPPED_PREAM_LOG), has(ModBlocks.STRIPPED_PREAM_LOG))
+                .group("stripped_pream_wood").save(exporter, Phantasm.makeID("stripped_pream_wood"));
 
         // Pream Hanging Sign
-        offerHangingSignRecipe(exporter, ModItems.PREAM_HANGING_SIGN, ModBlocks.STRIPPED_PREAM_LOG);
+        hangingSign(exporter, ModItems.PREAM_HANGING_SIGN, ModBlocks.STRIPPED_PREAM_LOG);
         // Pream Door
-        createDoorRecipe(ModBlocks.PREAM_DOOR, Ingredient.ofItems(ModBlocks.PREAM_PLANKS))
-                .criterion(hasItem(ModBlocks.PREAM_PLANKS), conditionsFromItem(ModBlocks.PREAM_PLANKS))
-                .offerTo(exporter);
+        doorBuilder(ModBlocks.PREAM_DOOR, Ingredient.of(ModBlocks.PREAM_PLANKS))
+                .unlockedBy(getHasName(ModBlocks.PREAM_PLANKS), has(ModBlocks.PREAM_PLANKS))
+                .save(exporter);
         //Pream Trapdoor
-        createTrapdoorRecipe(ModBlocks.PREAM_TRAPDOOR, Ingredient.ofItems(ModBlocks.PREAM_PLANKS))
-                .criterion(hasItem(ModBlocks.PREAM_PLANKS), conditionsFromItem(ModBlocks.PREAM_PLANKS))
-                .offerTo(exporter);
+        trapdoorBuilder(ModBlocks.PREAM_TRAPDOOR, Ingredient.of(ModBlocks.PREAM_PLANKS))
+                .unlockedBy(getHasName(ModBlocks.PREAM_PLANKS), has(ModBlocks.PREAM_PLANKS))
+                .save(exporter);
 
         // Raw Purpur Bricks
-        createCondensingRecipe(RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_BRICKS,
-                Ingredient.ofItems(ModBlocks.RAW_PURPUR))
-                .criterion(hasItem(ModBlocks.RAW_PURPUR), conditionsFromItem(ModBlocks.RAW_PURPUR))
-                .group("raw_purpur_bricks").offerTo(exporter, Phantasm.makeID("raw_purpur_bricks"));
+        polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_BRICKS,
+                Ingredient.of(ModBlocks.RAW_PURPUR))
+                .unlockedBy(getHasName(ModBlocks.RAW_PURPUR), has(ModBlocks.RAW_PURPUR))
+                .group("raw_purpur_bricks").save(exporter, Phantasm.makeID("raw_purpur_bricks"));
         // Raw Purpur Tiles
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_TILES, 4)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_TILES, 4)
                 .pattern("AB").pattern("BA")
-                .input('A', ModBlocks.RAW_PURPUR).input('B', Blocks.END_STONE)
-                .criterion(hasItem(ModBlocks.RAW_PURPUR), conditionsFromItem(ModBlocks.RAW_PURPUR))
-                .criterion(hasItem(Blocks.END_STONE), conditionsFromItem(Blocks.END_STONE))
-                .group("raw_purpur_tiles").offerTo(exporter, Phantasm.makeID("raw_purpur_tiles"));
+                .define('A', ModBlocks.RAW_PURPUR).define('B', Blocks.END_STONE)
+                .unlockedBy(getHasName(ModBlocks.RAW_PURPUR), has(ModBlocks.RAW_PURPUR))
+                .unlockedBy(getHasName(Blocks.END_STONE), has(Blocks.END_STONE))
+                .group("raw_purpur_tiles").save(exporter, Phantasm.makeID("raw_purpur_tiles"));
         // Raw Purpur Pillar
-        offerMosaicRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_PILLAR, ModBlocks.RAW_PURPUR_BRICK_SLAB);
+        mosaicBuilder(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_PILLAR, ModBlocks.RAW_PURPUR_BRICK_SLAB);
 
         // Purpur Wall
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.PURPUR_WALL, 6)
-                .input('#', Blocks.PURPUR_BLOCK)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.PURPUR_WALL, 6)
+                .define('#', Blocks.PURPUR_BLOCK)
                 .pattern("###").pattern("###")
                 .group("purpur_wall")
-                .criterion(hasItem(Blocks.PURPUR_BLOCK),conditionsFromItem(Blocks.PURPUR_BLOCK))
-                .offerTo(exporter);
+                .unlockedBy(getHasName(Blocks.PURPUR_BLOCK),has(Blocks.PURPUR_BLOCK))
+                .save(exporter);
         // Purpur Lamp
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.PURPUR_LAMP, 3)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.PURPUR_LAMP, 3)
                 .pattern("SSS")
                 .pattern("GRG")
                 .pattern("SSS")
-                .input('S', Blocks.PURPUR_SLAB)
-                .input('G', Blocks.PURPLE_STAINED_GLASS_PANE)
-                .input('R', Blocks.END_ROD)
-                .criterion(hasItem(Blocks.PURPUR_SLAB), conditionsFromItem(Blocks.PURPUR_SLAB))
-                .criterion(hasItem(Blocks.PURPLE_STAINED_GLASS_PANE), conditionsFromItem(Blocks.PURPLE_STAINED_GLASS_PANE))
-                .criterion(hasItem(Blocks.END_ROD), conditionsFromItem(Blocks.END_ROD))
-                .group("purpur_lamp").offerTo(exporter, Phantasm.makeID("purpur_lamp"));
+                .define('S', Blocks.PURPUR_SLAB)
+                .define('G', Blocks.PURPLE_STAINED_GLASS_PANE)
+                .define('R', Blocks.END_ROD)
+                .unlockedBy(getHasName(Blocks.PURPUR_SLAB), has(Blocks.PURPUR_SLAB))
+                .unlockedBy(getHasName(Blocks.PURPLE_STAINED_GLASS_PANE), has(Blocks.PURPLE_STAINED_GLASS_PANE))
+                .unlockedBy(getHasName(Blocks.END_ROD), has(Blocks.END_ROD))
+                .group("purpur_lamp").save(exporter, Phantasm.makeID("purpur_lamp"));
 
         // Oblivine to Oblivion
-        offer2x2CompactingRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.OBLIVION, ModBlocks.OBLIVINE);
+        twoByTwoPacker(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.OBLIVION, ModBlocks.OBLIVINE);
 
         // Chorus Fruit Salad
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.FOOD, ModItems.CHORUS_FRUIT_SALAD)
-                .input(ModItems.PREAM_BERRY)
-                .input(ModItems.OBLIFRUIT)
-                .input(Items.CHORUS_FRUIT, 2)
-                .input(Items.BOWL)
-                .criterion(hasItem(ModItems.PREAM_BERRY), conditionsFromItem(ModItems.PREAM_BERRY))
-                .criterion(hasItem(ModItems.OBLIFRUIT), conditionsFromItem(ModItems.OBLIFRUIT))
-                .group("chorus_fruit_salad").offerTo(exporter, Phantasm.makeID("chorus_fruit_salad"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.CHORUS_FRUIT_SALAD)
+                .requires(ModItems.PREAM_BERRY)
+                .requires(ModItems.OBLIFRUIT)
+                .requires(Items.CHORUS_FRUIT, 2)
+                .requires(Items.BOWL)
+                .unlockedBy(getHasName(ModItems.PREAM_BERRY), has(ModItems.PREAM_BERRY))
+                .unlockedBy(getHasName(ModItems.OBLIFRUIT), has(ModItems.OBLIFRUIT))
+                .group("chorus_fruit_salad").save(exporter, Phantasm.makeID("chorus_fruit_salad"));
 
         // Crystal Flowers to Shards
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, ModBlocks.CRYSTAL_SHARD)
-                .input(Ingredient.fromTag(ModTags.Items.CRYSTAL_FLOWERS))
-                .criterion("has_crystal_flower", conditionsFromTag(ModTags.Items.CRYSTAL_FLOWERS))
-                .group("crystal_flower").offerTo(exporter, Phantasm.makeID("crystal_flower"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.CRYSTAL_SHARD)
+                .requires(Ingredient.of(ModTags.Items.CRYSTAL_FLOWERS))
+                .unlockedBy("has_crystal_flower", has(ModTags.Items.CRYSTAL_FLOWERS))
+                .group("crystal_flower").save(exporter, Phantasm.makeID("crystal_flower"));
 
         // Behemoth Meat Cooking
-        offerFoodCookingRecipe(exporter, "furnace", CookingRecipeSerializer.SMELTING, 200,
+        simpleCookingRecipe(exporter, "furnace", SimpleCookingSerializer.SMELTING_RECIPE, 200,
                 ModItems.BEHEMOTH_MEAT, ModItems.BEHEMOTH_STEAK, 5);
-        offerFoodCookingRecipe(exporter, "smoker", CookingRecipeSerializer.SMOKING, 100,
+        simpleCookingRecipe(exporter, "smoker", SimpleCookingSerializer.SMOKING_RECIPE, 100,
                 ModItems.BEHEMOTH_MEAT, ModItems.BEHEMOTH_STEAK, 5);
-        offerFoodCookingRecipe(exporter, "campfire", CookingRecipeSerializer.CAMPFIRE_COOKING, 500,
+        simpleCookingRecipe(exporter, "campfire", SimpleCookingSerializer.CAMPFIRE_COOKING_RECIPE, 500,
                 ModItems.BEHEMOTH_MEAT, ModItems.BEHEMOTH_STEAK, 5);
 
         // Pomb
-        offerCompactingRecipe(exporter, RecipeCategory.FOOD, ModBlocks.POMB, ModItems.POMB_SLICE);
-        ShapedRecipeJsonBuilder.create(RecipeCategory.FOOD, ModBlocks.POMB)
+        threeByThreePacker(exporter, RecipeCategory.FOOD, ModBlocks.POMB, ModItems.POMB_SLICE);
+        ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModBlocks.POMB)
                 .pattern("AAA")
                 .pattern("A#A")
                 .pattern("AAA")
-                .input('A', ModBlocks.ACIDIC_MASS)
-                .input('#', Ingredient.ofItems(Items.MELON, Items.PUMPKIN))
-                .criterion(hasItem(ModBlocks.ACIDIC_MASS), conditionsFromItem(ModBlocks.ACIDIC_MASS))
-                .group("pomb").offerTo(exporter, Phantasm.makeID("pomb_from_acidic_mass"));
+                .define('A', ModBlocks.ACIDIC_MASS)
+                .define('#', Ingredient.of(Items.MELON, Items.PUMPKIN))
+                .unlockedBy(getHasName(ModBlocks.ACIDIC_MASS), has(ModBlocks.ACIDIC_MASS))
+                .group("pomb").save(exporter, Phantasm.makeID("pomb_from_acidic_mass"));
 
         // Pop Rock Candy
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.FOOD, ModItems.POP_ROCK_CANDY, 2)
-                .input(ModItems.POMB_SLICE)
-                .input(ModBlocks.CIRITE)
-                .input(ModBlocks.ACIDIC_MASS)
-                .input(Items.SUGAR)
-                .criterion(hasItem(ModItems.POMB_SLICE), conditionsFromItem(ModItems.POMB_SLICE))
-                .group("pop_rock_candy").offerTo(exporter, Phantasm.makeID("pop_rock_candy"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.POP_ROCK_CANDY, 2)
+                .requires(ModItems.POMB_SLICE)
+                .requires(ModBlocks.CIRITE)
+                .requires(ModBlocks.ACIDIC_MASS)
+                .requires(Items.SUGAR)
+                .unlockedBy(getHasName(ModItems.POMB_SLICE), has(ModItems.POMB_SLICE))
+                .group("pop_rock_candy").save(exporter, Phantasm.makeID("pop_rock_candy"));
 
         // Cirite Bricks
-        createCondensingRecipe(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CIRITE_BRICKS,
-                Ingredient.ofItems(ModBlocks.CIRITE))
-                .criterion(hasItem(ModBlocks.CIRITE), conditionsFromItem(ModBlocks.CIRITE))
-                .group("cirite_bricks").offerTo(exporter, Phantasm.makeID("cirite_bricks"));
+        polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CIRITE_BRICKS,
+                Ingredient.of(ModBlocks.CIRITE))
+                .unlockedBy(getHasName(ModBlocks.CIRITE), has(ModBlocks.CIRITE))
+                .group("cirite_bricks").save(exporter, Phantasm.makeID("cirite_bricks"));
         // Cirite Pillar
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CIRITE_PILLAR, 2)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CIRITE_PILLAR, 2)
                 .pattern("O")
                 .pattern("O")
-                .input('O', ModBlocks.CIRITE_BRICKS)
-                .criterion(hasItem(ModBlocks.CIRITE_BRICKS), conditionsFromItem(ModBlocks.CIRITE_BRICKS))
-                .group("cirite_pillar").offerTo(exporter, Phantasm.makeID("cirite_pillar"));
+                .define('O', ModBlocks.CIRITE_BRICKS)
+                .unlockedBy(getHasName(ModBlocks.CIRITE_BRICKS), has(ModBlocks.CIRITE_BRICKS))
+                .group("cirite_pillar").save(exporter, Phantasm.makeID("cirite_pillar"));
         // Chiseled Cirite
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHISELED_CIRITE)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHISELED_CIRITE)
                 .pattern("O")
                 .pattern("O")
-                .input('O', ModBlocks.CIRITE_BRICK_SLAB)
-                .criterion(hasItem(ModBlocks.CIRITE_BRICK_SLAB), conditionsFromItem(ModBlocks.CIRITE_BRICK_SLAB))
-                .group("chiseled_cirite").offerTo(exporter, Phantasm.makeID("chiseled_cirite"));
+                .define('O', ModBlocks.CIRITE_BRICK_SLAB)
+                .unlockedBy(getHasName(ModBlocks.CIRITE_BRICK_SLAB), has(ModBlocks.CIRITE_BRICK_SLAB))
+                .group("chiseled_cirite").save(exporter, Phantasm.makeID("chiseled_cirite"));
 
         // Cirite Iron Ore
-        offerFoodCookingRecipe(exporter, "furnace", CookingRecipeSerializer.SMELTING, 200,
+        simpleCookingRecipe(exporter, "furnace", SimpleCookingSerializer.SMELTING_RECIPE, 200,
                 ModBlocks.CIRITE_IRON_ORE, Items.IRON_INGOT, 5);
-        offerFoodCookingRecipe(exporter, "blast_furnace", CookingRecipeSerializer.BLASTING, 100,
+        simpleCookingRecipe(exporter, "blast_furnace", SimpleCookingSerializer.BLASTING_RECIPE, 100,
                 ModBlocks.CIRITE_IRON_ORE, Items.IRON_INGOT, 5);
 
         // Dralgae to Acidic Mass or Obsidian
-        offer2x2CompactingRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.ACIDIC_MASS, ModBlocks.DRALGAE);
-        ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, Blocks.OBSIDIAN, 2)
+        twoByTwoPacker(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.ACIDIC_MASS, ModBlocks.DRALGAE);
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.OBSIDIAN, 2)
                 .pattern("###")
                 .pattern("#O#")
                 .pattern("###")
-                .input('#', ModBlocks.DRALGAE)
-                .input('O', Blocks.OBSIDIAN)
-                .criterion(hasItem(ModBlocks.DRALGAE), conditionsFromItem(ModBlocks.DRALGAE))
-                .criterion(hasItem(Blocks.OBSIDIAN), conditionsFromItem(Blocks.OBSIDIAN))
-                .group("obsidian").offerTo(exporter, Phantasm.makeID("obsidian"));
+                .define('#', ModBlocks.DRALGAE)
+                .define('O', Blocks.OBSIDIAN)
+                .unlockedBy(getHasName(ModBlocks.DRALGAE), has(ModBlocks.DRALGAE))
+                .unlockedBy(getHasName(Blocks.OBSIDIAN), has(Blocks.OBSIDIAN))
+                .group("obsidian").save(exporter, Phantasm.makeID("obsidian"));
 
         // Choral Blocks
-        offer2x2CompactingRecipe(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHORAL_BLOCK, ModBlocks.CHORAL_FAN);
-        ShapedRecipeJsonBuilder.create(RecipeCategory.REDSTONE, ModBlocks.SUBWOOFER_BLOCK)
+        twoByTwoPacker(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHORAL_BLOCK, ModBlocks.CHORAL_FAN);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SUBWOOFER_BLOCK)
                 .pattern("F##")
                 .pattern("FO#")
                 .pattern("F##")
-                .input('#', ModBlocks.CHORAL_BLOCK)
-                .input('F', ModBlocks.CHORAL_FAN)
-                .input('O', Blocks.NOTE_BLOCK)
-                .criterion(hasItem(ModBlocks.CHORAL_BLOCK), conditionsFromItem(ModBlocks.CHORAL_BLOCK))
-                .criterion(hasItem(ModBlocks.CHORAL_FAN), conditionsFromItem(ModBlocks.CHORAL_FAN))
-                .group("subwoofer_block").offerTo(exporter, Phantasm.makeID("subwoofer_block"));
+                .define('#', ModBlocks.CHORAL_BLOCK)
+                .define('F', ModBlocks.CHORAL_FAN)
+                .define('O', Blocks.NOTE_BLOCK)
+                .unlockedBy(getHasName(ModBlocks.CHORAL_BLOCK), has(ModBlocks.CHORAL_BLOCK))
+                .unlockedBy(getHasName(ModBlocks.CHORAL_FAN), has(ModBlocks.CHORAL_FAN))
+                .group("subwoofer_block").save(exporter, Phantasm.makeID("subwoofer_block"));
 
-        ShapedRecipeJsonBuilder.create(RecipeCategory.REDSTONE, Blocks.JUKEBOX)
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Blocks.JUKEBOX)
                 .pattern("###")
                 .pattern("#C#")
                 .pattern("###")
-                .input('C', ModBlocks.CHORAL_BLOCK)
-                .input('#', ItemTags.PLANKS)
-                .criterion(hasItem(ModBlocks.CHORAL_BLOCK), conditionsFromItem(ModBlocks.CHORAL_BLOCK))
-                .group("jukebox").offerTo(exporter, Phantasm.makeID("jukebox"));
-        ShapedRecipeJsonBuilder.create(RecipeCategory.REDSTONE, Blocks.NOTE_BLOCK)
+                .define('C', ModBlocks.CHORAL_BLOCK)
+                .define('#', ItemTags.PLANKS)
+                .unlockedBy(getHasName(ModBlocks.CHORAL_BLOCK), has(ModBlocks.CHORAL_BLOCK))
+                .group("jukebox").save(exporter, Phantasm.makeID("jukebox"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Blocks.NOTE_BLOCK)
                 .pattern("###")
                 .pattern("#C#")
                 .pattern("###")
-                .input('C', ModBlocks.CHORAL_FAN)
-                .input('#', ItemTags.PLANKS)
-                .criterion(hasItem(ModBlocks.CHORAL_FAN), conditionsFromItem(ModBlocks.CHORAL_FAN))
-                .group("note_block").offerTo(exporter, Phantasm.makeID("note_block"));
+                .define('C', ModBlocks.CHORAL_FAN)
+                .define('#', ItemTags.PLANKS)
+                .unlockedBy(getHasName(ModBlocks.CHORAL_FAN), has(ModBlocks.CHORAL_FAN))
+                .group("note_block").save(exporter, Phantasm.makeID("note_block"));
 
         // Choral Arrow
-        ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, ModItems.CHORAL_ARROW, 6)
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.CHORAL_ARROW, 6)
                 .pattern(" I ")
                 .pattern(" F ")
                 .pattern(" F ")
-                .input('I', Items.IRON_INGOT)
-                .input('F', ModBlocks.CHORAL_FAN)
-                .criterion(hasItem(ModBlocks.CHORAL_FAN), conditionsFromItem(ModBlocks.CHORAL_FAN))
-                .group("choral_arrow").offerTo(exporter, Phantasm.makeID("choral_arrow"));
+                .define('I', Items.IRON_INGOT)
+                .define('F', ModBlocks.CHORAL_FAN)
+                .unlockedBy(getHasName(ModBlocks.CHORAL_FAN), has(ModBlocks.CHORAL_FAN))
+                .group("choral_arrow").save(exporter, Phantasm.makeID("choral_arrow"));
 
         // Eggs Nihilo
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.FOOD, ModItems.EGGS_NIHILO)
-                .input(ModItems.OBLIFRUIT, 5)
-                .input(Items.DRAGON_EGG)
-                .input(ModBlocks.FALLEN_STAR)
-                .input(Items.BOWL)
-                .criterion(hasItem(Items.DRAGON_EGG), conditionsFromItem(Items.DRAGON_EGG))
-                .group("eggs_nihilo").offerTo(exporter, Phantasm.makeID("eggs_nihilo"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.EGGS_NIHILO)
+                .requires(ModItems.OBLIFRUIT, 5)
+                .requires(Items.DRAGON_EGG)
+                .requires(ModBlocks.FALLEN_STAR)
+                .requires(Items.BOWL)
+                .unlockedBy(getHasName(Items.DRAGON_EGG), has(Items.DRAGON_EGG))
+                .group("eggs_nihilo").save(exporter, Phantasm.makeID("eggs_nihilo"));
     }
 }

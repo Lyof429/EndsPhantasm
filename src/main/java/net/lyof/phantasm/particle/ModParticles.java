@@ -2,13 +2,13 @@ package net.lyof.phantasm.particle;
 
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.lyof.phantasm.Phantasm;
-import net.minecraft.particle.DefaultParticleType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class ModParticles {
     public static void register() {}
 
-    public static final DefaultParticleType ZZZ = Registry.register(Registries.PARTICLE_TYPE, Phantasm.makeID("zzz"),
+    public static final SimpleParticleType ZZZ = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Phantasm.makeID("zzz"),
             FabricParticleTypes.simple());
 }

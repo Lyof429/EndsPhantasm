@@ -6,8 +6,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.config.ConfigEntries;
 import net.lyof.phantasm.world.biome.EndDataCompat;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.Biomes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedList;
@@ -18,11 +18,11 @@ import java.util.function.Supplier;
 public class ConfiguredData {
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-    public final Identifier target;
+    public final ResourceLocation target;
     public Function<JsonElement, String> provider;
     public final Supplier<Boolean> enabled;
 
-    public ConfiguredData(Identifier target, Supplier<Boolean> enabled, Function<JsonElement, String> provider) {
+    public ConfiguredData(ResourceLocation target, Supplier<Boolean> enabled, Function<JsonElement, String> provider) {
         this.target = target;
         this.provider = provider;
         this.enabled = enabled;
@@ -35,31 +35,31 @@ public class ConfiguredData {
 
     public static List<ConfiguredData> INSTANCES = new LinkedList<>();
 
-    public static @Nullable ConfiguredData get(Identifier id) {
+    public static @Nullable ConfiguredData get(ResourceLocation id) {
         for (ConfiguredData data : INSTANCES) {
             if (data.target.equals(id)) return data;
         }
         return null;
     }
 
-    protected static void register(Identifier target, Supplier<Boolean> enabled, Function<JsonElement, String> provider) {
+    protected static void register(ResourceLocation target, Supplier<Boolean> enabled, Function<JsonElement, String> provider) {
         INSTANCES.add(new ConfiguredData(target, enabled, provider));
     }
 
 
     public static void register() {
-        register(Identifier.of("minecraft", "dimension/the_end.json"), () -> true,
+        register(ResourceLocation.tryBuild("minecraft", "dimension/the_end.json"), () -> true,
                 Common::changeBiomeSource);
 
         // Huge thanks to Ice (https://linktr.ee/icycrystal) for these noise values
-        register(Identifier.of("minecraft", "worldgen/noise_settings/end.json"), () -> true,
+        register(ResourceLocation.tryBuild("minecraft", "worldgen/noise_settings/end.json"), () -> true,
                 Common::changeNoiseRouter);
 
         register(Phantasm.makeID("loot_tables/chests/challenges/elytra.json"),
                 () -> FabricLoader.getInstance().isModLoaded("grindy-elytras"),
                 Common::changeElytraChallengeLoot);
 
-        register(Identifier.of("minecraft", "advancements/end/elytra.json"),
+        register(ResourceLocation.tryBuild("minecraft", "advancements/end/elytra.json"),
                 () -> ConfigEntries.elytraChallenge, Common::changeElytraParent);
     }
 
@@ -170,7 +170,7 @@ public class ConfiguredData {
                 JsonObject highlands = null;
 
                 for (JsonElement e : entries) {
-                    if (e.getAsJsonObject().get("biome").getAsString().equals(BiomeKeys.END_HIGHLANDS.getValue().toString())) {
+                    if (e.getAsJsonObject().get("biome").getAsString().equals(Biomes.END_HIGHLANDS.location().toString())) {
                         highlands = e.getAsJsonObject().get("parameters").getAsJsonObject();
                         break;
                     }
@@ -191,7 +191,7 @@ public class ConfiguredData {
                     double pMax = point.isJsonArray() ? point.getAsJsonArray().get(1).getAsDouble() : 1;
 
                     double customStep = 0;
-                    for (Pair<Identifier, Double> entry : EndDataCompat.getEnabledWeightedBiomes())
+                    for (Pair<ResourceLocation, Double> entry : EndDataCompat.getEnabledWeightedBiomes())
                         customStep += entry.getSecond();
                     double highlandsRange = (pMax - pMin) * (ConfigEntries.endHighlandsWeight / (customStep + ConfigEntries.endHighlandsWeight));
                     double highlandsStep = customCount == 1 ? highlandsRange : highlandsRange / (customCount - 1);
@@ -203,8 +203,8 @@ public class ConfiguredData {
 
                     // hook the custom biomes in
                     int j = 1;
-                    for (Pair<Identifier, Double> entry : EndDataCompat.getEnabledWeightedBiomes()) {
-                        Identifier biome = entry.getFirst();
+                    for (Pair<ResourceLocation, Double> entry : EndDataCompat.getEnabledWeightedBiomes()) {
+                        ResourceLocation biome = entry.getFirst();
                         Phantasm.log("Adding " + biome + " to the End biome source at slice " + j + " out of " + customCount, 0);
 
                         max += customRange * entry.getSecond() / customStep;
@@ -213,7 +213,7 @@ public class ConfiguredData {
 
                         if (j != customCount || customCount == 1) {
                             max += highlandsStep;
-                            endEntries.add(EndDataCompat.splitHypercube(BiomeKeys.END_HIGHLANDS.getValue(), highlands, noise, min, max));
+                            endEntries.add(EndDataCompat.splitHypercube(Biomes.END_HIGHLANDS.location(), highlands, noise, min, max));
                             min = max;
                         }
 
@@ -222,8 +222,8 @@ public class ConfiguredData {
 
                     // add all the default biomes
                     endEntries.asList().addAll(entries.stream()
-                            .filter(p -> !p.getAsJsonObject().get("biome").getAsString().equals(BiomeKeys.END_HIGHLANDS.getValue().toString())
-                                    && !EndDataCompat.contains(new Identifier(p.getAsJsonObject().get("biome").getAsString()))).toList());
+                            .filter(p -> !p.getAsJsonObject().get("biome").getAsString().equals(Biomes.END_HIGHLANDS.location().toString())
+                                    && !EndDataCompat.contains(new ResourceLocation(p.getAsJsonObject().get("biome").getAsString()))).toList());
 
                     json.getAsJsonObject().get("generator")
                             .getAsJsonObject().get("biome_source")
@@ -270,7 +270,7 @@ public class ConfiguredData {
 
             JsonObject baseRules = json.getAsJsonObject().get("surface_rule").getAsJsonObject();
             JsonArray sequence = new JsonArray();
-            for (Pair<Identifier, JsonObject> biome : EndDataCompat.getCustomRules()) {
+            for (Pair<ResourceLocation, JsonObject> biome : EndDataCompat.getCustomRules()) {
                 JsonObject condition = getJson("""
                         {
                           "type": "minecraft:condition",

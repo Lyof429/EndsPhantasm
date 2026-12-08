@@ -16,54 +16,54 @@ import net.lyof.phantasm.sound.SongHandler;
 import net.lyof.phantasm.sound.custom.PolyppieDiscSoundInstance;
 import net.lyof.phantasm.sound.custom.PolyppieSoundInstance;
 import net.lyof.phantasm.util.MixinAccess;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.CreditsScreen;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.MusicDiscItem;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.WinScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayNetworkHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.RecordItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class ModPackets {
-    public static final Identifier INITIALIZE = Phantasm.makeID("initialize");
+    public static final ResourceLocation INITIALIZE = Phantasm.makeID("initialize");
 
-    public static final Identifier BEHEMOTH_WAKES_UP = Phantasm.makeID("behemoth_wakes_up");
+    public static final ResourceLocation BEHEMOTH_WAKES_UP = Phantasm.makeID("behemoth_wakes_up");
 
-    public static final Identifier CHALLENGE_STARTS = Phantasm.makeID("challenge_starts");
-    public static final Identifier CHALLENGE_ENDS = Phantasm.makeID("challenge_ends");
+    public static final ResourceLocation CHALLENGE_STARTS = Phantasm.makeID("challenge_starts");
+    public static final ResourceLocation CHALLENGE_ENDS = Phantasm.makeID("challenge_ends");
 
-    public static final Identifier BEGIN_CUTSCENE_STARTS = Phantasm.makeID("begin_cutscene_starts");
-    public static final Identifier BEGIN_CUTSCENE_ENDS = Phantasm.makeID("begin_cutscene_ends");
+    public static final ResourceLocation BEGIN_CUTSCENE_STARTS = Phantasm.makeID("begin_cutscene_starts");
+    public static final ResourceLocation BEGIN_CUTSCENE_ENDS = Phantasm.makeID("begin_cutscene_ends");
 
-    public static final Identifier POLYPPIE_SERVER_UPDATE = Phantasm.makeID("polyppie_server_update");
-    public static final Identifier POLYPPIE_CLIENT_UPDATE = Phantasm.makeID("polyppie_client_update");
-    public static final Identifier POLYPPIE_STARTS_BEING_CARRIED = Phantasm.makeID("polyppie_starts_being_carried");
-    public static final Identifier POLYPPIE_STOPS_BEING_CARRIED = Phantasm.makeID("polyppie_stops_being_carried");
+    public static final ResourceLocation POLYPPIE_SERVER_UPDATE = Phantasm.makeID("polyppie_server_update");
+    public static final ResourceLocation POLYPPIE_CLIENT_UPDATE = Phantasm.makeID("polyppie_client_update");
+    public static final ResourceLocation POLYPPIE_STARTS_BEING_CARRIED = Phantasm.makeID("polyppie_starts_being_carried");
+    public static final ResourceLocation POLYPPIE_STOPS_BEING_CARRIED = Phantasm.makeID("polyppie_stops_being_carried");
 
 
     public static class Server {
-        public static void beginCutsceneEnds(MinecraftServer server, ServerPlayerEntity player, ServerPlayNetworkHandler handler,
-                                             PacketByteBuf buf, PacketSender responseSender) {
+        public static void beginCutsceneEnds(MinecraftServer server, ServerPlayer player, ServerGamePacketListenerImpl handler,
+                                             FriendlyByteBuf buf, PacketSender responseSender) {
             server.execute(() -> {
                 ((MixinAccess<Boolean>) player).setMixinValue(true);
-                player.moveToWorld(server.getWorld(World.END));
+                player.changeDimension(server.getLevel(Level.END));
             });
         }
 
-        public static void polyppieClientUpdate(MinecraftServer server, ServerPlayerEntity player, ServerPlayNetworkHandler handler,
-                                             PacketByteBuf buf, PacketSender responseSender) {
+        public static void polyppieClientUpdate(MinecraftServer server, ServerPlayer player, ServerGamePacketListenerImpl handler,
+                                             FriendlyByteBuf buf, PacketSender responseSender) {
             int id = buf.readInt();
             server.execute(() -> PolyppieInventory.Handler.onButtonClick(player, id));
         }
@@ -71,7 +71,7 @@ public class ModPackets {
 
 
     public static class Client {
-        public static void initialize(MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) {
+        public static void initialize(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {
             int eventType = buf.readInt();
 
             if (eventType == 0)
@@ -80,58 +80,58 @@ public class ModPackets {
                 PolyppieEntity.Variant.read(buf);
         }
 
-        public static void behemothWakesUp(MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) {
+        public static void behemothWakesUp(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {
             int selfId = buf.readInt();
             int targetId = buf.readInt();
             client.execute(() -> {
-                Entity self = client.world.getEntityById(selfId);
-                Entity target = client.world.getEntityById(targetId);
+                Entity self = client.level.getEntity(selfId);
+                Entity target = client.level.getEntity(targetId);
                 if (self instanceof BehemothEntity behemoth)
                     behemoth.setTarget((LivingEntity) target);
             });
         }
 
-        public static void challengeStarts(MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) {
+        public static void challengeStarts(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {
             BlockPos pos = buf.readBlockPos();
             client.execute(() -> {
-                if (client.world.getBlockEntity(pos) instanceof ChallengeRuneBlockEntity rune) {
+                if (client.level.getBlockEntity(pos) instanceof ChallengeRuneBlockEntity rune) {
                     rune.startChallenge();
                     rune.addChallenger(client.player);
 
-                    client.worldRenderer.playSong(ModSounds.CHALLENGE, pos);
+                    client.levelRenderer.playStreamingMusic(ModSounds.CHALLENGE, pos);
 
-                    client.inGameHud.setTitle(Text.empty());
-                    client.inGameHud.setSubtitle(Text.translatable("block.phantasm.challenge_rune.start")
-                            .formatted(Formatting.LIGHT_PURPLE));
+                    client.gui.setTitle(Component.empty());
+                    client.gui.setSubtitle(Component.translatable("block.phantasm.challenge_rune.start")
+                            .withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
             });
         }
 
-        public static void challengeEnds(MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) {
+        public static void challengeEnds(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {
             BlockPos pos = buf.readBlockPos();
             boolean success = buf.readBoolean();
             client.execute(() -> {
                 ChallengeRuneBlockEntity rune = ((Challenger) client.player).getChallengeRune();
 
-                if (rune != null && rune.getPos().equals(pos)) {
-                    client.inGameHud.setTitle(Text.empty());
-                    client.inGameHud.setSubtitle(Text.translatable(success ?
+                if (rune != null && rune.getBlockPos().equals(pos)) {
+                    client.gui.setTitle(Component.empty());
+                    client.gui.setSubtitle(Component.translatable(success ?
                                     "block.phantasm.challenge_rune.success" :
                                     "block.phantasm.challenge_rune.fail")
-                            .formatted(Formatting.LIGHT_PURPLE));
+                            .withStyle(ChatFormatting.LIGHT_PURPLE));
 
                     rune.stopChallenge(success);
                 }
 
-                client.worldRenderer.playSong(null, pos);
+                client.levelRenderer.playStreamingMusic(null, pos);
             });
         }
 
-        public static void beginCutsceneStarts(MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) {
+        public static void beginCutsceneStarts(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {
             client.execute(() -> {
-                if (client.currentScreen instanceof CreditsScreen) return;
+                if (client.screen instanceof WinScreen) return;
 
-                CreditsScreen creditsScreen = new CreditsScreen(true, () -> {
+                WinScreen creditsScreen = new WinScreen(true, () -> {
                     ClientPlayNetworking.send(ModPackets.BEGIN_CUTSCENE_ENDS, PacketByteBufs.empty());
                     client.setScreen(null);
                 });
@@ -141,15 +141,15 @@ public class ModPackets {
             });
         }
 
-        public static void polyppieServerUpdate(MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) {
-            NbtCompound nbt = buf.readNbt();
+        public static void polyppieServerUpdate(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {
+            CompoundTag nbt = buf.readNbt();
             int id = buf.readInt();
             int soundKey = buf.readInt();
 
             client.execute(() -> {
-                Entity self = client.world.getEntityById(id);
+                Entity self = client.level.getEntity(id);
                 ItemStack stack = ItemStack.EMPTY;
-                if (!nbt.isEmpty()) stack = ItemStack.fromNbt(nbt);
+                if (!nbt.isEmpty()) stack = ItemStack.of(nbt);
 
                 PolyppieEntity polyppie = null;
                 if (self instanceof PolyppieCarrier carrier && carrier.phantasm_getPolyppie() != null)
@@ -167,12 +167,12 @@ public class ModPackets {
                     polyppie.setSoundKey(soundKey);
                     if (stack.isEmpty()) polyppie.stopPlaying();
                     else polyppie.startPlaying();
-                    if (polyppie.isDead()) return;
+                    if (polyppie.isDeadOrDying()) return;
 
                     if (Phantasm.isVinURLLoaded() && VinURLCompat.isVinURLDisc(stack)) {
                         VinURLCompat.playSound(polyppie, soundKey, stack, client);
-                    } else if (stack.getItem() instanceof MusicDiscItem musicDisc) {
-                        client.inGameHud.setRecordPlayingOverlay(musicDisc.getDescription());
+                    } else if (stack.getItem() instanceof RecordItem musicDisc) {
+                        client.gui.setNowPlaying(musicDisc.getDisplayName());
 
                         soundInstance = new PolyppieDiscSoundInstance(musicDisc.getSound(), 1, polyppie, 0);
                         SongHandler.instance.add(soundKey, soundInstance);
@@ -182,30 +182,30 @@ public class ModPackets {
             });
         }
 
-        public static void polyppieStartsBeingCarried(MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) {
+        public static void polyppieStartsBeingCarried(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {
             int polyppieid = buf.readInt();
             int playerid = buf.readInt();
 
             client.execute(() -> {
-                if (client.world.getEntityById(polyppieid) instanceof PolyppieEntity polyppie
-                        && client.world.getEntityById(playerid) instanceof PlayerEntity player) {
+                if (client.level.getEntity(polyppieid) instanceof PolyppieEntity polyppie
+                        && client.level.getEntity(playerid) instanceof Player player) {
                     polyppie.setCarriedBy(player, null);
                 }
             });
         }
 
-        public static void polyppieStopsBeingCarried(MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) {
+        public static void polyppieStopsBeingCarried(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {
             int polyppieid = buf.readInt();
             int playerid = buf.readInt();
             double x = buf.readDouble(), y = buf.readDouble(), z = buf.readDouble();
 
             client.execute(() -> {
-                if (client.world.getEntityById(polyppieid) instanceof PolyppieEntity polyppie
-                        && client.world.getEntityById(playerid) instanceof PlayerEntity player) {
+                if (client.level.getEntity(polyppieid) instanceof PolyppieEntity polyppie
+                        && client.level.getEntity(playerid) instanceof Player player) {
                     PolyppieSoundInstance soundInstance = SongHandler.instance.get(polyppie.getSoundKey());
                     if (soundInstance != null) soundInstance.update(polyppie);
 
-                    polyppie.setCarriedBy(player, new Vec3d(x, y, z));
+                    polyppie.setCarriedBy(player, new Vec3(x, y, z));
                 }
             });
         }

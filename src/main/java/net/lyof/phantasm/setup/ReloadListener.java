@@ -10,10 +10,10 @@ import net.lyof.phantasm.config.ModConfig;
 import net.lyof.phantasm.entity.custom.PolyppieEntity;
 import net.lyof.phantasm.screen.DiscVisuals;
 import net.lyof.phantasm.world.biome.EndDataCompat;
-import net.minecraft.resource.Resource;
-import net.minecraft.resource.ResourceFinder;
-import net.minecraft.resource.ResourceManager;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.util.Map;
 
@@ -27,11 +27,11 @@ public class ReloadListener {
         ChallengeRegistry.clear();
         PolyppieEntity.Variant.clear();
 
-        for (Map.Entry<Identifier, Resource> entry : manager.findResources("worldgen/end_biomes",
+        for (Map.Entry<ResourceLocation, Resource> entry : manager.listResources("worldgen/end_biomes",
                 path -> path.toString().endsWith(".json")).entrySet()) {
 
             try {
-                String content = new String(entry.getValue().getInputStream().readAllBytes());
+                String content = new String(entry.getValue().open().readAllBytes());
                 JsonElement json = new Gson().fromJson(content, JsonElement.class);
 
                 if (json == null || !json.isJsonObject()) continue;
@@ -43,30 +43,30 @@ public class ReloadListener {
             }
         }
 
-        ResourceFinder finder = ResourceFinder.json("challenges");
-        for (Map.Entry<Identifier, Resource> entry : finder.findResources(manager).entrySet()) {
+        FileToIdConverter finder = FileToIdConverter.json("challenges");
+        for (Map.Entry<ResourceLocation, Resource> entry : finder.listMatchingResources(manager).entrySet()) {
             try {
-                String content = new String(entry.getValue().getInputStream().readAllBytes());
+                String content = new String(entry.getValue().open().readAllBytes());
                 JsonElement json = new Gson().fromJson(content, JsonElement.class);
 
                 if (json == null || !json.isJsonObject()) continue;
 
-                Challenge.read(finder.toResourceId(entry.getKey()), json.getAsJsonObject());
+                Challenge.read(finder.fileToId(entry.getKey()), json.getAsJsonObject());
             }
             catch (Throwable e) {
                 Phantasm.log("Could not read data file " + entry.getKey(), 2);
             }
         }
 
-        finder = ResourceFinder.json("entities/polyppie_variants");
-        for (Map.Entry<Identifier, Resource> entry : finder.findResources(manager).entrySet()) {
+        finder = FileToIdConverter.json("entities/polyppie_variants");
+        for (Map.Entry<ResourceLocation, Resource> entry : finder.listMatchingResources(manager).entrySet()) {
             try {
-                String content = new String(entry.getValue().getInputStream().readAllBytes());
+                String content = new String(entry.getValue().open().readAllBytes());
                 JsonElement json = new Gson().fromJson(content, JsonElement.class);
 
                 if (json == null || !json.isJsonObject()) continue;
 
-                PolyppieEntity.Variant.read(finder.toResourceId(entry.getKey()), json.getAsJsonObject());
+                PolyppieEntity.Variant.read(finder.fileToId(entry.getKey()), json.getAsJsonObject());
             }
             catch (Throwable e) {
                 Phantasm.log("Could not read data file " + entry.getKey(), 2);
@@ -83,18 +83,18 @@ public class ReloadListener {
 
     public static class Client implements SimpleSynchronousResourceReloadListener {
         @Override
-        public Identifier getFabricId() {
+        public ResourceLocation getFabricId() {
             return Phantasm.makeID("client_reload_listener");
         }
 
         @Override
-        public void reload(ResourceManager manager) {
+        public void onResourceManagerReload(ResourceManager manager) {
             DiscVisuals.clear();
 
-            ResourceFinder finder = ResourceFinder.json("disc_visuals");
-            for (Map.Entry<Identifier, Resource> entry : finder.findResources(manager).entrySet()) {
+            FileToIdConverter finder = FileToIdConverter.json("disc_visuals");
+            for (Map.Entry<ResourceLocation, Resource> entry : finder.listMatchingResources(manager).entrySet()) {
                 try {
-                    String content = new String(entry.getValue().getInputStream().readAllBytes());
+                    String content = new String(entry.getValue().open().readAllBytes());
                     JsonElement json = new Gson().fromJson(content, JsonElement.class);
 
                     if (json == null || !json.isJsonObject()) continue;

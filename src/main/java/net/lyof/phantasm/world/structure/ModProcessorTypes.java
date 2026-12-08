@@ -3,16 +3,16 @@ package net.lyof.phantasm.world.structure;
 import com.mojang.serialization.Codec;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.world.structure.processor.RandomReplaceStructureProcessor;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.structure.processor.StructureProcessor;
-import net.minecraft.structure.processor.StructureProcessorType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 
 public class ModProcessorTypes {
     public static void register() {}
 
     private static <T extends StructureProcessor> StructureProcessorType<T> register(String name, Codec<T> codec) {
-        return Registry.register(Registries.STRUCTURE_PROCESSOR, Phantasm.makeID(name), () -> codec);
+        return Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, Phantasm.makeID(name), () -> codec);
     }
 
 

@@ -2,20 +2,20 @@ package net.lyof.phantasm.setup;
 
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.lyof.phantasm.Phantasm;
-import net.minecraft.block.Block;
-import net.minecraft.data.client.Model;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.FoodComponent;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemConvertible;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.models.model.ModelTemplate;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,9 +25,9 @@ import java.util.function.Supplier;
 
 public class ModRegistry {
     public static class BlockBuilder {
-        protected BlockBuilder(Identifier id, Block block, Supplier<Item> item) {
+        protected BlockBuilder(ResourceLocation id, Block block, Supplier<Item> item) {
             this.id = id;
-            this.block = Registry.register(Registries.BLOCK, id, block);
+            this.block = Registry.register(BuiltInRegistries.BLOCK, id, block);
             if (item != null)
                 ModRegistry.ofItem(id.getPath(), item.get()).build();
         }
@@ -37,14 +37,14 @@ public class ModRegistry {
             return this.block;
         }
 
-        protected Identifier id;
+        protected ResourceLocation id;
         protected Block block;
 
         public BlockBuilder drop() {
             return this.drop(this.block);
         }
 
-        public BlockBuilder drop(ItemConvertible loot) {
+        public BlockBuilder drop(ItemLike loot) {
             BLOCK_DROPS.putIfAbsent(this.block, loot);
             return this;
         }
@@ -94,10 +94,10 @@ public class ModRegistry {
             if (needed[0].equals("iron")) this.tag(BlockTags.NEEDS_IRON_TOOL);
             if (needed[0].equals("diamond")) this.tag(BlockTags.NEEDS_DIAMOND_TOOL);
 
-            if (needed[1].equals("pickaxe")) this.tag(BlockTags.PICKAXE_MINEABLE);
-            if (needed[1].equals("axe")) this.tag(BlockTags.AXE_MINEABLE);
-            if (needed[1].equals("shovel")) this.tag(BlockTags.SHOVEL_MINEABLE);
-            if (needed[1].equals("hoe")) this.tag(BlockTags.HOE_MINEABLE);
+            if (needed[1].equals("pickaxe")) this.tag(BlockTags.MINEABLE_WITH_PICKAXE);
+            if (needed[1].equals("axe")) this.tag(BlockTags.MINEABLE_WITH_AXE);
+            if (needed[1].equals("shovel")) this.tag(BlockTags.MINEABLE_WITH_SHOVEL);
+            if (needed[1].equals("hoe")) this.tag(BlockTags.MINEABLE_WITH_HOE);
             if (needed[1].equals("sword")) this.tag(BlockTags.SWORD_EFFICIENT);
 
             return this;
@@ -121,7 +121,7 @@ public class ModRegistry {
             return this;
         }
 
-        public BlockBuilder model(Model model) {
+        public BlockBuilder model(ModelTemplate model) {
             ITEM_MODELS.put(this.block.asItem(), model);
             return this;
         }
@@ -137,7 +137,7 @@ public class ModRegistry {
         }
 
         public BlockBuilder flammable(int duration, int spread) {
-            BLOCK_FLAMMABLE.put(this.block, new Pair<>(duration, spread));
+            BLOCK_FLAMMABLE.put(this.block, new Tuple<>(duration, spread));
             return this;
         }
 
@@ -149,9 +149,9 @@ public class ModRegistry {
 
 
     public static class ItemBuilder {
-        protected ItemBuilder(Identifier id, Item item) {
+        protected ItemBuilder(ResourceLocation id, Item item) {
             this.id = id;
-            this.item = Registry.register(Registries.ITEM, id, item);
+            this.item = Registry.register(BuiltInRegistries.ITEM, id, item);
         }
 
         public Item build() {
@@ -159,7 +159,7 @@ public class ModRegistry {
             return this.item;
         }
 
-        protected Identifier id;
+        protected ResourceLocation id;
         protected Item item;
 
         public ItemBuilder tag(TagKey<Item> tagname) {
@@ -177,10 +177,10 @@ public class ModRegistry {
         }
 
         public ItemBuilder model() {
-            return this.model(net.minecraft.data.client.Models.GENERATED);
+            return this.model(net.minecraft.data.models.model.ModelTemplates.FLAT_ITEM);
         }
 
-        public ItemBuilder model(Model model) {
+        public ItemBuilder model(ModelTemplate model) {
             ITEM_MODELS.put(this.item, model);
             return this;
         }
@@ -215,42 +215,42 @@ public class ModRegistry {
     }
 
     public static class Foods {
-        public static final FoodComponent PREAM_BERRY = new FoodComponent.Builder().alwaysEdible()
-                .saturationModifier(1).hunger(4)
-                .statusEffect(new StatusEffectInstance(StatusEffects.INSTANT_HEALTH, 1, 1, true, false), 1)
+        public static final FoodProperties PREAM_BERRY = new FoodProperties.Builder().alwaysEat()
+                .saturationMod(1).nutrition(4)
+                .effect(new MobEffectInstance(MobEffects.HEAL, 1, 1, true, false), 1)
                 .build();
 
-        public static final FoodComponent OBLIFRUIT = new FoodComponent.Builder()
-                .hunger(6).saturationModifier(1)
+        public static final FoodProperties OBLIFRUIT = new FoodProperties.Builder()
+                .nutrition(6).saturationMod(1)
                 .build();
 
-        public static final FoodComponent CHORUS_SALAD = new FoodComponent.Builder().alwaysEdible()
-                .hunger(6).saturationModifier(1.5f)
+        public static final FoodProperties CHORUS_SALAD = new FoodProperties.Builder().alwaysEat()
+                .nutrition(6).saturationMod(1.5f)
                 .build();
 
-        public static final FoodComponent BEHEMOTH_MEAT = new FoodComponent.Builder().alwaysEdible()
-                .hunger(6).saturationModifier(0.5f)
-                .statusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 100, 0, true, true), 1)
-                .statusEffect(new StatusEffectInstance(StatusEffects.SPEED, 100, 1, true, true), 1)
+        public static final FoodProperties BEHEMOTH_MEAT = new FoodProperties.Builder().alwaysEat()
+                .nutrition(6).saturationMod(0.5f)
+                .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0, true, true), 1)
+                .effect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 1, true, true), 1)
                 .meat()
                 .build();
 
-        public static final FoodComponent BEHEMOTH_STEAK = new FoodComponent.Builder().alwaysEdible().hunger(10).saturationModifier(0.8f)
-                .statusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 300, 0, true, true), 1)
-                .statusEffect(new StatusEffectInstance(StatusEffects.SPEED, 300, 1, true, true), 1)
+        public static final FoodProperties BEHEMOTH_STEAK = new FoodProperties.Builder().alwaysEat().nutrition(10).saturationMod(0.8f)
+                .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 0, true, true), 1)
+                .effect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1, true, true), 1)
                 .meat()
                 .build();
 
-        public static final FoodComponent POMB_SLICE = new FoodComponent.Builder().alwaysEdible()
-                .hunger(4).saturationModifier(1.3f)
+        public static final FoodProperties POMB_SLICE = new FoodProperties.Builder().alwaysEat()
+                .nutrition(4).saturationMod(1.3f)
                 .build();
 
-        public static final FoodComponent POP_ROCK_CANDY = new FoodComponent.Builder().alwaysEdible()
-                .hunger(3).saturationModifier(2f)
-                .snack()
+        public static final FoodProperties POP_ROCK_CANDY = new FoodProperties.Builder().alwaysEat()
+                .nutrition(3).saturationMod(2f)
+                .fast()
                 .build();
 
-        public static FoodComponent EGGS_NIHILO = new FoodComponent.Builder().hunger(5).saturationModifier(0.8f)
+        public static FoodProperties EGGS_NIHILO = new FoodProperties.Builder().nutrition(5).saturationMod(0.8f)
                 .build();
     }
 
@@ -294,7 +294,7 @@ public class ModRegistry {
         }
     }
 
-    public static void addDrop(Block block, ItemConvertible loot) {
+    public static void addDrop(Block block, ItemLike loot) {
         BLOCK_DROPS.putIfAbsent(block, loot);
     }
 
@@ -302,7 +302,7 @@ public class ModRegistry {
     public static List<Block> BLOCKS = new ArrayList<>();
     public static Map<TagKey<Block>, List<Block>> BLOCK_TAGS = new HashMap<>();
 
-    public static Map<Block, ItemConvertible> BLOCK_DROPS = new HashMap<>();
+    public static Map<Block, ItemLike> BLOCK_DROPS = new HashMap<>();
     //public static Map<Block, ItemConvertible> BLOCK_SILK_DROPS = new HashMap<>();
     //public static Map<Block, ItemConvertible> BLOCK_SHEARS_DROPS = new HashMap<>();
 
@@ -312,13 +312,13 @@ public class ModRegistry {
     public static Map<Models, List<Block>> BLOCK_MODELS = new HashMap<>();
     public static List<Block> BLOCK_CUTOUT = new ArrayList<>();
 
-    public static Map<Block, Pair<Integer, Integer>> BLOCK_FLAMMABLE = new HashMap<>();
+    public static Map<Block, Tuple<Integer, Integer>> BLOCK_FLAMMABLE = new HashMap<>();
 
 
     public static List<Item> ITEMS = new ArrayList<>();
     public static Map<TagKey<Item>, List<Item>> ITEM_TAGS = new HashMap<>();
-    public static Map<Item, Model> ITEM_MODELS = new HashMap<>();
-    public static Map<ItemConvertible, Integer> ITEM_BURNABLE = new HashMap<>();
+    public static Map<Item, ModelTemplate> ITEM_MODELS = new HashMap<>();
+    public static Map<ItemLike, Integer> ITEM_BURNABLE = new HashMap<>();
 
     public static void clear() {
         BLOCKS.clear();

@@ -1,12 +1,12 @@
 package net.lyof.phantasm.item.custom;
 
 import net.lyof.phantasm.entity.access.Corrosive;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 public class CorrosiveFoodItem extends DescribedItem {
-    public CorrosiveFoodItem(int corrosiveTicks, Settings settings) {
+    public CorrosiveFoodItem(int corrosiveTicks, Properties settings) {
         super(settings);
         this.corrosiveTicks = corrosiveTicks;
     }
@@ -20,8 +20,8 @@ public class CorrosiveFoodItem extends DescribedItem {
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
+    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
         if (user instanceof Corrosive corrosive) corrosive.setCorrosiveTicks(this.corrosiveTicks);
-        return super.finishUsing(stack, world, user);
+        return super.finishUsingItem(stack, world, user);
     }
 }

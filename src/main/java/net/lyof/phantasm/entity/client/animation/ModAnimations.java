@@ -2,45 +2,45 @@ package net.lyof.phantasm.entity.client.animation;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.animation.Animation;
-import net.minecraft.client.render.entity.animation.AnimationHelper;
-import net.minecraft.client.render.entity.animation.Keyframe;
-import net.minecraft.client.render.entity.animation.Transformation;
+import net.minecraft.client.animation.AnimationChannel;
+import net.minecraft.client.animation.AnimationDefinition;
+import net.minecraft.client.animation.Keyframe;
+import net.minecraft.client.animation.KeyframeAnimations;
 
 @Environment(value = EnvType.CLIENT)
 public class ModAnimations {
     public static class Behemoth {
-        public static final Animation USING_TONGUE = Animation.Builder.create(0.5f)
-                .addBoneAnimation("head", new Transformation(Transformation.Targets.ROTATE,
-                        new Keyframe(0.0f, AnimationHelper.createRotationalVector(0.0f, 0.0f, 0.0f),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.0833f, AnimationHelper.createRotationalVector(-60.0f, 0.0f, 0.0f),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.4167f, AnimationHelper.createRotationalVector(-60.0f, 0.0f, 0.0f),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.5f, AnimationHelper.createRotationalVector(0.0f, 0.0f, 0.0f),
-                                Transformation.Interpolations.LINEAR)))
-                .addBoneAnimation("head", new Transformation(Transformation.Targets.SCALE,
-                        new Keyframe(0.0f, AnimationHelper.createRotationalVector(1.0f, 1.0f, 1.0f),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.0833f, AnimationHelper.createRotationalVector(0.998f, 1.0f, 1.0f),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.4167f, AnimationHelper.createRotationalVector(0.998f, 1.0f, 1.0f),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.5f, AnimationHelper.createRotationalVector(1.0f, 1.0f, 1.0f),
-                                Transformation.Interpolations.LINEAR))).build();
+        public static final AnimationDefinition USING_TONGUE = AnimationDefinition.Builder.withLength(0.5f)
+                .addAnimation("head", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                        new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 0.0f, 0.0f),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.0833f, KeyframeAnimations.degreeVec(-60.0f, 0.0f, 0.0f),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.4167f, KeyframeAnimations.degreeVec(-60.0f, 0.0f, 0.0f),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.5f, KeyframeAnimations.degreeVec(0.0f, 0.0f, 0.0f),
+                                AnimationChannel.Interpolations.LINEAR)))
+                .addAnimation("head", new AnimationChannel(AnimationChannel.Targets.SCALE,
+                        new Keyframe(0.0f, KeyframeAnimations.degreeVec(1.0f, 1.0f, 1.0f),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.0833f, KeyframeAnimations.degreeVec(0.998f, 1.0f, 1.0f),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.4167f, KeyframeAnimations.degreeVec(0.998f, 1.0f, 1.0f),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.5f, KeyframeAnimations.degreeVec(1.0f, 1.0f, 1.0f),
+                                AnimationChannel.Interpolations.LINEAR))).build();
 
         //public static final Animation WALKING = Animation.Builder.create(1).addBoneAnimation("body", ).looping().build();
-        public static final Animation SLEEPING = Animation.Builder.create(1)
-                .addBoneAnimation("body", new Transformation(Transformation.Targets.SCALE,
-                        new Keyframe(0, AnimationHelper.createScalingVector(1, 1, 1),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.25f, AnimationHelper.createScalingVector(1, 1, 0),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.5f, AnimationHelper.createScalingVector(1, 1, 1),
-                                Transformation.Interpolations.LINEAR),
-                        new Keyframe(0.75f, AnimationHelper.createScalingVector(1, 1, 2),
-                                Transformation.Interpolations.LINEAR)
+        public static final AnimationDefinition SLEEPING = AnimationDefinition.Builder.withLength(1)
+                .addAnimation("body", new AnimationChannel(AnimationChannel.Targets.SCALE,
+                        new Keyframe(0, KeyframeAnimations.scaleVec(1, 1, 1),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.25f, KeyframeAnimations.scaleVec(1, 1, 0),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.5f, KeyframeAnimations.scaleVec(1, 1, 1),
+                                AnimationChannel.Interpolations.LINEAR),
+                        new Keyframe(0.75f, KeyframeAnimations.scaleVec(1, 1, 2),
+                                AnimationChannel.Interpolations.LINEAR)
                 )).looping().build();
     }
 }

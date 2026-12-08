@@ -2,101 +2,97 @@ package net.lyof.phantasm.world.biome;
 
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.world.feature.ModPlacedFeatures;
-import net.minecraft.client.sound.MusicType;
-import net.minecraft.registry.Registerable;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.sound.BiomeMoodSound;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeEffects;
-import net.minecraft.world.biome.GenerationSettings;
-import net.minecraft.world.biome.SpawnSettings;
-import net.minecraft.world.gen.GenerationStep;
-import net.minecraft.world.gen.feature.DefaultBiomeFeatures;
-import net.minecraft.world.gen.feature.EndPlacedFeatures;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BiomeDefaultFeatures;
+import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.placement.EndPlacements;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.Musics;
+import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.levelgen.GenerationStep;
 
 public class ModBiomes {
-    public static RegistryKey<Biome> register(String name) {
-        return RegistryKey.of(RegistryKeys.BIOME, Phantasm.makeID(name));
+    public static ResourceKey<Biome> register(String name) {
+        return ResourceKey.create(Registries.BIOME, Phantasm.makeID(name));
     }
 
-    public static void bootstrap(Registerable<Biome> context) {
+    public static void bootstrap(BootstapContext<Biome> context) {
         context.register(DREAMING_DEN, dreamingDen(context));
         context.register(ACIDBURNT_ABYSSES, acidburntAbysses(context));
     }
 
-    public static void endBiome(SpawnSettings.Builder spawns, GenerationSettings.LookupBackedBuilder generation, boolean chorus) {
-        DefaultBiomeFeatures.addEndMobs(spawns);
+    public static void endBiome(MobSpawnSettings.Builder spawns, BiomeGenerationSettings.Builder generation, boolean chorus) {
+        BiomeDefaultFeatures.endSpawns(spawns);
 
-        if (chorus) generation.feature(GenerationStep.Feature.VEGETAL_DECORATION, EndPlacedFeatures.CHORUS_PLANT);
-        generation.feature(GenerationStep.Feature.SURFACE_STRUCTURES, EndPlacedFeatures.END_GATEWAY_RETURN);
+        if (chorus) generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, EndPlacements.CHORUS_PLANT);
+        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, EndPlacements.END_GATEWAY_RETURN);
     }
 
 
-    public static final RegistryKey<Biome> DREAMING_DEN = register("dreaming_den");
-    public static final RegistryKey<Biome> ACIDBURNT_ABYSSES = register("acidburnt_abysses");
+    public static final ResourceKey<Biome> DREAMING_DEN = register("dreaming_den");
+    public static final ResourceKey<Biome> ACIDBURNT_ABYSSES = register("acidburnt_abysses");
 
-    public static Biome dreamingDen(Registerable<Biome> context) {
-        SpawnSettings.Builder spawnBuilder = new SpawnSettings.Builder();
-        GenerationSettings.LookupBackedBuilder biomeBuilder =
-                new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE),
-                        context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+    public static Biome dreamingDen(BootstapContext<Biome> context) {
+        MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
+        BiomeGenerationSettings.Builder biomeBuilder =
+                new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE),
+                        context.lookup(Registries.CONFIGURED_CARVER));
 
         endBiome(spawnBuilder, biomeBuilder, true);
 
-        return new Biome.Builder()
-                .precipitation(false)
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(false)
                 .downfall(0.5f)
                 .temperature(0.5f)
                 .generationSettings(biomeBuilder
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.PREAM)
-                        .feature(GenerationStep.Feature.SURFACE_STRUCTURES, ModPlacedFeatures.CRYSTAL_SPIKE)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.VIVID_NIHILIS)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.TALL_VIVID_NIHILIS)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.STARFLOWER_PATCH)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.OBLIVINE_PATCH).build())
-                .spawnSettings(spawnBuilder.build())
-                .effects(new BiomeEffects.Builder()
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.PREAM)
+                        .addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, ModPlacedFeatures.CRYSTAL_SPIKE)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.VIVID_NIHILIS)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.TALL_VIVID_NIHILIS)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.STARFLOWER_PATCH)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.OBLIVINE_PATCH).build())
+                .mobSpawnSettings(spawnBuilder.build())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(4159204)
                         .waterFogColor(329011)
                         .skyColor(0x30c918)
                         .fogColor(0x22a1e6)
-                        .moodSound(BiomeMoodSound.CAVE)
-                        .music(MusicType.END).build()
+                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                        .backgroundMusic(Musics.END).build()
                 ).build();
     }
 
-    public static Biome acidburntAbysses(Registerable<Biome> context) {
-        SpawnSettings.Builder spawnBuilder = new SpawnSettings.Builder();
-        GenerationSettings.LookupBackedBuilder biomeBuilder =
-                new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE),
-                        context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+    public static Biome acidburntAbysses(BootstapContext<Biome> context) {
+        MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
+        BiomeGenerationSettings.Builder biomeBuilder =
+                new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE),
+                        context.lookup(Registries.CONFIGURED_CARVER));
 
         endBiome(spawnBuilder, biomeBuilder, false);
 
-        return new Biome.Builder()
-                .precipitation(false)
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(false)
                 .downfall(0.5f)
                 .temperature(0.5f)
                 .generationSettings(biomeBuilder
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.ACIDIC_NIHILIS)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.TALL_ACIDIC_NIHILIS)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.DRAGON_MINT)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.DRALGAE)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.TALL_DRALGAE)
-                        .feature(GenerationStep.Feature.TOP_LAYER_MODIFICATION, ModPlacedFeatures.HUGE_DRALGAE)
-                        .feature(GenerationStep.Feature.SURFACE_STRUCTURES, ModPlacedFeatures.CIRITE_SPIKE)
-                        .feature(GenerationStep.Feature.SURFACE_STRUCTURES, ModPlacedFeatures.CIRITE_CEILING_SPIKE)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.CHORAL_RIFF)
-                        .feature(GenerationStep.Feature.VEGETAL_DECORATION, ModPlacedFeatures.CHORAL_FAN).build())
-                .spawnSettings(spawnBuilder.build())
-                .effects(new BiomeEffects.Builder()
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.ACIDIC_NIHILIS)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.TALL_ACIDIC_NIHILIS)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.DRAGON_MINT)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.DRALGAE)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.TALL_DRALGAE)
+                        .addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, ModPlacedFeatures.HUGE_DRALGAE)
+                        .addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, ModPlacedFeatures.CIRITE_SPIKE)
+                        .addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, ModPlacedFeatures.CIRITE_CEILING_SPIKE)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.CHORAL_RIFF)
+                        .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, ModPlacedFeatures.CHORAL_FAN).build())
+                .mobSpawnSettings(spawnBuilder.build())
+                .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(4159204)
                         .waterFogColor(329011)
                         .skyColor(0xb21d49)
                         .fogColor(0xca2656)
-                        .moodSound(BiomeMoodSound.CAVE)
-                        .music(MusicType.END).build()
+                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                        .backgroundMusic(Musics.END).build()
                 ).build();
     }
 }

@@ -1,80 +1,80 @@
 package net.lyof.phantasm.block.custom;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Fertilizable;
-import net.minecraft.block.TallPlantBlock;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.stat.Stats;
-import net.minecraft.state.StateManager;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.BlockHitResult;
 
-public class DragonMintBlock extends TallPlantBlock implements Fertilizable {
-    public DragonMintBlock(Settings settings) {
+public class DragonMintBlock extends DoublePlantBlock implements BonemealableBlock {
+    public DragonMintBlock(Properties settings) {
         super(settings);
-        this.setDefaultState(this.getDefaultState()
-                .with(HangingFruitBlock.HAS_FRUIT, false)
+        this.registerDefaultState(this.defaultBlockState()
+                .setValue(HangingFruitBlock.HAS_FRUIT, false)
         );
     }
 
-    public static BlockState getOtherHalf(WorldView world, BlockPos pos, BlockState state) {
-        return state.get(TallPlantBlock.HALF) == DoubleBlockHalf.LOWER ?
-                world.getBlockState(pos.up()) : world.getBlockState(pos.down());
+    public static BlockState getOtherHalf(LevelReader world, BlockPos pos, BlockState state) {
+        return state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER ?
+                world.getBlockState(pos.above()) : world.getBlockState(pos.below());
     }
 
     @Override
-    public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state, boolean isClient) {
-        return !state.get(HangingFruitBlock.HAS_FRUIT) && !getOtherHalf(world, pos, state).get(HangingFruitBlock.HAS_FRUIT);
+    public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state, boolean isClient) {
+        return !state.getValue(HangingFruitBlock.HAS_FRUIT) && !getOtherHalf(world, pos, state).getValue(HangingFruitBlock.HAS_FRUIT);
     }
 
     @Override
-    public boolean canGrow(World world, Random random, BlockPos pos, BlockState state) {
-        return !state.get(HangingFruitBlock.HAS_FRUIT) && !getOtherHalf(world, pos, state).get(HangingFruitBlock.HAS_FRUIT);
+    public boolean isBonemealSuccess(Level world, RandomSource random, BlockPos pos, BlockState state) {
+        return !state.getValue(HangingFruitBlock.HAS_FRUIT) && !getOtherHalf(world, pos, state).getValue(HangingFruitBlock.HAS_FRUIT);
     }
 
     @Override
-    public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel world, RandomSource random, BlockPos pos, BlockState state) {
         if (random.nextInt(3) == 0)
-            world.setBlockState(pos, state.with(HangingFruitBlock.HAS_FRUIT, true));
+            world.setBlockAndUpdate(pos, state.setValue(HangingFruitBlock.HAS_FRUIT, true));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        super.appendProperties(builder);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(HangingFruitBlock.HAS_FRUIT);
     }
 
     @Override
-    public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (state.get(HangingFruitBlock.HAS_FRUIT)) return;
+    public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        if (state.getValue(HangingFruitBlock.HAS_FRUIT)) return;
 
-        if (random.nextDouble() < 0.02 && this.canGrow(world, random, pos, state))
-            this.grow(world, random, pos, state);
+        if (random.nextDouble() < 0.02 && this.isBonemealSuccess(world, random, pos, state))
+            this.performBonemeal(world, random, pos, state);
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        ItemStack stack = player.getStackInHand(hand);
-        if (stack.isOf(Items.GLASS_BOTTLE) && state.get(HangingFruitBlock.HAS_FRUIT)) {
-            world.setBlockState(pos, state.with(HangingFruitBlock.HAS_FRUIT, false));
+    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.is(Items.GLASS_BOTTLE) && state.getValue(HangingFruitBlock.HAS_FRUIT)) {
+            world.setBlockAndUpdate(pos, state.setValue(HangingFruitBlock.HAS_FRUIT, false));
 
-            if (!player.isCreative()) stack.decrement(1);
-            player.getInventory().offerOrDrop(Items.DRAGON_BREATH.getDefaultStack());
+            if (!player.isCreative()) stack.shrink(1);
+            player.getInventory().placeItemBackInInventory(Items.DRAGON_BREATH.getDefaultInstance());
 
-            player.incrementStat(Stats.USED.getOrCreateStat(Items.GLASS_BOTTLE));
-            return ActionResult.SUCCESS;
+            player.awardStat(Stats.ITEM_USED.get(Items.GLASS_BOTTLE));
+            return InteractionResult.SUCCESS;
         }
 
-        return super.onUse(state, world, pos, player, hand, hit);
+        return super.use(state, world, pos, player, hand, hit);
     }
 }

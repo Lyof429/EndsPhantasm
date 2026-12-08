@@ -2,28 +2,28 @@ package net.lyof.phantasm.effect;
 
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.item.ModItems;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.Items;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.Potions;
-import net.minecraft.recipe.BrewingRecipeRegistry;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.alchemy.Potions;
 
 public class ModPotions {
     public static void register() {
-        BrewingRecipeRegistry.registerPotionRecipe(Potions.AWKWARD, ModItems.POMB_SLICE, CORROSION);
-        BrewingRecipeRegistry.registerPotionRecipe(CORROSION, Items.REDSTONE, LONG_CORROSION);
-        BrewingRecipeRegistry.registerPotionRecipe(CORROSION, Items.GLOWSTONE_DUST, STRONG_CORROSION);
+        PotionBrewing.addMix(Potions.AWKWARD, ModItems.POMB_SLICE, CORROSION);
+        PotionBrewing.addMix(CORROSION, Items.REDSTONE, LONG_CORROSION);
+        PotionBrewing.addMix(CORROSION, Items.GLOWSTONE_DUST, STRONG_CORROSION);
     }
 
 
-    public static final Potion CORROSION = Registry.register(Registries.POTION, Phantasm.makeID("corrosion"),
-            new Potion(new StatusEffectInstance(ModEffects.CORROSION, 3600)));
+    public static final Potion CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.makeID("corrosion"),
+            new Potion(new MobEffectInstance(ModEffects.CORROSION, 3600)));
 
-    public static final Potion LONG_CORROSION = Registry.register(Registries.POTION, Phantasm.makeID("long_corrosion"),
-            new Potion("corrosion", new StatusEffectInstance(ModEffects.CORROSION, 9600)));
+    public static final Potion LONG_CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.makeID("long_corrosion"),
+            new Potion("corrosion", new MobEffectInstance(ModEffects.CORROSION, 9600)));
 
-    public static final Potion STRONG_CORROSION = Registry.register(Registries.POTION, Phantasm.makeID("strong_corrosion"),
-            new Potion("corrosion", new StatusEffectInstance(ModEffects.CORROSION, 1800, 1)));
+    public static final Potion STRONG_CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.makeID("strong_corrosion"),
+            new Potion("corrosion", new MobEffectInstance(ModEffects.CORROSION, 1800, 1)));
 }

@@ -2,60 +2,60 @@ package net.lyof.phantasm.world.feature.custom;
 
 import com.mojang.serialization.Codec;
 import net.lyof.phantasm.block.ModBlocks;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.feature.BlockColumnFeatureConfig;
-import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.util.FeatureContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConfiguration;
 
-public class OblivineFeature extends Feature<BlockColumnFeatureConfig> {
-    public static final Feature<BlockColumnFeatureConfig> INSTANCE = new OblivineFeature(BlockColumnFeatureConfig.CODEC);
+public class OblivineFeature extends Feature<BlockColumnConfiguration> {
+    public static final Feature<BlockColumnConfiguration> INSTANCE = new OblivineFeature(BlockColumnConfiguration.CODEC);
 
-    public OblivineFeature(Codec<BlockColumnFeatureConfig> configCodec) {
+    public OblivineFeature(Codec<BlockColumnConfiguration> configCodec) {
         super(configCodec);
     }
 
     @Override
-    public boolean generate(FeatureContext<BlockColumnFeatureConfig> context) {
-        StructureWorldAccess world = context.getWorld();
-        BlockPos origin = context.getOrigin();
-        Random random = context.getRandom();
-        BlockColumnFeatureConfig config = context.getConfig();
+    public boolean place(FeaturePlaceContext<BlockColumnConfiguration> context) {
+        WorldGenLevel world = context.level();
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        BlockColumnConfiguration config = context.config();
 
-        int size = world.getRandom().nextBetween(4, 12);
+        int size = world.getRandom().nextIntBetweenInclusive(4, 12);
 
-        BlockPos pos = new BlockPos(origin).withY(world.getBottomY());
-        while (pos.getY() < world.getTopY() && !(world.getBlockState(pos.up()).isOf(ModBlocks.OBLIVION)
-                && world.getBlockState(pos).isOf(Blocks.AIR))) {
+        BlockPos pos = new BlockPos(origin).atY(world.getMinBuildHeight());
+        while (pos.getY() < world.getMaxBuildHeight() && !(world.getBlockState(pos.above()).is(ModBlocks.OBLIVION)
+                && world.getBlockState(pos).is(Blocks.AIR))) {
 
-            pos = pos.up();
+            pos = pos.above();
         }
 
         for (int i = 0; i < size; i++) {
-            if (pos.getY() < world.getBottomY() || pos.getY() >= world.getTopY())
+            if (pos.getY() < world.getMinBuildHeight() || pos.getY() >= world.getMaxBuildHeight())
                 return false;
 
-            BlockState state = config.layers().get(0).state().get(random, pos);
-            this.setBlockStateIf(world, pos, state, AbstractBlock.AbstractBlockState::isAir);
-            pos = pos.down();
+            BlockState state = config.layers().get(0).state().getState(random, pos);
+            this.safeSetBlock(world, pos, state, BlockBehaviour.BlockStateBase::isAir);
+            pos = pos.below();
         }
         if (random.nextInt(5) == 0)
-            this.setBlockState(world, pos, ModBlocks.CRYSTALILY.getDefaultState());
+            this.setBlock(world, pos, ModBlocks.CRYSTALILY.defaultBlockState());
 
         if (Math.random() < 0.9) {
-            FeatureContext<BlockColumnFeatureConfig> contextnext =
-                    new FeatureContext<>(context.getFeature(),
-                            context.getWorld(),
-                            context.getGenerator(),
-                            context.getRandom(),
-                            context.getOrigin().east(random.nextBetween(-5, 5)).north(random.nextBetween(-5, 5)),
+            FeaturePlaceContext<BlockColumnConfiguration> contextnext =
+                    new FeaturePlaceContext<>(context.topFeature(),
+                            context.level(),
+                            context.chunkGenerator(),
+                            context.random(),
+                            context.origin().east(random.nextIntBetweenInclusive(-5, 5)).north(random.nextIntBetweenInclusive(-5, 5)),
                             config);
-            if (world.isChunkLoaded(contextnext.getOrigin()))
-                this.generate(contextnext);
+            if (world.hasChunkAt(contextnext.origin()))
+                this.place(contextnext);
         }
 
         return true;

@@ -2,12 +2,12 @@ package net.lyof.phantasm.world.feature.custom;
 
 import com.mojang.serialization.Codec;
 import net.lyof.phantasm.world.feature.config.SizedBlockFeatureConfig;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.util.FeatureContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 public class SingleBlockFeature extends Feature<SizedBlockFeatureConfig> {
     public static final Feature<SizedBlockFeatureConfig> INSTANCE = new SingleBlockFeature(SizedBlockFeatureConfig.CODEC);
@@ -17,14 +17,14 @@ public class SingleBlockFeature extends Feature<SizedBlockFeatureConfig> {
     }
 
     @Override
-    public boolean generate(FeatureContext<SizedBlockFeatureConfig> context) {
-        StructureWorldAccess world = context.getWorld();
-        BlockPos origin = context.getOrigin();
-        Random random = context.getRandom();
-        SizedBlockFeatureConfig config = context.getConfig();
+    public boolean place(FeaturePlaceContext<SizedBlockFeatureConfig> context) {
+        WorldGenLevel world = context.level();
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        SizedBlockFeatureConfig config = context.config();
 
-        this.setBlockStateIf(world, origin.withY(config.size().get(random)),
-                config.block().get(random, origin), AbstractBlock.AbstractBlockState::isReplaceable);
+        this.safeSetBlock(world, origin.atY(config.size().sample(random)),
+                config.block().getState(random, origin), BlockBehaviour.BlockStateBase::canBeReplaced);
 
         return true;
     }

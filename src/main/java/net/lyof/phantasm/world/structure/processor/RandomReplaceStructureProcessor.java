@@ -3,24 +3,24 @@ package net.lyof.phantasm.world.structure.processor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.lyof.phantasm.world.structure.ModProcessorTypes;
-import net.minecraft.block.Block;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.structure.StructurePlacementData;
-import net.minecraft.structure.StructureTemplate;
-import net.minecraft.structure.processor.StructureProcessor;
-import net.minecraft.structure.processor.StructureProcessorType;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.Nullable;
 
 public class RandomReplaceStructureProcessor extends StructureProcessor {
     public static final Codec<RandomReplaceStructureProcessor> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                 Codec.floatRange(0, 1).fieldOf("chance").forGetter(processor -> processor.chance),
-                TagKey.codec(RegistryKeys.BLOCK).fieldOf("affected").forGetter(processor -> processor.affectedBlocks),
-                Registries.BLOCK.getCodec().fieldOf("result").forGetter(processor -> processor.result)
+                TagKey.hashedCodec(Registries.BLOCK).fieldOf("affected").forGetter(processor -> processor.affectedBlocks),
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("result").forGetter(processor -> processor.result)
             ).apply(instance, RandomReplaceStructureProcessor::new));
 
     protected final float chance;
@@ -34,13 +34,13 @@ public class RandomReplaceStructureProcessor extends StructureProcessor {
     }
 
     @Override
-    public @Nullable StructureTemplate.StructureBlockInfo process(WorldView world, BlockPos pos, BlockPos pivot,
+    public @Nullable StructureTemplate.StructureBlockInfo processBlock(LevelReader world, BlockPos pos, BlockPos pivot,
                                                                   StructureTemplate.StructureBlockInfo original,
                                                                   StructureTemplate.StructureBlockInfo current,
-                                                                  StructurePlacementData data) {
-        current = super.process(world, pos, pivot, original, current, data);
-        if (current != null && current.state().isIn(this.affectedBlocks) && data.getRandom(current.pos()).nextFloat() < this.chance)
-            return new StructureTemplate.StructureBlockInfo(current.pos(), this.result.getDefaultState(), current.nbt());
+                                                                  StructurePlaceSettings data) {
+        current = super.processBlock(world, pos, pivot, original, current, data);
+        if (current != null && current.state().is(this.affectedBlocks) && data.getRandom(current.pos()).nextFloat() < this.chance)
+            return new StructureTemplate.StructureBlockInfo(current.pos(), this.result.defaultBlockState(), current.nbt());
         return current;
     }
 

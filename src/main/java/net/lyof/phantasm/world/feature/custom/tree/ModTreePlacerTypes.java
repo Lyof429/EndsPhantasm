@@ -4,8 +4,8 @@ import net.lyof.phantasm.mixin.access.FoliagePlacerTypeInvoker;
 import net.lyof.phantasm.mixin.access.TrunkPlacerTypeInvoker;
 import net.lyof.phantasm.world.feature.custom.tree.custom.PreamFoliagePlacer;
 import net.lyof.phantasm.world.feature.custom.tree.custom.PreamTrunkPlacer;
-import net.minecraft.world.gen.foliage.FoliagePlacerType;
-import net.minecraft.world.gen.trunk.TrunkPlacerType;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 
 public class ModTreePlacerTypes {
     public static void register() {

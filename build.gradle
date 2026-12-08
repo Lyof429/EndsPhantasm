@@ -12,6 +12,11 @@ base {
 
 repositories {
 	maven {
+		name = 'ParchmentMC'
+		url 'https://maven.parchmentmc.org'
+	}
+
+	maven {
 		name = "TerraformersMC"
 		url = "https://maven.terraformersmc.com/"
 	}
@@ -67,11 +72,13 @@ sourceSets {
 }
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	mappings loom.layered {
+		officialMojangMappings()
+		parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+	}
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
 	include(implementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.2")))
 	modImplementation "maven.modrinth:sollib:${project.sollib_version}"
 
@@ -85,6 +92,7 @@ dependencies {
 	// EMI
 	modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
 	modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+	modLocalRuntime "com.terraformersmc:modmenu:7.2.2"
 
 	// Trinkets
 	modCompileOnly "dev.emi:trinkets:3.7.2"

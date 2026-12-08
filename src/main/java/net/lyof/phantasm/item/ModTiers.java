@@ -1,15 +1,14 @@
 package net.lyof.phantasm.item;
 
-import net.fabricmc.yarn.constants.MiningLevels;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.config.ConfigEntries;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.recipe.Ingredient;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.crafting.Ingredient;
 
-public enum ModTiers implements ToolMaterial {
-
-    CRYSTALLINE(MiningLevels.IRON, ConfigEntries.crystallineDurability, 8f, 1f, 17,
-            Ingredient.ofItems(ModBlocks.CRYSTAL_SHARD, ModBlocks.VOID_CRYSTAL_SHARD))/*,
+public enum ModTiers implements Tier {
+    CRYSTALLINE(Tiers.IRON.getLevel(), ConfigEntries.crystallineDurability, 8f, 1f, 17,
+            Ingredient.of(ModBlocks.CRYSTAL_SHARD, ModBlocks.VOID_CRYSTAL_SHARD))/*,
     RELIC(MiningLevels.NETHERITE, 3145, 10f, 4f, 0,
             Ingredient.empty())*/
     ;
@@ -31,27 +30,27 @@ public enum ModTiers implements ToolMaterial {
     }
 
     @Override
-    public int getDurability() {
+    public int getUses() {
         return this.durability;
     }
 
     @Override
-    public float getMiningSpeedMultiplier() {
+    public float getSpeed() {
         return this.speed;
     }
 
     @Override
-    public float getAttackDamage() {
+    public float getAttackDamageBonus() {
         return this.damage;
     }
 
     @Override
-    public int getMiningLevel() {
+    public int getLevel() {
         return this.miningLevel;
     }
 
     @Override
-    public int getEnchantability() {
+    public int getEnchantmentValue() {
         return this.enchantability;
     }
 

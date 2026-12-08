@@ -3,14 +3,14 @@ package net.lyof.phantasm.block.challenge;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.lyof.phantasm.block.entity.ChallengeRuneBlockEntity;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.loot.context.LootContext;
-import net.minecraft.loot.context.LootContextParameterSet;
-import net.minecraft.loot.context.LootContextParameters;
-import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,15 +20,15 @@ public class Challenge {
 
     public boolean dataDriven = false;
 
-    public final Identifier id;
-    public final Identifier lootTable;
+    public final ResourceLocation id;
+    public final ResourceLocation lootTable;
     private final List<ChallengeMonster> monsters;
     public final int monsterObjective;
     public final int levelCost;
     public final boolean postDragon;
     private final int totalWeight;
 
-    public Challenge(Identifier id, Identifier lootTable, List<ChallengeMonster> monsters, int monsterObjective,
+    public Challenge(ResourceLocation id, ResourceLocation lootTable, List<ChallengeMonster> monsters, int monsterObjective,
                      int levelCost, boolean postDragon) {
         this.id = id;
         this.lootTable = lootTable;
@@ -45,30 +45,30 @@ public class Challenge {
     }
 
     public void spawnMonster(ChallengeRuneBlockEntity rune) {
-        int select = rune.getWorld().getRandom().nextInt(this.totalWeight);
+        int select = rune.getLevel().getRandom().nextInt(this.totalWeight);
         for (ChallengeMonster monster : this.monsters) {
             select -= monster.weight;
             if (select < 0) {
                 LivingEntity entity = monster.create(rune);
-                rune.getWorld().spawnEntity(entity);
+                rune.getLevel().addFreshEntity(entity);
                 return;
             }
         }
     }
 
     public void spawnLoot(ChallengeRuneBlockEntity rune) {
-        if (!(rune.getWorld() instanceof ServerWorld world)) return;
+        if (!(rune.getLevel() instanceof ServerLevel world)) return;
 
-        world.getServer().getLootManager().getLootTable(this.lootTable)
-                .generateLoot(new LootContext.Builder(new LootContextParameterSet.Builder(world)
-                        .add(LootContextParameters.ORIGIN, rune.getPos().toCenterPos()).build(LootContextTypes.CHEST))
-                                .build(null),
-                        stack -> world.spawnEntity(new ItemEntity(world, rune.getPos().getX() + 0.5,
-                                rune.getPos().getY() + 1, rune.getPos().getZ() + 0.5, stack)));
+        world.getServer().getLootData().getLootTable(this.lootTable)
+                .getRandomItems(new LootContext.Builder(new LootParams.Builder(world)
+                        .withParameter(LootContextParams.ORIGIN, rune.getBlockPos().getCenter()).create(LootContextParamSets.CHEST))
+                                .create(null),
+                        stack -> world.addFreshEntity(new ItemEntity(world, rune.getBlockPos().getX() + 0.5,
+                                rune.getBlockPos().getY() + 1, rune.getBlockPos().getZ() + 0.5, stack)));
     }
 
 
-    public static void read(Identifier id, JsonObject json) {
+    public static void read(ResourceLocation id, JsonObject json) {
         if (json.has("loot_table") && json.has("monsters") && json.has("objective")
                 && json.has("level_cost") && json.has("post_dragon")) {
 
@@ -78,7 +78,7 @@ public class Challenge {
 
             ChallengeRegistry.register(id, new Challenge(
                     id,
-                    new Identifier(json.get("loot_table").getAsString()),
+                    new ResourceLocation(json.get("loot_table").getAsString()),
                     monsters,
                     json.get("objective").getAsInt(),
                     json.get("level_cost").getAsInt(),

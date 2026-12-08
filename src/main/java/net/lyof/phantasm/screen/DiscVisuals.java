@@ -1,28 +1,28 @@
 package net.lyof.phantasm.screen;
 
 import com.google.gson.JsonObject;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class DiscVisuals {
-    public final Identifier progressBar;
-    public final Identifier notes;
+    public final ResourceLocation progressBar;
+    public final ResourceLocation notes;
 
-    protected DiscVisuals(Identifier progressBar, Identifier notes) {
+    protected DiscVisuals(ResourceLocation progressBar, ResourceLocation notes) {
         this.progressBar = progressBar;
         this.notes = notes;
     }
 
 
-    private static final DiscVisuals DEFAULT = new DiscVisuals(Identifier.of("minecraft", "textures/gui/polyppie/progress_bar.png"),
-            Identifier.of("minecraft", "textures/gui/polyppie/notes.png"));
-    private static final Map<Identifier, DiscVisuals> toLoad = new HashMap<>();
+    private static final DiscVisuals DEFAULT = new DiscVisuals(ResourceLocation.tryBuild("minecraft", "textures/gui/polyppie/progress_bar.png"),
+            ResourceLocation.tryBuild("minecraft", "textures/gui/polyppie/notes.png"));
+    private static final Map<ResourceLocation, DiscVisuals> toLoad = new HashMap<>();
     private static final Map<Item, DiscVisuals> instances = new HashMap<>();
 
     public static void clear() {
@@ -32,8 +32,8 @@ public class DiscVisuals {
 
     public static void load() {
         instances.clear();
-        for (Map.Entry<Identifier, DiscVisuals> entry : toLoad.entrySet()) {
-            Item item = Registries.ITEM.get(entry.getKey());
+        for (Map.Entry<ResourceLocation, DiscVisuals> entry : toLoad.entrySet()) {
+            Item item = BuiltInRegistries.ITEM.get(entry.getKey());
             if (item == Items.AIR) continue;
 
             instances.put(item, entry.getValue());
@@ -43,14 +43,14 @@ public class DiscVisuals {
     public static void read(JsonObject json) {
         if (!json.has("disc")) return;
 
-        Identifier disc = new Identifier(json.get("disc").getAsString());
+        ResourceLocation disc = new ResourceLocation(json.get("disc").getAsString());
 
-        Identifier progressBar = DEFAULT.progressBar;
-        Identifier notes = DEFAULT.notes;
+        ResourceLocation progressBar = DEFAULT.progressBar;
+        ResourceLocation notes = DEFAULT.notes;
         if (json.has("progress_bar"))
-            progressBar = new Identifier(json.get("progress_bar").getAsString());
+            progressBar = new ResourceLocation(json.get("progress_bar").getAsString());
         if (json.has("notes"))
-            notes = new Identifier(json.get("notes").getAsString());
+            notes = new ResourceLocation(json.get("notes").getAsString());
 
         toLoad.putIfAbsent(disc, new DiscVisuals(progressBar, notes));
     }

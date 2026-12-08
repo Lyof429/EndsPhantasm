@@ -7,13 +7,13 @@ import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.item.ModItems;
 import net.lyof.phantasm.item.ModTiers;
 import net.lyof.phantasm.setup.ModRegistry;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.MapColor;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.FoodComponent;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKey;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.MapColor;
 import vectorwing.farmersdelight.common.block.CabinetBlock;
 import vectorwing.farmersdelight.common.item.KnifeItem;
 import vectorwing.farmersdelight.common.registry.ModCreativeTabs;
@@ -23,8 +23,8 @@ import java.util.function.Supplier;
 
 public class FarmersDelightCompat {
     public static void setup() {
-        ModRegistry.Foods.EGGS_NIHILO = new FoodComponent.Builder().hunger(5).saturationModifier(0.8f)
-                .statusEffect(new StatusEffectInstance(ModEffects.NOURISHMENT.get(), 1200, 0), 1)
+        ModRegistry.Foods.EGGS_NIHILO = new FoodProperties.Builder().nutrition(5).saturationMod(0.8f)
+                .effect(new MobEffectInstance(ModEffects.NOURISHMENT.get(), 1200, 0), 1)
                 .build();
     }
 
@@ -43,7 +43,7 @@ public class FarmersDelightCompat {
         });
     }
 
-    protected static RegistryKey<ItemGroup> getKey(Supplier<ItemGroup> tab) {
-        return Registries.ITEM_GROUP.getKey(tab.get()).get();
+    protected static ResourceKey<CreativeModeTab> getKey(Supplier<CreativeModeTab> tab) {
+        return BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(tab.get()).get();
     }
 }

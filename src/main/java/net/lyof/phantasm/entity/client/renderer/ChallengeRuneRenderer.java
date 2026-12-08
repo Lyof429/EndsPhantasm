@@ -1,5 +1,7 @@
 package net.lyof.phantasm.entity.client.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.block.challenge.Challenge;
@@ -8,76 +10,72 @@ import net.lyof.phantasm.block.entity.ChallengeRuneBlockEntity;
 import net.lyof.phantasm.config.ConfigEntries;
 import net.lyof.phantasm.entity.access.Challenger;
 import net.lyof.phantasm.util.RenderHelper;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public class ChallengeRuneRenderer implements BlockEntityRenderer<ChallengeRuneBlockEntity> {
-    private final BlockRenderManager blockRenderer;
+    private final BlockRenderDispatcher blockRenderer;
 
-    public ChallengeRuneRenderer(BlockEntityRendererFactory.Context context) {
-        this.blockRenderer = context.getRenderManager();
+    public ChallengeRuneRenderer(BlockEntityRendererProvider.Context context) {
+        this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
     @Override
-    public boolean rendersOutsideBoundingBox(ChallengeRuneBlockEntity entity) {
+    public boolean shouldRenderOffScreen(ChallengeRuneBlockEntity entity) {
         return true;
     }
 
     @Override
-    public int getRenderDistance() {
+    public int getViewDistance() {
         return 256;
     }
 
     @Override
-    public boolean isInRenderDistance(ChallengeRuneBlockEntity entity, Vec3d vec3d) {
-        return Vec3d.ofCenter(entity.getPos()).multiply(1.0, 0.0, 1.0).isInRange(vec3d.multiply(1.0, 0.0, 1.0), this.getRenderDistance());
+    public boolean shouldRender(ChallengeRuneBlockEntity entity, Vec3 vec3d) {
+        return Vec3.atCenterOf(entity.getBlockPos()).multiply(1.0, 0.0, 1.0).closerThan(vec3d.multiply(1.0, 0.0, 1.0), this.getViewDistance());
     }
 
 
-
-
-    public static final Identifier TOWER_BASE_TEXTURE = Identifier.of("minecraft", "textures/block/obsidian.png");
-    public static final Identifier RUNE_BARRIER_TEXTURE = Phantasm.makeID("textures/particle/rune_barrier.png");
+    public static final ResourceLocation TOWER_BASE_TEXTURE = ResourceLocation.tryBuild("minecraft", "textures/block/obsidian.png");
+    public static final ResourceLocation RUNE_BARRIER_TEXTURE = Phantasm.makeID("textures/particle/rune_barrier.png");
 
     @Override
-    public void render(ChallengeRuneBlockEntity self, float tickDelta, MatrixStack matrices,
-                       VertexConsumerProvider vertexConsumers, int light, int overlay) {
+    public void render(ChallengeRuneBlockEntity self, float tickDelta, PoseStack matrices,
+                       MultiBufferSource vertexConsumers, int light, int overlay) {
 
-        World world = self.getWorld();
-        BlockPos pos = self.getPos();
+        Level world = self.getLevel();
+        BlockPos pos = self.getBlockPos();
         if (world == null) return;
-        PlayerEntity player = MinecraftClient.getInstance().player;
+        Player player = Minecraft.getInstance().player;
 
-        BlockState state = ModBlocks.CHALLENGE_RUNE.getDefaultState()
-                .with(ChallengeRuneBlock.COMPLETED, self.hasCompleted(player));
+        BlockState state = ModBlocks.CHALLENGE_RUNE.defaultBlockState()
+                .setValue(ChallengeRuneBlock.COMPLETED, self.hasCompleted(player));
 
 
-        matrices.push();
+        matrices.pushPose();
 
         // Base block
-        this.blockRenderer.getModelRenderer().render(world, this.blockRenderer.getModel(state), state, pos,
-                matrices, vertexConsumers.getBuffer(RenderLayer.getSolid()), true, world.random,
-                state.getRenderingSeed(pos), OverlayTexture.DEFAULT_UV);
+        this.blockRenderer.getModelRenderer().tesselateBlock(world, this.blockRenderer.getBlockModel(state), state, pos,
+                matrices, vertexConsumers.getBuffer(RenderType.solid()), true, world.random,
+                state.getSeed(pos), OverlayTexture.NO_OVERLAY);
 
         // Tower base
         if (self.renderBase) {
-            light = WorldRenderer.getLightmapCoordinates(world, pos.withY(-20));
+            light = LevelRenderer.getLightColor(world, pos.atY(-20));
 
-            matrices.push();
+            matrices.pushPose();
             matrices.translate(0, -pos.getY(), 0);
 
             RenderHelper.renderCube(matrices, vertexConsumers, TOWER_BASE_TEXTURE, light,
@@ -106,28 +104,28 @@ public class ChallengeRuneRenderer implements BlockEntityRenderer<ChallengeRuneB
             RenderHelper.renderCube(matrices, vertexConsumers, TOWER_BASE_TEXTURE, light,
                     -4, -3, -512, 0, -5, -4);
 
-            matrices.pop();
+            matrices.popPose();
         }
 
         if (self.isChallengeRunning()) {
             // Sky
             if (player instanceof Challenger challenger && challenger.isInRange(self)) {
-                matrices.push();
+                matrices.pushPose();
 
                 float radius = Challenge.R * Math.min(40, self.tick + tickDelta) / 40f;
 
                 if (ConfigEntries.altChallengeBarrier) {
-                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(self.tick + tickDelta));
+                    matrices.mulPose(Axis.YP.rotationDegrees(self.tick + tickDelta));
 
-                    RenderHelper.renderCube(matrices, vertexConsumers.getBuffer(RenderLayer.getEyes(RUNE_BARRIER_TEXTURE)), light,
+                    RenderHelper.renderCube(matrices, vertexConsumers.getBuffer(RenderType.eyes(RUNE_BARRIER_TEXTURE)), light,
                             -radius, radius + 1, -radius * 0.5f, radius * 1.5f + 1, -radius, radius + 1, true);
                 }
                 else {
-                    RenderHelper.renderCube(matrices, vertexConsumers.getBuffer(RenderLayer.getEndPortal()), light,
+                    RenderHelper.renderCube(matrices, vertexConsumers.getBuffer(RenderType.endPortal()), light,
                             -radius, radius + 1, -radius * 0.5f, radius * 1.5f + 1, -radius, radius + 1, true);
                 }
 
-                matrices.pop();
+                matrices.popPose();
             }
 
             /*matrices.push();
@@ -142,6 +140,6 @@ public class ChallengeRuneRenderer implements BlockEntityRenderer<ChallengeRuneB
                     new float[]{0.5f, 0f, 0.7f}, 0.2f, 0.25f);*/
         }
 
-        matrices.pop();
+        matrices.popPose();
     }
 }

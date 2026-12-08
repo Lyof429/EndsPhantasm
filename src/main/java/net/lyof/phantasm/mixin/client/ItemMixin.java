@@ -2,13 +2,13 @@ package net.lyof.phantasm.mixin.client;
 
 import net.lyof.phantasm.config.ConfigEntries;
 import net.lyof.phantasm.setup.ModTags;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,12 +19,12 @@ import java.util.List;
 
 @Mixin(Item.class)
 public class ItemMixin {
-    @Inject(method = "appendTooltip", at = @At("HEAD"))
-    public void showCrystalBonus(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context, CallbackInfo ci) {
-        if (stack.isIn(ModTags.Items.XP_BOOSTED) && MinecraftClient.getInstance().player != null) {
-            tooltip.add(Text.translatable("tooltip.xp_boosted").formatted(Formatting.GREEN));
-            String bonus = Math.round((float) ConfigEntries.crystallineXpBoost * MinecraftClient.getInstance().player.experienceLevel) + "%";
-            tooltip.add(Text.translatable("tooltip.xp_boosted.value", bonus).formatted(Formatting.GREEN));
+    @Inject(method = "appendHoverText", at = @At("HEAD"))
+    public void showCrystalBonus(ItemStack stack, @Nullable Level world, List<Component> tooltip, TooltipFlag context, CallbackInfo ci) {
+        if (stack.is(ModTags.Items.XP_BOOSTED) && Minecraft.getInstance().player != null) {
+            tooltip.add(Component.translatable("tooltip.xp_boosted").withStyle(ChatFormatting.GREEN));
+            String bonus = Math.round((float) ConfigEntries.crystallineXpBoost * Minecraft.getInstance().player.experienceLevel) + "%";
+            tooltip.add(Component.translatable("tooltip.xp_boosted.value", bonus).withStyle(ChatFormatting.GREEN));
         }
     }
 }

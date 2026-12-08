@@ -3,27 +3,27 @@ package net.lyof.phantasm.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.lyof.phantasm.config.ConfigEntries;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.FireworkRocketItem;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.FireworkRocketItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(FireworkRocketItem.class)
 public class FireworkRocketItemMixin {
-    @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;isFallFlying()Z"))
-    public boolean cancelBoost(PlayerEntity instance, Operation<Boolean> original) {
-        if (instance instanceof ServerPlayerEntity player) {
-            Advancement freetheend = player.getServer().getAdvancementLoader().get(new Identifier(ConfigEntries.elytraBoostAdvancement));
-            if ((freetheend == null || player.getAdvancementTracker().getProgress(freetheend).isDone()) && original.call(instance)) {
-                instance.swingHand(instance.getActiveHand(), true);
+    @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isFallFlying()Z"))
+    public boolean cancelBoost(Player instance, Operation<Boolean> original) {
+        if (instance instanceof ServerPlayer player) {
+            Advancement freetheend = player.getServer().getAdvancements().getAdvancement(new ResourceLocation(ConfigEntries.elytraBoostAdvancement));
+            if ((freetheend == null || player.getAdvancements().getOrStartProgress(freetheend).isDone()) && original.call(instance)) {
+                instance.swing(instance.getUsedItemHand(), true);
                 return true;
             }
             else if (freetheend != null && player.isFallFlying()) {
-                player.sendMessage(Text.translatable("item.minecraft.firework_rocket.cannot_use", freetheend.toHoverableText()),
+                player.displayClientMessage(Component.translatable("item.minecraft.firework_rocket.cannot_use", freetheend.getChatComponent()),
                         true);
             }
         }

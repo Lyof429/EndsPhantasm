@@ -3,28 +3,28 @@ package net.lyof.phantasm.world.structure.custom;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.lyof.phantasm.world.structure.ModStructures;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.gen.structure.OceanRuinStructure;
-import net.minecraft.world.gen.structure.StructureType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.structures.OceanRuinStructure;
 
 import java.util.List;
 
 public class EndRuinStructure extends OceanRuinStructure {
     public static final Codec<EndRuinStructure> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(configCodecBuilder(instance),
-                    Identifier.CODEC.listOf().fieldOf("pieces").forGetter(structure -> structure.pieces)
+            instance -> instance.group(settingsCodec(instance),
+                    ResourceLocation.CODEC.listOf().fieldOf("pieces").forGetter(structure -> structure.pieces)
             ).apply(instance, EndRuinStructure::new));
 
 
-    public final List<Identifier> pieces;
+    public final List<ResourceLocation> pieces;
 
-    public EndRuinStructure(Config config, List<Identifier> pieces) {
-        super(config, BiomeTemperature.WARM, 0.8f, 1);
+    public EndRuinStructure(StructureSettings config, List<ResourceLocation> pieces) {
+        super(config, Type.WARM, 0.8f, 1);
         this.pieces = pieces;
     }
 
     @Override
-    public StructureType<?> getType() {
+    public StructureType<?> type() {
         return ModStructures.END_RUIN;
     }
 

@@ -1,30 +1,30 @@
 package net.lyof.phantasm.entity.client.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.entity.client.ModModelLayers;
 import net.lyof.phantasm.entity.client.model.BehemothModel;
 import net.lyof.phantasm.entity.custom.BehemothEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.resources.ResourceLocation;
 
-public class BehemothRenderer extends MobEntityRenderer<BehemothEntity, BehemothModel<BehemothEntity>> {
-    private static final Identifier TEXTURE = Phantasm.makeID("textures/entity/behemoth/behemoth.png");
-    private static final Identifier TEXTURE_ANGRY = Phantasm.makeID("textures/entity/behemoth/behemoth_angry.png");
+public class BehemothRenderer extends MobRenderer<BehemothEntity, BehemothModel<BehemothEntity>> {
+    private static final ResourceLocation TEXTURE = Phantasm.makeID("textures/entity/behemoth/behemoth.png");
+    private static final ResourceLocation TEXTURE_ANGRY = Phantasm.makeID("textures/entity/behemoth/behemoth_angry.png");
 
-    public BehemothRenderer(EntityRendererFactory.Context context) {
-        super(context, new BehemothModel<>(context.getPart(ModModelLayers.BEHEMOTH)), 0.6f);
+    public BehemothRenderer(EntityRendererProvider.Context context) {
+        super(context, new BehemothModel<>(context.bakeLayer(ModModelLayers.BEHEMOTH)), 0.6f);
     }
 
     @Override
-    public Identifier getTexture(BehemothEntity entity) {
+    public ResourceLocation getTextureLocation(BehemothEntity entity) {
         return entity.isAngry() ? TEXTURE_ANGRY : TEXTURE;
     }
 
     @Override
-    public void render(BehemothEntity entity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(BehemothEntity entity, float f, float g, PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, int i) {
         super.render(entity, f, g, matrixStack, vertexConsumerProvider, i);
     }
 }

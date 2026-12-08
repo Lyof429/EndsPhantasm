@@ -20,10 +20,10 @@ import net.lyof.phantasm.setup.ModPackets;
 import net.lyof.phantasm.setup.ModRegistry;
 import net.lyof.phantasm.setup.ReloadListener;
 import net.lyof.phantasm.setup.datagen.config.ConfiguredData;
-import net.minecraft.block.Block;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
-import net.minecraft.resource.ResourceType;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.level.block.Block;
 
 public class PhantasmClient implements ClientModInitializer {
     @Override
@@ -34,11 +34,11 @@ public class PhantasmClient implements ClientModInitializer {
         registerRenderers();
 
         for (Block block : ModRegistry.BLOCK_CUTOUT)
-            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderLayer.getCutout());
+            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
 
         ParticleFactoryRegistry.getInstance().register(ModParticles.ZZZ, ZzzParticle.Factory::new);
 
-        ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new ReloadListener.Client());
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new ReloadListener.Client());
     }
 
     private static void registerRenderers() {
@@ -54,7 +54,7 @@ public class PhantasmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.SOUR_SLUDGE, SourSludgeRenderer::new);
 
         EntityRendererRegistry.register(ModEntities.CHORAL_ARROW, ChoralArrowRenderer::new);
-        BlockEntityRendererFactories.register(ModBlockEntities.CHALLENGE_RUNE, ChallengeRuneRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.CHALLENGE_RUNE, ChallengeRuneRenderer::new);
     }
 
     private static void registerPackets() {

@@ -1,12 +1,12 @@
 package net.lyof.phantasm.setup;
 
 import net.lyof.phantasm.Phantasm;
-import net.minecraft.block.Block;
-import net.minecraft.item.Item;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class ModTags {
     public static class Items {
@@ -16,7 +16,7 @@ public class ModTags {
 
 
         private static TagKey<Item> create(String name) {
-            return TagKey.of(RegistryKeys.ITEM, Phantasm.makeID(name));
+            return TagKey.create(Registries.ITEM, Phantasm.makeID(name));
         }
     }
 
@@ -33,7 +33,7 @@ public class ModTags {
 
 
         private static TagKey<Block> create(String name) {
-            return TagKey.of(RegistryKeys.BLOCK, Phantasm.makeID(name));
+            return TagKey.create(Registries.BLOCK, Phantasm.makeID(name));
         }
     }
 
@@ -43,7 +43,7 @@ public class ModTags {
 
 
         private static TagKey<Biome> create(String name) {
-            return TagKey.of(RegistryKeys.BIOME, Phantasm.makeID(name));
+            return TagKey.create(Registries.BIOME, Phantasm.makeID(name));
         }
     }
 
@@ -52,7 +52,7 @@ public class ModTags {
         public static final TagKey<GameEvent> DORMANT_POLYPPIE_CAN_LISTEN = create("dormant_polyppie_can_listen");
 
         private static TagKey<GameEvent> create(String name) {
-            return TagKey.of(RegistryKeys.GAME_EVENT, Phantasm.makeID(name));
+            return TagKey.create(Registries.GAME_EVENT, Phantasm.makeID(name));
         }
     }
 }

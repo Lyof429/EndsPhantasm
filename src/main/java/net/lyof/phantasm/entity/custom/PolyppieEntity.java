@@ -13,54 +13,50 @@ import net.lyof.phantasm.setup.ModPackets;
 import net.lyof.phantasm.setup.compat.VinURLCompat;
 import net.lyof.phantasm.sound.SongHandler;
 import net.lyof.phantasm.sound.custom.PolyppieSoundInstance;
-import net.minecraft.entity.*;
-import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.PassiveEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.MusicDiscItem;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.EntityView;
-import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.RecordItem;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
-public class PolyppieEntity extends TameableEntity implements VariantHolder<PolyppieEntity.Variant> {
-    private static final TrackedData<ItemStack> ITEM_STACK = DataTracker.registerData(PolyppieEntity.class,
-            TrackedDataHandlerRegistry.ITEM_STACK);
-    private static final TrackedData<Identifier> VARIANT = DataTracker.registerData(PolyppieEntity.class,
+public class PolyppieEntity extends TamableAnimal implements VariantHolder<PolyppieEntity.Variant> {
+    private static final EntityDataAccessor<ItemStack> ITEM_STACK = SynchedEntityData.defineId(PolyppieEntity.class,
+            EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<ResourceLocation> VARIANT = SynchedEntityData.defineId(PolyppieEntity.class,
             ModEntities.TRACKED_IDENTIFIER);
-    private static final TrackedData<Boolean> PAUSED = DataTracker.registerData(PolyppieEntity.class,
-            TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> PLAYING = DataTracker.registerData(PolyppieEntity.class,
-            TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> PAUSED = SynchedEntityData.defineId(PolyppieEntity.class,
+            EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> PLAYING = SynchedEntityData.defineId(PolyppieEntity.class,
+            EntityDataSerializers.BOOLEAN);
 
     public long tickCount;
     public long recordStartTick;
@@ -69,49 +65,49 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
     protected int soundKey;
     protected Band band = null;
 
-    public PolyppieEntity(EntityType<? extends TameableEntity> entityType, World world) {
+    public PolyppieEntity(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
     }
 
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public AgeableMob getBreedOffspring(ServerLevel world, AgeableMob entity) {
         return ModEntities.POLYPPIE.create(world);
     }
 
     @Override
-    protected void initGoals() {
-        super.initGoals();
-        this.goalSelector.add(1, new EscapeDangerGoal(this, 1.25));
-        this.goalSelector.add(3, new TemptGoal(this, 1.25, Ingredient.ofItems(Items.AMETHYST_SHARD), false));
-        this.goalSelector.add(4, new FindBandGoal(this, 1));
-        this.goalSelector.add(5, new WanderAroundGoal(this, 1));
-        this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 6));
-        Goal look = new LookAroundGoal(this);
-        look.setControls(EnumSet.of(Goal.Control.LOOK));
-        this.goalSelector.add(7, look);
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(1, new PanicGoal(this, 1.25));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, Ingredient.of(Items.AMETHYST_SHARD), false));
+        this.goalSelector.addGoal(4, new FindBandGoal(this, 1));
+        this.goalSelector.addGoal(5, new RandomStrollGoal(this, 1));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6));
+        Goal look = new RandomLookAroundGoal(this);
+        look.setFlags(EnumSet.of(Goal.Flag.LOOK));
+        this.goalSelector.addGoal(7, look);
     }
 
-    public static DefaultAttributeContainer.Builder createAttributes() {
-        return MobEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 16)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.15)
-                .add(EntityAttributes.GENERIC_ARMOR, 4);
-    }
-
-    @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.getDataTracker().startTracking(ITEM_STACK, ItemStack.EMPTY);
-        this.getDataTracker().startTracking(VARIANT, Variant.DEFAULT_ID);
-        this.getDataTracker().startTracking(PAUSED, false);
-        this.getDataTracker().startTracking(PLAYING, false);
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 16)
+                .add(Attributes.MOVEMENT_SPEED, 0.15)
+                .add(Attributes.ARMOR, 4);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.getEntityData().define(ITEM_STACK, ItemStack.EMPTY);
+        this.getEntityData().define(VARIANT, Variant.DEFAULT_ID);
+        this.getEntityData().define(PAUSED, false);
+        this.getEntityData().define(PLAYING, false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         if (!this.getStack().isEmpty()) {
-            nbt.put("RecordItem", this.getStack().writeNbt(new NbtCompound()));
+            nbt.put("RecordItem", this.getStack().save(new CompoundTag()));
         }
 
         nbt.putBoolean("IsPlaying", this.isPlayingRecord());
@@ -123,73 +119,68 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("RecordItem", 10))
-            this.setStack(ItemStack.fromNbt(nbt.getCompound("RecordItem")));
+            this.setStack(ItemStack.of(nbt.getCompound("RecordItem")));
 
         this.setPlaying(nbt.getBoolean("IsPlaying"));
         this.recordStartTick = 0;
         this.tickCount = nbt.getLong("TickCount");
 
         this.setSoundKey(nbt.getInt("SoundKey"));
-        this.setVariant(Variant.get(new Identifier(nbt.getString("Variant"))));
+        this.setVariant(Variant.get(new ResourceLocation(nbt.getString("Variant"))));
         this.setPaused(nbt.getBoolean("Paused"));
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this, this.getSoundKey());
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return new ClientboundAddEntityPacket(this, this.getSoundKey());
     }
 
     @Override
-    public void onSpawnPacket(EntitySpawnS2CPacket packet) {
-        super.onSpawnPacket(packet);
-        this.setSoundKey(packet.getEntityData());
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.setSoundKey(packet.getData());
 
-        if (this.getWorld().isClient()) {
+        if (this.level().isClientSide()) {
             PolyppieSoundInstance soundInstance = SongHandler.instance.get(this.getSoundKey());
             if (soundInstance != null) soundInstance.update(this);
         }
     }
 
     @Override
-    public float getMovementSpeed() {
-        return this.getBand().canMove() ? super.getMovementSpeed() : 0;
+    public float getSpeed() {
+        return this.getBand().canMove() ? super.getSpeed() : 0;
     }
 
     @Override
-    public double getMountedHeightOffset() {
-        return this.getHeight() * 0.6;
+    public double getPassengersRidingOffset() {
+        return this.getBbHeight() * 0.6;
     }
 
     @Override
-    protected void updateGoalControls() {
-        super.updateGoalControls();
-        this.goalSelector.setControlEnabled(Goal.Control.LOOK, true);
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        this.goalSelector.setControlFlag(Goal.Flag.LOOK, true);
     }
 
     @Override
-    protected float getActiveEyeHeight(EntityPose pose, EntityDimensions dimensions) {
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         return dimensions.height * 0.25f;
     }
 
     @Override
-    public EntityView method_48926() {
-        return this.getWorld();
-    }
-
-    @Override
-    public void setWorld(World world) {
-        super.setWorld(world);
+    public void setLevel(Level world) {
+        super.setLevel(world);
     }
 
     public ItemStack getStack() {
-        return this.getDataTracker().get(ITEM_STACK);
+        return this.getEntityData().get(ITEM_STACK);
     }
 
     public void setStack(ItemStack stack) {
-        this.getDataTracker().set(ITEM_STACK, stack);
+        this.getEntityData().set(ITEM_STACK, stack);
     }
 
     public void initSoundKey() {
@@ -207,20 +198,20 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
 
     @Override
     public Variant getVariant() {
-        return Variant.get(this.getDataTracker().get(VARIANT));
+        return Variant.get(this.getEntityData().get(VARIANT));
     }
 
     @Override
     public void setVariant(Variant variant) {
-        this.getDataTracker().set(VARIANT, variant.id);
+        this.getEntityData().set(VARIANT, variant.id);
     }
 
     public boolean isPaused() {
-        return this.getDataTracker().get(PAUSED);
+        return this.getEntityData().get(PAUSED);
     }
 
     public void setPaused(boolean paused) {
-        this.getDataTracker().set(PAUSED, paused);
+        this.getEntityData().set(PAUSED, paused);
         if (this.isPaused()) this.stopPlaying();
     }
 
@@ -229,7 +220,7 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
     }
 
     public void setPlaying(boolean playing) {
-        this.getDataTracker().set(PLAYING, playing);
+        this.getEntityData().set(PLAYING, playing);
     }
 
     public Band getBand() {
@@ -239,23 +230,23 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
     }
 
     public boolean isValidDisc(ItemStack stack) {
-        return stack.isIn(ItemTags.MUSIC_DISCS);
+        return stack.is(ItemTags.MUSIC_DISCS);
     }
 
     public boolean isPlayingRecord() {
-        return !this.getStack().isEmpty() && this.getDataTracker().get(PLAYING);
+        return !this.getStack().isEmpty() && this.getEntityData().get(PLAYING);
     }
 
     protected void sendSongPacket(boolean start) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.level() instanceof ServerLevel serverWorld) {
             this.initSoundKey();
 
-            PacketByteBuf buf = PacketByteBufs.create();
-            buf.writeNbt(start ? this.getStack().writeNbt(new NbtCompound()) : new NbtCompound());
+            FriendlyByteBuf buf = PacketByteBufs.create();
+            buf.writeNbt(start ? this.getStack().save(new CompoundTag()) : new CompoundTag());
             buf.writeInt(this.isCarried() ? this.getOwner().getId() : this.getId());
             buf.writeInt(this.getSoundKey());
 
-            for (ServerPlayerEntity player : serverWorld.getServer().getPlayerManager().getPlayerList())
+            for (ServerPlayer player : serverWorld.getServer().getPlayerList().getPlayers())
                 ServerPlayNetworking.send(player, ModPackets.POLYPPIE_SERVER_UPDATE, buf);
         }
     }
@@ -263,47 +254,47 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
     public void startPlaying() {
         this.recordStartTick = this.tickCount;
         this.setPlaying(true);
-        this.getWorld().emitGameEvent(GameEvent.JUKEBOX_PLAY, this.getPos(), GameEvent.Emitter.of(this));
+        this.level().gameEvent(GameEvent.JUKEBOX_PLAY, this.position(), GameEvent.Context.of(this));
 
         this.sendSongPacket(true);
     }
 
     public void stopPlaying() {
         this.setPlaying(false);
-        this.getWorld().emitGameEvent(GameEvent.JUKEBOX_STOP_PLAY, this.getPos(), GameEvent.Emitter.of(this));
+        this.level().gameEvent(GameEvent.JUKEBOX_STOP_PLAY, this.position(), GameEvent.Context.of(this));
 
         this.sendSongPacket(false);
     }
 
     public boolean isSongFinished() {
         if (Phantasm.isVinURLLoaded() && VinURLCompat.isVinURLDisc(this.getStack())) {
-            NbtCompound nbt = getStack().getOrCreateNbt();
+            CompoundTag nbt = getStack().getOrCreateTag();
             return this.tickCount > this.recordStartTick + nbt.getInt(Constants.DURATION_KEY) * 20L;
         }
-        return this.tickCount >= this.recordStartTick + (long) ((MusicDiscItem) getStack().getItem()).getSongLengthInTicks() + 20L;
+        return this.tickCount >= this.recordStartTick + (long) ((RecordItem) getStack().getItem()).getLengthInTicks() + 20L;
     }
 
     public float getSongProgress() {
-        if (!(this.getStack().getItem() instanceof MusicDiscItem disc)) return 0;
+        if (!(this.getStack().getItem() instanceof RecordItem disc)) return 0;
         if (!this.isPlayingRecord()) return 0;
 
         if (Phantasm.isVinURLLoaded() && VinURLCompat.isVinURLDisc(this.getStack())) {
-            NbtCompound nbt = getStack().getOrCreateNbt();
+            CompoundTag nbt = getStack().getOrCreateTag();
             return (this.tickCount - this.recordStartTick) / (nbt.getInt(Constants.DURATION_KEY) * 20f);
         }
-        return (this.tickCount - this.recordStartTick) / (float) (disc.getSongLengthInTicks() + 20L);
+        return (this.tickCount - this.recordStartTick) / (float) (disc.getLengthInTicks() + 20L);
     }
 
     public void spawnNoteParticle() {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            Vec3d vec3d = this.getPos().add(0.0, 1.2, 0.0);
-            serverWorld.spawnParticles(ParticleTypes.NOTE, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0,
+        if (this.level() instanceof ServerLevel serverWorld) {
+            Vec3 vec3d = this.position().add(0.0, 1.2, 0.0);
+            serverWorld.sendParticles(ParticleTypes.NOTE, vec3d.x(), vec3d.y(), vec3d.z(), 0,
                     serverWorld.getRandom().nextInt(4) / 24.0f, 0.0, 0.0, 1.0);
         }
     }
 
     @Override
-    public boolean isPersistent() {
+    public boolean isPersistenceRequired() {
         return true;
     }
 
@@ -313,51 +304,51 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
     }
 
     @Override
-    protected void dropInventory() {
-        super.dropInventory();
+    protected void dropEquipment() {
+        super.dropEquipment();
         this.stopPlaying();
-        this.dropStack(this.getStack());
+        this.spawnAtLocation(this.getStack());
     }
 
     @Override
-    public ActionResult interactMob(PlayerEntity player, Hand hand) {
-        ItemStack stack = player.getStackInHand(hand);
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
 
-        if (stack.isEmpty() && this.canBeCarriedBy(player) && player.isSneaking()) {
+        if (stack.isEmpty() && this.canBeCarriedBy(player) && player.isShiftKeyDown()) {
             this.setCarriedBy(player, null);
-            return ActionResult.success(player.getWorld().isClient());
+            return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
 
         Variant variant = Variant.get(stack);
         if (variant != null && variant != this.getVariant()) {
-            if (!this.getWorld().isClient())
+            if (!this.level().isClientSide())
                 this.setVariant(variant);
 
-            stack.decrement(1);
-            this.getWorld().playSound(player, this.getBlockPos(), SoundEvents.BLOCK_CORAL_BLOCK_PLACE, SoundCategory.PLAYERS);
-            return ActionResult.success(player.getWorld().isClient());
+            stack.shrink(1);
+            this.level().playSound(player, this.blockPosition(), SoundEvents.CORAL_BLOCK_PLACE, SoundSource.PLAYERS);
+            return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
 
         if (this.isValidDisc(stack) && this.getStack().isEmpty()) {
             this.setStack(stack.copyWithCount(1));
-            stack.decrement(1);
-            return ActionResult.success(player.getWorld().isClient());
+            stack.shrink(1);
+            return InteractionResult.sidedSuccess(player.level().isClientSide());
 
         }
 
         if (!this.getStack().isEmpty()) {
             this.stopPlaying();
-            this.dropStack(this.getStack());
+            this.spawnAtLocation(this.getStack());
             this.setStack(ItemStack.EMPTY);
-            return ActionResult.success(player.getWorld().isClient());
+            return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
-        return ActionResult.PASS;
+        return InteractionResult.PASS;
     }
 
     public void joinBand(PolyppieEntity target) {
         while (target.getFirstPassenger() instanceof PolyppieEntity it)
             target = it;
-        if (!target.hasPassengers() && target != this) {
+        if (!target.isVehicle() && target != this) {
             this.startRiding(target);
         }
     }
@@ -366,50 +357,50 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
         return this.getRemovalReason() == RemovalReason.UNLOADED_WITH_PLAYER && this.getOwner() != null;
     }
 
-    public boolean canBeCarriedBy(PlayerEntity player) {
+    public boolean canBeCarriedBy(Player player) {
         return player instanceof PolyppieCarrier carrier && carrier.phantasm_getPolyppie() == null;
     }
 
-    public void setCarriedBy(PlayerEntity player, Vec3d position) {
+    public void setCarriedBy(Player player, Vec3 position) {
         if (position == null) {
-            if (player.getWorld() instanceof ServerWorld serverWorld) {
-                PacketByteBuf buf = PacketByteBufs.create();
+            if (player.level() instanceof ServerLevel serverWorld) {
+                FriendlyByteBuf buf = PacketByteBufs.create();
                 buf.writeInt(this.getId());
                 buf.writeInt(player.getId());
-                for (ServerPlayerEntity p : serverWorld.getServer().getPlayerManager().getPlayerList())
+                for (ServerPlayer p : serverWorld.getServer().getPlayerList().getPlayers())
                     ServerPlayNetworking.send(p, ModPackets.POLYPPIE_STARTS_BEING_CARRIED, buf);
             }
 
-            this.dismountVehicle();
-            this.getPassengerList().forEach(Entity::dismountVehicle);
+            this.removeVehicle();
+            this.getPassengers().forEach(Entity::removeVehicle);
 
             this.remove(RemovalReason.UNLOADED_WITH_PLAYER);
-            this.setOwner(player);
+            this.tame(player);
             ((PolyppieCarrier) player).phantasm_setPolyppie(this);
         }
         else {
-            this.setPosition(position);
-            this.setRotation(180 + player.getHeadYaw(), 0);
+            this.setPos(position);
+            this.setRot(180 + player.getYHeadRot(), 0);
             ((PolyppieCarrier) player).phantasm_setPolyppie(null);
 
-            if (player.getWorld() instanceof ServerWorld serverWorld) {
-                this.setTamed(false);
-                this.setOwnerUuid(null);
+            if (player.level() instanceof ServerLevel serverWorld) {
+                this.setTame(false);
+                this.setOwnerUUID(null);
                 this.unsetRemoved();
 
-                PolyppieEntity polyppie = ModEntities.POLYPPIE.create(this.getWorld());
-                polyppie.readNbt(this.writeNbt(new NbtCompound()));
-                this.getWorld().spawnEntity(polyppie);
+                PolyppieEntity polyppie = ModEntities.POLYPPIE.create(this.level());
+                polyppie.load(this.saveWithoutId(new CompoundTag()));
+                this.level().addFreshEntity(polyppie);
 
                 this.discard();
 
-                PacketByteBuf buf = PacketByteBufs.create();
+                FriendlyByteBuf buf = PacketByteBufs.create();
                 buf.writeInt(polyppie.getId());
                 buf.writeInt(player.getId());
                 buf.writeDouble(position.x);
                 buf.writeDouble(position.y);
                 buf.writeDouble(position.z);
-                for (ServerPlayerEntity p : serverWorld.getServer().getPlayerManager().getPlayerList())
+                for (ServerPlayer p : serverWorld.getServer().getPlayerList().getPlayers())
                     ServerPlayNetworking.send(p, ModPackets.POLYPPIE_STOPS_BEING_CARRIED, buf);
 
                 polyppie.setVariant(this.getVariant());
@@ -418,7 +409,7 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
     }
 
     @Override
-    public boolean canAttackWithOwner(LivingEntity target, LivingEntity owner) {
+    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
         return false;
     }
 
@@ -427,21 +418,21 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
     public void tick() {
         super.tick();
 
-        if (this.isPlayingRecord() && this.getStack().getItem() instanceof MusicDiscItem) {
+        if (this.isPlayingRecord() && this.getStack().getItem() instanceof RecordItem) {
             this.ticksThisSecond++;
 
             if (this.isSongFinished()) {
                 this.stopPlaying();
             } else if (this.ticksThisSecond >= 20) {
                 this.ticksThisSecond = 0;
-                this.getWorld().emitGameEvent(GameEvent.JUKEBOX_PLAY, this.getPos(), GameEvent.Emitter.of(this));
+                this.level().gameEvent(GameEvent.JUKEBOX_PLAY, this.position(), GameEvent.Context.of(this));
                 this.spawnNoteParticle();
             }
         }
 
-        else if (this.tickCount % 20 == 0 && !this.hasVehicle()) {
+        else if (this.tickCount % 20 == 0 && !this.isPassenger()) {
             this.band = new Band(this);
-            if (this.band.getPlaying() == null && !this.getWorld().isClient())
+            if (this.band.getPlaying() == null && !this.level().isClientSide())
                 this.band.startRandom(this.getRandom());
         }
 
@@ -453,7 +444,7 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
         protected List<PolyppieEntity> members;
 
         public Band(PolyppieEntity base) {
-            this.members = base.getRootVehicle().streamPassengersAndSelf().filter(e -> e instanceof PolyppieEntity)
+            this.members = base.getRootVehicle().getPassengersAndSelf().filter(e -> e instanceof PolyppieEntity)
                     .map(e -> (PolyppieEntity) e).toList();
             this.members.forEach(e -> e.band = this);
         }
@@ -465,7 +456,7 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
             return false;
         }
 
-        public void startRandom(Random random) {
+        public void startRandom(RandomSource random) {
             List<PolyppieEntity> singers = new ArrayList<>();
             for (PolyppieEntity polyppie : this.members) {
                 if (!polyppie.getStack().isEmpty() && !polyppie.isPaused())
@@ -495,13 +486,13 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
 
 
     public static class Variant {
-        private static final Identifier DEFAULT_ID = Phantasm.makeID("/default");
+        private static final ResourceLocation DEFAULT_ID = Phantasm.makeID("/default");
         private static Variant DEFAULT = null;
-        private static final Map<Identifier, Variant> instances = new HashMap<>();
+        private static final Map<ResourceLocation, Variant> instances = new HashMap<>();
 
-        public final Identifier id;
+        public final ResourceLocation id;
         public final Item coral;
-        public final Identifier texture;
+        public final ResourceLocation texture;
 
         public static Variant getDefault() {
             if (DEFAULT == null)
@@ -509,17 +500,17 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
             return DEFAULT;
         }
 
-        protected Variant(Identifier id, Item coral, Identifier texture) {
+        protected Variant(ResourceLocation id, Item coral, ResourceLocation texture) {
             this.id = id;
             this.coral = coral;
             this.texture = texture;
         }
 
-        public static void read(Identifier id, JsonObject json) {
+        public static void read(ResourceLocation id, JsonObject json) {
             if (json.has("coral") && json.has("texture")) {
-                Item item = Registries.ITEM.get(new Identifier(json.get("coral").getAsString()));
+                Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(json.get("coral").getAsString()));
                 if (item != Items.AIR)
-                    instances.putIfAbsent(id, new Variant(id, item, new Identifier(json.get("texture").getAsString())));
+                    instances.putIfAbsent(id, new Variant(id, item, new ResourceLocation(json.get("texture").getAsString())));
             }
         }
 
@@ -527,36 +518,36 @@ public class PolyppieEntity extends TameableEntity implements VariantHolder<Poly
             instances.clear();
         }
 
-        public static Variant get(Identifier id) {
+        public static Variant get(ResourceLocation id) {
             return instances.getOrDefault(id, getDefault());
         }
 
         public static Variant get(ItemStack stack) {
-            if (stack.isOf(getDefault().coral))
+            if (stack.is(getDefault().coral))
                 return DEFAULT;
-            for (Map.Entry<Identifier, Variant> entry : instances.entrySet()) {
-                if (stack.isOf(entry.getValue().coral))
+            for (Map.Entry<ResourceLocation, Variant> entry : instances.entrySet()) {
+                if (stack.is(entry.getValue().coral))
                     return entry.getValue();
             }
             return null;
         }
 
-        public static void read(PacketByteBuf packet) {
-            Identifier id = packet.readIdentifier();
-            Item coral = Registries.ITEM.get(packet.readIdentifier());
-            Identifier texture = packet.readIdentifier();
+        public static void read(FriendlyByteBuf packet) {
+            ResourceLocation id = packet.readResourceLocation();
+            Item coral = BuiltInRegistries.ITEM.get(packet.readResourceLocation());
+            ResourceLocation texture = packet.readResourceLocation();
 
             instances.putIfAbsent(id, new Variant(id, coral, texture));
         }
 
-        public static void write(List<PacketByteBuf> packets) {
-            for (Map.Entry<Identifier, Variant> entry : instances.entrySet()) {
-                PacketByteBuf packet = PacketByteBufs.create();
+        public static void write(List<FriendlyByteBuf> packets) {
+            for (Map.Entry<ResourceLocation, Variant> entry : instances.entrySet()) {
+                FriendlyByteBuf packet = PacketByteBufs.create();
                 packet.writeInt(1);
 
-                packet.writeIdentifier(entry.getKey());
-                packet.writeIdentifier(Registries.ITEM.getId(entry.getValue().coral));
-                packet.writeIdentifier(entry.getValue().texture);
+                packet.writeResourceLocation(entry.getKey());
+                packet.writeResourceLocation(BuiltInRegistries.ITEM.getKey(entry.getValue().coral));
+                packet.writeResourceLocation(entry.getValue().texture);
 
                 packets.add(packet);
             }

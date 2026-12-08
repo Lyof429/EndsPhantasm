@@ -1,99 +1,99 @@
 package net.lyof.phantasm.item.custom;
 
 import net.lyof.phantasm.config.ConfigEntries;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.UseAction;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public class ShatteredPendantItem extends DescribedItem {
-    public ShatteredPendantItem(Settings settings) {
-        super(settings.rarity(Rarity.RARE).maxCount(1).maxDamage(ConfigEntries.shatteredPendantDurability).fireproof());
+    public ShatteredPendantItem(Properties settings) {
+        super(settings.rarity(Rarity.RARE).stacksTo(1).durability(ConfigEntries.shatteredPendantDurability).fireResistant());
     }
 
     @Override
-    public int getItemBarColor(ItemStack stack) {
+    public int getBarColor(ItemStack stack) {
         return 0x349988;
     }
 
     @Override
-    public boolean isItemBarVisible(ItemStack stack) {
+    public boolean isBarVisible(ItemStack stack) {
         return true;
     }
 
-    public static boolean canSeeSky(BlockPos pos, World world) {
-        int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+    public static boolean canSeeSky(BlockPos pos, Level world) {
+        int top = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
         return top <= pos.getY();
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, world, entity, slot, selected);
-        if (entity.age % 20 == 0 && entity.isOnGround() && canSeeSky(entity.getBlockPos(), world)) {
-            stack.getOrCreateNbt().putInt("SavedX", entity.getBlockX());
-            stack.getOrCreateNbt().putInt("SavedY", entity.getBlockY());
-            stack.getOrCreateNbt().putInt("SavedZ", entity.getBlockZ());
-            stack.getOrCreateNbt().putString("SavedDim", world.getRegistryKey().toString());
+        if (entity.tickCount % 20 == 0 && entity.onGround() && canSeeSky(entity.blockPosition(), world)) {
+            stack.getOrCreateTag().putInt("SavedX", entity.getBlockX());
+            stack.getOrCreateTag().putInt("SavedY", entity.getBlockY());
+            stack.getOrCreateTag().putInt("SavedZ", entity.getBlockZ());
+            stack.getOrCreateTag().putString("SavedDim", world.dimension().toString());
         }
-        else if (entity instanceof LivingEntity living && entity.age % 20 == 0 && entity.getY() <= 0
-                && world.getRegistryKey().getValue().toString().equals("minecraft:the_end")
-                && (!(entity instanceof PlayerEntity player) || !player.getItemCooldownManager().isCoolingDown(this))) {
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 20, 0, true, false));
-            this.finishUsing(stack, world, living);
+        else if (entity instanceof LivingEntity living && entity.tickCount % 20 == 0 && entity.getY() <= 0
+                && world.dimension().location().toString().equals("minecraft:the_end")
+                && (!(entity instanceof Player player) || !player.getCooldowns().isOnCooldown(this))) {
+            living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20, 0, true, false));
+            this.finishUsingItem(stack, world, living);
         }
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        user.setCurrentHand(hand);
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        user.startUsingItem(hand);
         return super.use(world, user, hand);
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getUseDuration(ItemStack stack) {
         return 30;
     }
 
     @Override
-    public UseAction getUseAction(ItemStack stack) {
-        return UseAction.SPYGLASS;
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.SPYGLASS;
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-        NbtCompound nbt = stack.getOrCreateNbt();
+    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
+        CompoundTag nbt = stack.getOrCreateTag();
         if (nbt.getInt("SavedX") == 0 && nbt.getInt("SavedY") == 0 && nbt.getInt("SavedZ") == 0)
-            return super.finishUsing(stack, world, user);
+            return super.finishUsingItem(stack, world, user);
 
-        if (world.getRegistryKey().toString().equals(nbt.getString("SavedDim"))) {
+        if (world.dimension().toString().equals(nbt.getString("SavedDim"))) {
             user.fallDistance = 0;
-            user.teleport(nbt.getInt("SavedX"), nbt.getInt("SavedY"), nbt.getInt("SavedZ"));
-            if (user instanceof PlayerEntity player) {
-                player.getItemCooldownManager().set(this, 200);
-                stack.damage(1, player, playerEntity -> playerEntity.sendEquipmentBreakStatus(
-                        user.getActiveHand() == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));
+            user.teleportToWithTicket(nbt.getInt("SavedX"), nbt.getInt("SavedY"), nbt.getInt("SavedZ"));
+            if (user instanceof Player player) {
+                player.getCooldowns().addCooldown(this, 200);
+                stack.hurtAndBreak(1, player, playerEntity -> playerEntity.broadcastBreakEvent(
+                        user.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));
             }
-            user.playSound(SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, 1, 2);
+            user.playSound(SoundEvents.ENCHANTMENT_TABLE_USE, 1, 2);
         }
-        return super.finishUsing(stack, world, user);
+        return super.finishUsingItem(stack, world, user);
     }
 
     @Override
-    public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
-        super.usageTick(world, user, stack, remainingUseTicks);
+    public void onUseTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
+        super.onUseTick(world, user, stack, remainingUseTicks);
 
         float sin = (float) Math.sin(remainingUseTicks * Math.PI / 10);
         float cos = (float) Math.cos(remainingUseTicks * Math.PI / 10);

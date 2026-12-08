@@ -7,46 +7,38 @@ import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.item.ModItems;
 import net.lyof.phantasm.world.biome.ModBiomes;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.advancement.AdvancementFrame;
-import net.minecraft.advancement.AdvancementRewards;
-import net.minecraft.advancement.criterion.AbstractCriterionConditions;
-import net.minecraft.advancement.criterion.InventoryChangedCriterion;
-import net.minecraft.advancement.criterion.OnKilledCriterion;
-import net.minecraft.advancement.criterion.PlayerGeneratesContainerLootCriterion;
-import net.minecraft.loot.condition.LocationCheckLootCondition;
-import net.minecraft.predicate.NumberRange;
-import net.minecraft.predicate.entity.DamageSourcePredicate;
-import net.minecraft.predicate.entity.EntityPredicate;
-import net.minecraft.predicate.entity.LocationPredicate;
-import net.minecraft.predicate.entity.LootContextPredicate;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementRewards;
+import net.minecraft.advancements.FrameType;
+import net.minecraft.advancements.critereon.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
 
 import java.util.function.Consumer;
 
 public class ModAdvancementProvider extends FabricAdvancementProvider {
-    public static class BiomeCriterion extends AbstractCriterionConditions {
-        public RegistryKey<Biome> biome;
+    public static class BiomeCriterion extends AbstractCriterionTriggerInstance {
+        public ResourceKey<Biome> biome;
 
-        private BiomeCriterion(RegistryKey<Biome> biome, int min, int max) {
-            super(Identifier.of("minecraft", "location"),
-                    LootContextPredicate.create(LocationCheckLootCondition.builder(
-                            LocationPredicate.Builder.create().biome(biome).y(NumberRange.FloatRange.between(min, max))).build()));
+        private BiomeCriterion(ResourceKey<Biome> biome, int min, int max) {
+            super(ResourceLocation.tryBuild("minecraft", "location"),
+                    ContextAwarePredicate.create(LocationCheck.checkLocation(
+                            LocationPredicate.Builder.location().setBiome(biome).setY(MinMaxBounds.Doubles.between(min, max))).build()));
         }
 
-        public static BiomeCriterion of(RegistryKey<Biome> biome) {
+        public static BiomeCriterion of(ResourceKey<Biome> biome) {
             return BiomeCriterion.of(biome, 0, 256);
         }
 
-        public static BiomeCriterion of(RegistryKey<Biome> biome, int min, int max) {
+        public static BiomeCriterion of(ResourceKey<Biome> biome, int min, int max) {
             return new BiomeCriterion(biome, min, max);
         }
     }
 
-    public static final Identifier SYNTHETIC_CHALLENGE = Phantasm.makeID("/challenge");
+    public static final ResourceLocation SYNTHETIC_CHALLENGE = Phantasm.makeID("/challenge");
 
 
     public ModAdvancementProvider(FabricDataOutput output) {
@@ -58,50 +50,50 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
 
     @Override
     public void generateAdvancement(Consumer<Advancement> consumer) {
-        Advancement DREAMING_DEN = Advancement.Builder.create()
+        Advancement DREAMING_DEN = Advancement.Builder.advancement()
                 .display(ModBlocks.VIVID_NIHILIUM,
-                        Text.translatable(BASE + "find_dreaming_den"),
-                        Text.translatable(BASE + "find_dreaming_den" + DESC),
+                        Component.translatable(BASE + "find_dreaming_den"),
+                        Component.translatable(BASE + "find_dreaming_den" + DESC),
                         null,
-                        AdvancementFrame.TASK,
+                        FrameType.TASK,
                         true, true, false)
-                .criterion("is_dreaming_den", BiomeCriterion.of(ModBiomes.DREAMING_DEN, 50, 256))
-                .rewards(AdvancementRewards.NONE).build(Phantasm.makeID("find_dreaming_den"));
+                .addCriterion("is_dreaming_den", BiomeCriterion.of(ModBiomes.DREAMING_DEN, 50, 256))
+                .rewards(AdvancementRewards.EMPTY).build(Phantasm.makeID("find_dreaming_den"));
                 //.build(consumer, "phantasm:find_dreaming_den")
 
-        Advancement CRYSTAL_SHARD = Advancement.Builder.create()
+        Advancement CRYSTAL_SHARD = Advancement.Builder.advancement()
                 .display(ModBlocks.CRYSTAL_SHARD,
-                        Text.translatable(BASE + "get_crystal"),
-                        Text.translatable(BASE + "get_crystal" + DESC),
+                        Component.translatable(BASE + "get_crystal"),
+                        Component.translatable(BASE + "get_crystal" + DESC),
                         null,
-                        AdvancementFrame.TASK,
+                        FrameType.TASK,
                         true, true, false)
-                .criterion("has_crystal", InventoryChangedCriterion.Conditions.items(ModBlocks.CRYSTAL_SHARD))
-                .rewards(AdvancementRewards.NONE)
+                .addCriterion("has_crystal", InventoryChangeTrigger.TriggerInstance.hasItems(ModBlocks.CRYSTAL_SHARD))
+                .rewards(AdvancementRewards.EMPTY)
                 .parent(DREAMING_DEN)
-                .build(consumer, "phantasm:get_crystal");
+                .save(consumer, "phantasm:get_crystal");
 
-        Advancement UNDERISLAND = Advancement.Builder.create()
+        Advancement UNDERISLAND = Advancement.Builder.advancement()
                 .display(ModBlocks.OBLIVION,
-                        Text.translatable(BASE + "find_underisland"),
-                        Text.translatable(BASE + "find_underisland" + DESC),
+                        Component.translatable(BASE + "find_underisland"),
+                        Component.translatable(BASE + "find_underisland" + DESC),
                         null,
-                        AdvancementFrame.GOAL,
+                        FrameType.GOAL,
                         true, true, false)
-                .criterion("is_underisland", BiomeCriterion.of(ModBiomes.DREAMING_DEN, 0, 29))
-                .rewards(AdvancementRewards.NONE)
+                .addCriterion("is_underisland", BiomeCriterion.of(ModBiomes.DREAMING_DEN, 0, 29))
+                .rewards(AdvancementRewards.EMPTY)
                 .parent(DREAMING_DEN)
-                .build(consumer, "phantasm:find_underisland");
+                .save(consumer, "phantasm:find_underisland");
 
-        Advancement CRYSTAL_TOOLS = Advancement.Builder.create()
+        Advancement CRYSTAL_TOOLS = Advancement.Builder.advancement()
                 .display(ModItems.CRYSTALLINE_PICKAXE,
-                        Text.translatable(BASE + "get_crystal_tools"),
-                        Text.translatable(BASE + "get_crystal_tools" + DESC),
+                        Component.translatable(BASE + "get_crystal_tools"),
+                        Component.translatable(BASE + "get_crystal_tools" + DESC),
                         null,
-                        AdvancementFrame.CHALLENGE,
+                        FrameType.CHALLENGE,
                         true, true, false)
-                .criterion("has_crystal_tool",
-                        InventoryChangedCriterion.Conditions.items(
+                .addCriterion("has_crystal_tool",
+                        InventoryChangeTrigger.TriggerInstance.hasItems(
                                 ModItems.CRYSTALLINE_AXE,
                                 ModItems.CRYSTALLINE_SWORD,
                                 ModItems.CRYSTALLINE_PICKAXE,
@@ -109,82 +101,82 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                                 ModItems.CRYSTALLINE_SHOVEL))
                 .rewards(AdvancementRewards.Builder.experience(100))
                 .parent(CRYSTAL_SHARD)
-                .build(consumer, "phantasm:get_crystal_tools");
+                .save(consumer, "phantasm:get_crystal_tools");
 
-        Advancement ACIDBURNT_ABYSSES = Advancement.Builder.create()
+        Advancement ACIDBURNT_ABYSSES = Advancement.Builder.advancement()
                 .display(ModBlocks.ACIDIC_NIHILIUM,
-                        Text.translatable(BASE + "find_acidburnt_abysses"),
-                        Text.translatable(BASE + "find_acidburnt_abysses" + DESC),
+                        Component.translatable(BASE + "find_acidburnt_abysses"),
+                        Component.translatable(BASE + "find_acidburnt_abysses" + DESC),
                         null,
-                        AdvancementFrame.TASK,
+                        FrameType.TASK,
                         true, true, false)
-                .criterion("is_acidburnt_abysses", BiomeCriterion.of(ModBiomes.ACIDBURNT_ABYSSES, 50, 256))
-                .rewards(AdvancementRewards.NONE).build(Phantasm.makeID("find_acidburnt_abysses"));
+                .addCriterion("is_acidburnt_abysses", BiomeCriterion.of(ModBiomes.ACIDBURNT_ABYSSES, 50, 256))
+                .rewards(AdvancementRewards.EMPTY).build(Phantasm.makeID("find_acidburnt_abysses"));
                 //.build(consumer, "phantasm:find_acidburnt_abysses");
 
-        Advancement SOUR_SLUDGE = Advancement.Builder.create()
+        Advancement SOUR_SLUDGE = Advancement.Builder.advancement()
                 .display(ModBlocks.ACIDIC_MASS,
-                        Text.translatable(BASE + "kill_sour_sludge"),
-                        Text.translatable(BASE + "kill_sour_sludge" + DESC),
+                        Component.translatable(BASE + "kill_sour_sludge"),
+                        Component.translatable(BASE + "kill_sour_sludge" + DESC),
                         null,
-                        AdvancementFrame.TASK,
+                        FrameType.TASK,
                         true, true, false)
-                .criterion("killed_sour_sludge", OnKilledCriterion.Conditions.createPlayerKilledEntity(
-                        EntityPredicate.Builder.create().type(ModEntities.SOUR_SLUDGE),
-                        DamageSourcePredicate.EMPTY
+                .addCriterion("killed_sour_sludge", KilledTrigger.TriggerInstance.playerKilledEntity(
+                        EntityPredicate.Builder.entity().of(ModEntities.SOUR_SLUDGE),
+                        DamageSourcePredicate.ANY
                 ))
-                .rewards(AdvancementRewards.NONE)
+                .rewards(AdvancementRewards.EMPTY)
                 .parent(ACIDBURNT_ABYSSES)
-                .build(consumer, "phantasm:kill_sour_sludge");
+                .save(consumer, "phantasm:kill_sour_sludge");
 
-        Advancement CHORAL_RIFF = Advancement.Builder.create()
+        Advancement CHORAL_RIFF = Advancement.Builder.advancement()
                 .display(ModBlocks.CHORAL_BLOCK,
-                        Text.translatable(BASE + "find_choral_riff"),
-                        Text.translatable(BASE + "find_choral_riff" + DESC),
+                        Component.translatable(BASE + "find_choral_riff"),
+                        Component.translatable(BASE + "find_choral_riff" + DESC),
                         null,
-                        AdvancementFrame.GOAL,
+                        FrameType.GOAL,
                         true, true, false)
-                .criterion("is_choral_riff", BiomeCriterion.of(ModBiomes.ACIDBURNT_ABYSSES, 0, 29))
-                .rewards(AdvancementRewards.NONE)
+                .addCriterion("is_choral_riff", BiomeCriterion.of(ModBiomes.ACIDBURNT_ABYSSES, 0, 29))
+                .rewards(AdvancementRewards.EMPTY)
                 .parent(ACIDBURNT_ABYSSES)
-                .build(consumer, "phantasm:find_choral_riff");
+                .save(consumer, "phantasm:find_choral_riff");
 
-        Advancement CHORAL_ARROW = Advancement.Builder.create()
+        Advancement CHORAL_ARROW = Advancement.Builder.advancement()
                 .display(ModItems.CHORAL_ARROW,
-                        Text.translatable(BASE + "use_choral_arrow"),
-                        Text.translatable(BASE + "use_choral_arrow" + DESC),
+                        Component.translatable(BASE + "use_choral_arrow"),
+                        Component.translatable(BASE + "use_choral_arrow" + DESC),
                         null,
-                        AdvancementFrame.TASK,
+                        FrameType.TASK,
                         true, true, false)
-                .criterion("shot_choral_arrow", OnKilledCriterion.Conditions.createPlayerKilledEntity(
+                .addCriterion("shot_choral_arrow", KilledTrigger.TriggerInstance.playerKilledEntity(
                         EntityPredicate.ANY,
-                        DamageSourcePredicate.Builder.create()
-                                .directEntity(EntityPredicate.Builder.create().type(ModEntities.CHORAL_ARROW))
+                        DamageSourcePredicate.Builder.damageType()
+                                .direct(EntityPredicate.Builder.entity().of(ModEntities.CHORAL_ARROW))
                 ))
-                .rewards(AdvancementRewards.NONE)
+                .rewards(AdvancementRewards.EMPTY)
                 .parent(CHORAL_RIFF)
-                .build(consumer, "phantasm:use_choral_arrow");
+                .save(consumer, "phantasm:use_choral_arrow");
 
-        Advancement DORMANT_POLYPPIE = Advancement.Builder.create()
+        Advancement DORMANT_POLYPPIE = Advancement.Builder.advancement()
                 .display(ModBlocks.DORMANT_POLYPPIE,
-                        Text.translatable(BASE + "get_dormant_polyppie"),
-                        Text.translatable(BASE + "get_dormant_polyppie" + DESC),
+                        Component.translatable(BASE + "get_dormant_polyppie"),
+                        Component.translatable(BASE + "get_dormant_polyppie" + DESC),
                         null,
-                        AdvancementFrame.GOAL,
+                        FrameType.GOAL,
                         true, true, false)
-                .criterion("has_dormant_polyppie", InventoryChangedCriterion.Conditions.items(ModBlocks.DORMANT_POLYPPIE))
-                .rewards(AdvancementRewards.NONE)
+                .addCriterion("has_dormant_polyppie", InventoryChangeTrigger.TriggerInstance.hasItems(ModBlocks.DORMANT_POLYPPIE))
+                .rewards(AdvancementRewards.EMPTY)
                 .parent(CHORAL_RIFF)
-                .build(consumer, "phantasm:get_dormant_polyppie");
+                .save(consumer, "phantasm:get_dormant_polyppie");
 
-        Advancement CHALLENGE = Advancement.Builder.create()
+        Advancement CHALLENGE = Advancement.Builder.advancement()
                 .display(ModBlocks.CHALLENGE_RUNE,
-                        Text.translatable(BASE + "beat_challenge"),
-                        Text.translatable(BASE + "beat_challenge" + DESC),
+                        Component.translatable(BASE + "beat_challenge"),
+                        Component.translatable(BASE + "beat_challenge" + DESC),
                         null,
-                        AdvancementFrame.CHALLENGE,
+                        FrameType.CHALLENGE,
                         true, true, false)
-                .criterion("beat_challenge", PlayerGeneratesContainerLootCriterion.Conditions.create(SYNTHETIC_CHALLENGE))
+                .addCriterion("beat_challenge", LootTableTrigger.TriggerInstance.lootTableUsed(SYNTHETIC_CHALLENGE))
                 .rewards(AdvancementRewards.Builder.experience(50))
                 .build(Phantasm.makeID("beat_challenge"));
     }

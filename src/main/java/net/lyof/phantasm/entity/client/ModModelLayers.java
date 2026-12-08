@@ -1,11 +1,11 @@
 package net.lyof.phantasm.entity.client;
 
 import net.lyof.phantasm.Phantasm;
-import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 
 public class ModModelLayers {
-    public static final EntityModelLayer CRYSTIE = new EntityModelLayer(Phantasm.makeID("crystie"), "primary");
-    public static final EntityModelLayer BEHEMOTH = new EntityModelLayer(Phantasm.makeID("behemoth"), "primary");
+    public static final ModelLayerLocation CRYSTIE = new ModelLayerLocation(Phantasm.makeID("crystie"), "primary");
+    public static final ModelLayerLocation BEHEMOTH = new ModelLayerLocation(Phantasm.makeID("behemoth"), "primary");
 
-    public static final EntityModelLayer POLYPPIE = new EntityModelLayer(Phantasm.makeID("polyppie"), "primary");
+    public static final ModelLayerLocation POLYPPIE = new ModelLayerLocation(Phantasm.makeID("polyppie"), "primary");
 }

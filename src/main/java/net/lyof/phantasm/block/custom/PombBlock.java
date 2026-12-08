@@ -2,54 +2,54 @@ package net.lyof.phantasm.block.custom;
 
 import net.lyof.phantasm.config.ConfigEntries;
 import net.lyof.phantasm.effect.ModEffects;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.FallingBlock;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.FallingBlockEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 public class PombBlock extends FallingBlock {
-    public PombBlock(Settings settings) {
+    public PombBlock(Properties settings) {
         super(settings);
     }
 
     @Override
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {}
+    public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {}
 
     @Override
-    protected void configureFallingBlockEntity(FallingBlockEntity entity) {
-        super.configureFallingBlockEntity(entity);
-        entity.setDestroyedOnLanding();
+    protected void falling(FallingBlockEntity entity) {
+        super.falling(entity);
+        entity.disableDrop();
     }
 
-    public int getColor(BlockState state, BlockView world, BlockPos pos) {
-        return state.getMapColor(world, pos).color;
+    public int getDustColor(BlockState state, BlockGetter world, BlockPos pos) {
+        return state.getMapColor(world, pos).col;
     }
 
     @Override
-    public void onDestroyedOnLanding(World world, BlockPos pos, FallingBlockEntity fallingBlockEntity) {
-        for (Entity entity : world.getOtherEntities(null, new Box(pos).expand(5))) {
+    public void onBrokenAfterFall(Level world, BlockPos pos, FallingBlockEntity fallingBlockEntity) {
+        for (Entity entity : world.getEntities(null, new AABB(pos).inflate(5))) {
             if (entity instanceof LivingEntity living) {
-                living.damage(living.getDamageSources().dragonBreath(), (float) ConfigEntries.fallingPombDamage);
-                living.addStatusEffect(new StatusEffectInstance(ModEffects.CORROSION, ConfigEntries.fallingPombDuration, ConfigEntries.fallingPombAmplifier));
-                entity.setVelocity(entity.getPos().add(0, 0.5, 0).subtract(pos.toCenterPos()).normalize().multiply(3));
+                living.hurt(living.damageSources().dragonBreath(), (float) ConfigEntries.fallingPombDamage);
+                living.addEffect(new MobEffectInstance(ModEffects.CORROSION, ConfigEntries.fallingPombDuration, ConfigEntries.fallingPombAmplifier));
+                entity.setDeltaMovement(entity.position().add(0, 0.5, 0).subtract(pos.getCenter()).normalize().scale(3));
             }
         }
 
-        if (world.isClient()) world.createExplosion(null, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
-                2, World.ExplosionSourceType.NONE);
-        Block.dropStacks(this.getDefaultState(), world, pos, null, null, ItemStack.EMPTY);
-        world.playSound(null, pos, SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.BLOCKS);
-        super.onDestroyedOnLanding(world, pos, fallingBlockEntity);
+        if (world.isClientSide()) world.explode(null, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
+                2, Level.ExplosionInteraction.NONE);
+        Block.dropResources(this.defaultBlockState(), world, pos, null, null, ItemStack.EMPTY);
+        world.playSound(null, pos, SoundEvents.DRAGON_FIREBALL_EXPLODE, SoundSource.BLOCKS);
+        super.onBrokenAfterFall(world, pos, fallingBlockEntity);
     }
 }

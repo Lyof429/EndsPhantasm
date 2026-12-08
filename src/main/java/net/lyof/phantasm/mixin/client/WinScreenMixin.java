@@ -10,11 +10,11 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.util.MixinAccess;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.LogoDrawer;
-import net.minecraft.client.gui.screen.CreditsScreen;
-import net.minecraft.text.OrderedText;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.LogoRenderer;
+import net.minecraft.client.gui.screens.WinScreen;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -24,16 +24,16 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.List;
 
-@Mixin(CreditsScreen.class)
-public abstract class CreditsScreenMixin implements MixinAccess<Boolean> {
-    @Shadow private List<OrderedText> credits;
+@Mixin(WinScreen.class)
+public abstract class WinScreenMixin implements MixinAccess<Boolean> {
+    @Shadow private List<FormattedCharSequence> lines;
     @Shadow private IntSet centeredLines;
-    @Shadow private int creditsHeight;
+    @Shadow private int totalScrollLength;
 
-    @Shadow protected abstract void load(String id, CreditsScreen.CreditsReader reader);
-    @Shadow protected abstract void readPoem(Reader reader) throws IOException;
+    @Shadow protected abstract void wrapCreditsIO(String id, WinScreen.CreditsReader reader);
+    @Shadow protected abstract void addPoemFile(Reader reader) throws IOException;
 
-    @Unique protected final Identifier BACKGROUND_TEXTURE = Phantasm.makeID("textures/gui/credits_background.png");
+    @Unique protected final ResourceLocation BACKGROUND_TEXTURE = Phantasm.makeID("textures/gui/credits_background.png");
 
     @Unique private boolean beginningCredits = false;
 
@@ -42,21 +42,21 @@ public abstract class CreditsScreenMixin implements MixinAccess<Boolean> {
         original.call();
 
         if (this.beginningCredits) {
-            this.credits = Lists.newArrayList();
+            this.lines = Lists.newArrayList();
             this.centeredLines = new IntOpenHashSet();
-            this.load("phantasm:texts/begin.txt", this::readPoem);
+            this.wrapCreditsIO("phantasm:texts/begin.txt", this::addPoemFile);
 
-            this.creditsHeight = this.credits.size() * 12 - 200;
+            this.totalScrollLength = this.lines.size() * 12 - 200;
         }
     }
 
-    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/LogoDrawer;draw(Lnet/minecraft/client/gui/DrawContext;IFI)V"))
-    private boolean cancelLogoDraw(LogoDrawer instance, DrawContext context, int screenWidth, float alpha, int y) {
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/LogoRenderer;renderLogo(Lnet/minecraft/client/gui/GuiGraphics;IFI)V"))
+    private boolean cancelLogoDraw(LogoRenderer instance, GuiGraphics context, int screenWidth, float alpha, int y) {
         return !this.beginningCredits;
     }
 
-    @WrapOperation(method = "renderBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawTexture(Lnet/minecraft/util/Identifier;IIIFFIIII)V"))
-    private void moveBackground(DrawContext instance, Identifier texture, int x, int y, int z, float u, float v, int width, int height, int textureWidth, int textureHeight, Operation<Void> original) {
+    @WrapOperation(method = "renderBg", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIFFIIII)V"))
+    private void moveBackground(GuiGraphics instance, ResourceLocation texture, int x, int y, int z, float u, float v, int width, int height, int textureWidth, int textureHeight, Operation<Void> original) {
         if (this.beginningCredits) original.call(instance, BACKGROUND_TEXTURE, x, y, z, u, v, width, height, textureWidth, textureHeight);
         original.call(instance, texture, x, y, z, u, v, width, height, textureWidth, textureHeight);
     }

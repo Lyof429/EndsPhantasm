@@ -10,8 +10,8 @@ import java.util.Map;
 
 public class ChallengeRegistry {
     private static final Map<ResourceLocation, Challenge> REGISTRY = new HashMap<>();
-    public static final Challenge EMPTY = register(Phantasm.makeID("/empty"),
-            new Challenge(Phantasm.makeID("/empty"), Phantasm.makeID("/empty"), List.of(), 0, 0, false));
+    public static final Challenge EMPTY = register(Phantasm.MOD.makeID("/empty"),
+            new Challenge(Phantasm.MOD.makeID("/empty"), Phantasm.MOD.makeID("/empty"), List.of(), 0, 0, false));
 
     public static Challenge register(ResourceLocation id, Challenge data) {
         REGISTRY.putIfAbsent(id, data);

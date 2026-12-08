@@ -86,17 +86,17 @@ public class ModModelProvider extends FabricModelProvider {
         generator.createHangingSign(ModBlocks.STRIPPED_PREAM_LOG,
                 ModBlocks.PREAM_HANGING_SIGN, ModBlocks.PREAM_WALL_HANGING_SIGN);
 
-        generator.delegateItemModel(ModBlocks.PURPUR_LAMP, Phantasm.makeID("block/purpur_lamp"));
+        generator.delegateItemModel(ModBlocks.PURPUR_LAMP, Phantasm.MOD.makeID("block/purpur_lamp"));
 
-        generator.delegateItemModel(ModBlocks.CRYSTALILY, Phantasm.makeID("block/crystalily"));
+        generator.delegateItemModel(ModBlocks.CRYSTALILY, Phantasm.MOD.makeID("block/crystalily"));
 
-        generator.delegateItemModel(ModBlocks.VIVID_NIHILIUM, Phantasm.makeID("block/vivid_nihilium"));
+        generator.delegateItemModel(ModBlocks.VIVID_NIHILIUM, Phantasm.MOD.makeID("block/vivid_nihilium"));
         generator.createDoublePlant(ModBlocks.TALL_VIVID_NIHILIS, BlockModelGenerators.TintState.NOT_TINTED);
-        generator.delegateItemModel(ModBlocks.STARFLOWER, Phantasm.makeID("block/starflower"));
+        generator.delegateItemModel(ModBlocks.STARFLOWER, Phantasm.MOD.makeID("block/starflower"));
 
-        generator.delegateItemModel(ModBlocks.ACIDIC_NIHILIUM, Phantasm.makeID("block/acidic_nihilium"));
+        generator.delegateItemModel(ModBlocks.ACIDIC_NIHILIUM, Phantasm.MOD.makeID("block/acidic_nihilium"));
         generator.createDoublePlant(ModBlocks.TALL_ACIDIC_NIHILIS, BlockModelGenerators.TintState.NOT_TINTED);
-        generator.delegateItemModel(ModBlocks.POMB, Phantasm.makeID("block/pomb"));
+        generator.delegateItemModel(ModBlocks.POMB, Phantasm.MOD.makeID("block/pomb"));
 
         generator.createPlant(ModBlocks.PREAM_SAPLING, ModBlocks.POTTED_PREAM_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
     }

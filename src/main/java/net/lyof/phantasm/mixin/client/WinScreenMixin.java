@@ -33,7 +33,7 @@ public abstract class WinScreenMixin implements MixinAccess<Boolean> {
     @Shadow protected abstract void wrapCreditsIO(String id, WinScreen.CreditsReader reader);
     @Shadow protected abstract void addPoemFile(Reader reader) throws IOException;
 
-    @Unique protected final ResourceLocation BACKGROUND_TEXTURE = Phantasm.makeID("textures/gui/credits_background.png");
+    @Unique protected final ResourceLocation BACKGROUND_TEXTURE = Phantasm.MOD.makeID("textures/gui/credits_background.png");
 
     @Unique private boolean beginningCredits = false;
 

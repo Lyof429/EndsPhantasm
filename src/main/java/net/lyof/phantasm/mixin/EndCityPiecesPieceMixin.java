@@ -27,7 +27,7 @@ import java.util.List;
 
 @Mixin(EndCityPieces.EndCityPiece.class)
 public abstract class EndCityPiecesPieceMixin extends TemplateStructurePiece {
-    @Unique private static final ResourceLocation CHALLENGE_ID = Phantasm.makeID("elytra");
+    @Unique private static final ResourceLocation CHALLENGE_ID = Phantasm.MOD.makeID("elytra");
     @Unique private static final ResourceLocation STRUCTURE_ID = ResourceLocation.tryBuild("minecraft", "end_city/ship");
 
     @Shadow protected abstract ResourceLocation makeTemplateLocation();

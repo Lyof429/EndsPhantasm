@@ -55,7 +55,7 @@ public class ConfiguredData {
         register(ResourceLocation.tryBuild("minecraft", "worldgen/noise_settings/end.json"), () -> true,
                 Common::changeNoiseRouter);
 
-        register(Phantasm.makeID("loot_tables/chests/challenges/elytra.json"),
+        register(Phantasm.MOD.makeID("loot_tables/chests/challenges/elytra.json"),
                 () -> FabricLoader.getInstance().isModLoaded("grindy-elytras"),
                 Common::changeElytraChallengeLoot);
 
@@ -64,7 +64,7 @@ public class ConfiguredData {
     }
 
     public static void registerClient() {
-        register(Phantasm.makeID("models/item/crystalline_knife.json"),
+        register(Phantasm.MOD.makeID("models/item/crystalline_knife.json"),
                 () -> FabricLoader.getInstance().isModLoaded("kitchenprojectiles") && Phantasm.isFarmersDelightLoaded(),
                 Client::changeKnifeModel);
     }
@@ -301,7 +301,7 @@ public class ConfiguredData {
         }
 
         public static String changeElytraParent(JsonElement json) {
-            json.getAsJsonObject().asMap().replace("parent", new JsonPrimitive(Phantasm.makeID("beat_challenge").toString()));
+            json.getAsJsonObject().asMap().replace("parent", new JsonPrimitive(Phantasm.MOD.makeID("beat_challenge").toString()));
             return json.toString();
         }
     }

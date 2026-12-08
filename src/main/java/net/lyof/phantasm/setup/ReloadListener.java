@@ -84,7 +84,7 @@ public class ReloadListener {
     public static class Client implements SimpleSynchronousResourceReloadListener {
         @Override
         public ResourceLocation getFabricId() {
-            return Phantasm.makeID("client_reload_listener");
+            return Phantasm.MOD.makeID("client_reload_listener");
         }
 
         @Override

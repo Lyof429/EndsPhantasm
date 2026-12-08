@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 import net.lyof.phantasm.block.ModBlocks;
+import net.lyof.phantasm.item.ModFoods;
 import net.lyof.phantasm.item.ModItems;
 import net.lyof.phantasm.item.ModTiers;
 import net.lyof.phantasm.setup.ModRegistry;
@@ -23,7 +24,7 @@ import java.util.function.Supplier;
 
 public class FarmersDelightCompat {
     public static void setup() {
-        ModRegistry.Foods.EGGS_NIHILO = new FoodProperties.Builder().nutrition(5).saturationMod(0.8f)
+        ModFoods.EGGS_NIHILO = new FoodProperties.Builder().nutrition(5).saturationMod(0.8f)
                 .effect(new MobEffectInstance(ModEffects.NOURISHMENT.get(), 1200, 0), 1)
                 .build();
     }

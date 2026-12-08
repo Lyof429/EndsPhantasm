@@ -37,20 +37,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class ModPackets {
-    public static final ResourceLocation INITIALIZE = Phantasm.makeID("initialize");
+    public static final ResourceLocation INITIALIZE = Phantasm.MOD.makeID("initialize");
 
-    public static final ResourceLocation BEHEMOTH_WAKES_UP = Phantasm.makeID("behemoth_wakes_up");
+    public static final ResourceLocation BEHEMOTH_WAKES_UP = Phantasm.MOD.makeID("behemoth_wakes_up");
 
-    public static final ResourceLocation CHALLENGE_STARTS = Phantasm.makeID("challenge_starts");
-    public static final ResourceLocation CHALLENGE_ENDS = Phantasm.makeID("challenge_ends");
+    public static final ResourceLocation CHALLENGE_STARTS = Phantasm.MOD.makeID("challenge_starts");
+    public static final ResourceLocation CHALLENGE_ENDS = Phantasm.MOD.makeID("challenge_ends");
 
-    public static final ResourceLocation BEGIN_CUTSCENE_STARTS = Phantasm.makeID("begin_cutscene_starts");
-    public static final ResourceLocation BEGIN_CUTSCENE_ENDS = Phantasm.makeID("begin_cutscene_ends");
+    public static final ResourceLocation BEGIN_CUTSCENE_STARTS = Phantasm.MOD.makeID("begin_cutscene_starts");
+    public static final ResourceLocation BEGIN_CUTSCENE_ENDS = Phantasm.MOD.makeID("begin_cutscene_ends");
 
-    public static final ResourceLocation POLYPPIE_SERVER_UPDATE = Phantasm.makeID("polyppie_server_update");
-    public static final ResourceLocation POLYPPIE_CLIENT_UPDATE = Phantasm.makeID("polyppie_client_update");
-    public static final ResourceLocation POLYPPIE_STARTS_BEING_CARRIED = Phantasm.makeID("polyppie_starts_being_carried");
-    public static final ResourceLocation POLYPPIE_STOPS_BEING_CARRIED = Phantasm.makeID("polyppie_stops_being_carried");
+    public static final ResourceLocation POLYPPIE_SERVER_UPDATE = Phantasm.MOD.makeID("polyppie_server_update");
+    public static final ResourceLocation POLYPPIE_CLIENT_UPDATE = Phantasm.MOD.makeID("polyppie_client_update");
+    public static final ResourceLocation POLYPPIE_STARTS_BEING_CARRIED = Phantasm.MOD.makeID("polyppie_starts_being_carried");
+    public static final ResourceLocation POLYPPIE_STOPS_BEING_CARRIED = Phantasm.MOD.makeID("polyppie_stops_being_carried");
 
 
     public static class Server {

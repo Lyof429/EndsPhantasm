@@ -18,12 +18,12 @@ public class ModPotions {
     }
 
 
-    public static final Potion CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.makeID("corrosion"),
+    public static final Potion CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.MOD.makeID("corrosion"),
             new Potion(new MobEffectInstance(ModEffects.CORROSION, 3600)));
 
-    public static final Potion LONG_CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.makeID("long_corrosion"),
+    public static final Potion LONG_CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.MOD.makeID("long_corrosion"),
             new Potion("corrosion", new MobEffectInstance(ModEffects.CORROSION, 9600)));
 
-    public static final Potion STRONG_CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.makeID("strong_corrosion"),
+    public static final Potion STRONG_CORROSION = Registry.register(BuiltInRegistries.POTION, Phantasm.MOD.makeID("strong_corrosion"),
             new Potion("corrosion", new MobEffectInstance(ModEffects.CORROSION, 1800, 1)));
 }

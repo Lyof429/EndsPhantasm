@@ -28,8 +28,8 @@ public class ShatteredTowerStructure extends Feature<CountConfiguration> {
     public static final int R = 7;
 
     private static final ResourceLocation DRAGLING = ResourceLocation.tryBuild("unusualend", "dragling");
-    private static final ResourceLocation LOOT_TABLE = Phantasm.makeID("chests/shattered_tower");
-    private static final ResourceLocation CHALLENGE = Phantasm.makeID("shattered_tower");
+    private static final ResourceLocation LOOT_TABLE = Phantasm.MOD.makeID("chests/shattered_tower");
+    private static final ResourceLocation CHALLENGE = Phantasm.MOD.makeID("shattered_tower");
 
     public static final Feature<CountConfiguration> INSTANCE = new ShatteredTowerStructure(CountConfiguration.CODEC);
 

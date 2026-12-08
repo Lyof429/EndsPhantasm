@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(VexRenderer.class)
 public class VexRendererMixin {
-    private static final ResourceLocation TEXTURE = Phantasm.makeID("textures/entity/vex/ender_vex.png");
-    private static final ResourceLocation CHARGING_TEXTURE = Phantasm.makeID("textures/entity/vex/ender_vex_charging.png");
+    private static final ResourceLocation TEXTURE = Phantasm.MOD.makeID("textures/entity/vex/ender_vex.png");
+    private static final ResourceLocation CHARGING_TEXTURE = Phantasm.MOD.makeID("textures/entity/vex/ender_vex_charging.png");
 
     @Inject(method = "getTextureLocation(Lnet/minecraft/world/entity/monster/Vex;)Lnet/minecraft/resources/ResourceLocation;", at = @At("HEAD"), cancellable = true)
     public void enderTowerTexture(Vex vex, CallbackInfoReturnable<ResourceLocation> cir) {

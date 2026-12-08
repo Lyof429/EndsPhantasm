@@ -12,9 +12,9 @@ public class ModEffects {
     }
 
 
-    public static final MobEffect CORROSION = Registry.register(BuiltInRegistries.MOB_EFFECT, Phantasm.makeID("corrosion"),
+    public static final MobEffect CORROSION = Registry.register(BuiltInRegistries.MOB_EFFECT, Phantasm.MOD.makeID("corrosion"),
             new ModStatusEffect(MobEffectCategory.HARMFUL, 0xca2656));
 
-    public static final MobEffect CHARM = Registry.register(BuiltInRegistries.MOB_EFFECT, Phantasm.makeID("charm"),
+    public static final MobEffect CHARM = Registry.register(BuiltInRegistries.MOB_EFFECT, Phantasm.MOD.makeID("charm"),
             new ModStatusEffect(MobEffectCategory.HARMFUL, 0xffffaa));
 }

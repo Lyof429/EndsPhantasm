@@ -112,7 +112,7 @@ public class ModBlocks {
     private static final FabricBlockSettings oblivionMaterial =
             copy(Blocks.MOSS_BLOCK).mapColor(MapColor.COLOR_BLACK);
 
-    public static final WoodType PREAM = new WoodTypeBuilder().register(Phantasm.makeID("pream"), BlockSetType.OAK);
+    public static final WoodType PREAM = new WoodTypeBuilder().register(Phantasm.MOD.makeID("pream"), BlockSetType.OAK);
     //
 
 

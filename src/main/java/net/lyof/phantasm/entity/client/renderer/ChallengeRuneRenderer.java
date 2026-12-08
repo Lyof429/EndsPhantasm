@@ -49,7 +49,7 @@ public class ChallengeRuneRenderer implements BlockEntityRenderer<ChallengeRuneB
 
 
     public static final ResourceLocation TOWER_BASE_TEXTURE = ResourceLocation.tryBuild("minecraft", "textures/block/obsidian.png");
-    public static final ResourceLocation RUNE_BARRIER_TEXTURE = Phantasm.makeID("textures/particle/rune_barrier.png");
+    public static final ResourceLocation RUNE_BARRIER_TEXTURE = Phantasm.MOD.makeID("textures/particle/rune_barrier.png");
 
     @Override
     public void render(ChallengeRuneBlockEntity self, float tickDelta, PoseStack matrices,

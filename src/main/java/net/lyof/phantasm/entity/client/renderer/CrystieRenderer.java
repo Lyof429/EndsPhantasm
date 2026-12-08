@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.resources.ResourceLocation;
 
 public class CrystieRenderer extends MobRenderer<CrystieEntity, CrystieModel<CrystieEntity>> {
-    private static final ResourceLocation TEXTURE = Phantasm.makeID("textures/entity/crystie/crystie.png");
+    private static final ResourceLocation TEXTURE = Phantasm.MOD.makeID("textures/entity/crystie/crystie.png");
 
     public CrystieRenderer(EntityRendererProvider.Context context) {
         super(context, new CrystieModel<>(context.bakeLayer(ModModelLayers.CRYSTIE)), 0.6f);

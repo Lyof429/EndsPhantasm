@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 
 public class ModBiomes {
     public static ResourceKey<Biome> register(String name) {
-        return ResourceKey.create(Registries.BIOME, Phantasm.makeID(name));
+        return ResourceKey.create(Registries.BIOME, Phantasm.MOD.makeID(name));
     }
 
     public static void bootstrap(BootstapContext<Biome> context) {

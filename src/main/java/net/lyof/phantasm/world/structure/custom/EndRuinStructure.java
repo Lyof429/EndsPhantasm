@@ -38,9 +38,9 @@ public class EndRuinStructure extends OceanRuinStructure {
 
     public static class Generator {
         public static final Identifier[] PIECES = new Identifier[]{
-                Phantasm.makeID("acidburnt_ruin/sulphurs_1"),
-                Phantasm.makeID("acidburnt_ruin/sulphurs_2"),
-                Phantasm.makeID("acidburnt_ruin/sulphurs_3")};
+                Phantasm.MOD.makeID("acidburnt_ruin/sulphurs_1"),
+                Phantasm.MOD.makeID("acidburnt_ruin/sulphurs_2"),
+                Phantasm.MOD.makeID("acidburnt_ruin/sulphurs_3")};
 
         protected static List<BlockPos> getRoomPositions(Random random, BlockPos pos) {
             List<BlockPos> list = new ArrayList<>();

@@ -62,10 +62,6 @@ public class Phantasm implements ModInitializer {
 		ModEffects.register();
 		ModPotions.register();
 
-		ModDataGenerator.registerBurnable();
-		ModDataGenerator.registerFuels();
-		ModDataGenerator.registerStripped();
-
 		EndDataCompat.register();
 		ModTreePlacerTypes.register();
 		ModFeatures.register();
@@ -100,7 +96,7 @@ public class Phantasm implements ModInitializer {
 	private static void registerPack(String id, String name, boolean force) {
 		Phantasm.log("Enabling module : " + name, 0);
 		FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(container ->
-				ResourceManagerHelper.registerBuiltinResourcePack(makeID(id), container, Component.literal(name),
+				ResourceManagerHelper.registerBuiltinResourcePack(MOD.makeID(id), container, Component.literal(name),
 						force ? ResourcePackActivationType.ALWAYS_ENABLED : ResourcePackActivationType.DEFAULT_ENABLED));
 	}
 
@@ -121,11 +117,6 @@ public class Phantasm implements ModInitializer {
 			if (self instanceof PolyppieCarrier carrier && carrier.phantasm_getPolyppie() != null)
 				carrier.phantasm_getPolyppie().stopPlaying();
 		});
-	}
-
-
-	public static ResourceLocation makeID(String id) {
-		return new ResourceLocation(MOD_ID, id);
 	}
 
 	@Deprecated

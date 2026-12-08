@@ -32,7 +32,7 @@ import java.util.List;
 
 public class ModConfiguredFeatures {
     public static ResourceKey<ConfiguredFeature<?, ?>> create(String name) {
-        return ResourceKey.create(Registries.CONFIGURED_FEATURE, Phantasm.makeID(name));
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, Phantasm.MOD.makeID(name));
     }
 
     private static <FC extends FeatureConfiguration, F extends Feature<FC>> void register(BootstapContext<ConfiguredFeature<?, ?>> context,

@@ -38,7 +38,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
         }
     }
 
-    public static final ResourceLocation SYNTHETIC_CHALLENGE = Phantasm.makeID("/challenge");
+    public static final ResourceLocation SYNTHETIC_CHALLENGE = Phantasm.MOD.makeID("/challenge");
 
 
     public ModAdvancementProvider(FabricDataOutput output) {
@@ -58,7 +58,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                         FrameType.TASK,
                         true, true, false)
                 .addCriterion("is_dreaming_den", BiomeCriterion.of(ModBiomes.DREAMING_DEN, 50, 256))
-                .rewards(AdvancementRewards.EMPTY).build(Phantasm.makeID("find_dreaming_den"));
+                .rewards(AdvancementRewards.EMPTY).build(Phantasm.MOD.makeID("find_dreaming_den"));
                 //.build(consumer, "phantasm:find_dreaming_den")
 
         Advancement CRYSTAL_SHARD = Advancement.Builder.advancement()
@@ -111,7 +111,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                         FrameType.TASK,
                         true, true, false)
                 .addCriterion("is_acidburnt_abysses", BiomeCriterion.of(ModBiomes.ACIDBURNT_ABYSSES, 50, 256))
-                .rewards(AdvancementRewards.EMPTY).build(Phantasm.makeID("find_acidburnt_abysses"));
+                .rewards(AdvancementRewards.EMPTY).build(Phantasm.MOD.makeID("find_acidburnt_abysses"));
                 //.build(consumer, "phantasm:find_acidburnt_abysses");
 
         Advancement SOUR_SLUDGE = Advancement.Builder.advancement()
@@ -178,6 +178,6 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                         true, true, false)
                 .addCriterion("beat_challenge", LootTableTrigger.TriggerInstance.lootTableUsed(SYNTHETIC_CHALLENGE))
                 .rewards(AdvancementRewards.Builder.experience(50))
-                .build(Phantasm.makeID("beat_challenge"));
+                .build(Phantasm.MOD.makeID("beat_challenge"));
     }
 }

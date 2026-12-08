@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
 public class ChoralArrowRenderer extends ArrowRenderer<ChoralArrowEntity> {
-    private static final ResourceLocation TEXTURE = Phantasm.makeID("textures/entity/choral_arrow/choral_arrow.png");
+    private static final ResourceLocation TEXTURE = Phantasm.MOD.makeID("textures/entity/choral_arrow/choral_arrow.png");
 
     public ChoralArrowRenderer(EntityRendererProvider.Context context) {
         super(context);

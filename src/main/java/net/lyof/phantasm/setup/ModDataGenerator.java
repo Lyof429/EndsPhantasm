@@ -38,22 +38,4 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 		builder.add(Registries.PLACED_FEATURE, ModPlacedFeatures::bootstrap);
 		builder.add(Registries.BIOME, ModBiomes::bootstrap);
 	}
-
-
-	public static void registerFuels() {
-		for (Map.Entry<ItemLike, Integer> entry : ModRegistry.ITEM_BURNABLE.entrySet())
-			FuelRegistry.INSTANCE.add(entry.getKey(), entry.getValue());
-	}
-
-	public static void registerBurnable() {
-		FlammableBlockRegistry registry = FlammableBlockRegistry.getDefaultInstance();
-		for (Map.Entry<Block, Tuple<Integer, Integer>> entry : ModRegistry.BLOCK_FLAMMABLE.entrySet()) {
-			registry.add(entry.getKey(), entry.getValue().getA(), entry.getValue().getB());
-		}
-	}
-
-	public static void registerStripped() {
-		for (Map.Entry<Block, Block> entry : ModRegistry.BLOCK_STRIPPED.entrySet())
-			StrippableBlockRegistry.register(entry.getKey(), entry.getValue());
-	}
 }

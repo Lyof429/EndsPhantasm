@@ -139,26 +139,26 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .requires(Blocks.OBSIDIAN, 4).requires(Items.DRAGON_BREATH)
                 .unlockedBy(getHasName(Blocks.OBSIDIAN), has(Blocks.OBSIDIAN))
                 .unlockedBy(getHasName(Items.DRAGON_BREATH), has(Items.DRAGON_BREATH))
-                .group("polished_obsidian").save(exporter, Phantasm.makeID("polished_obsidian"));
+                .group("polished_obsidian").save(exporter, Phantasm.MOD.makeID("polished_obsidian"));
         // Polished Obsidian Bricks
         polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.POLISHED_OBSIDIAN_BRICKS,
                 Ingredient.of(ModBlocks.POLISHED_OBSIDIAN))
                 .unlockedBy(getHasName(ModBlocks.POLISHED_OBSIDIAN), has(ModBlocks.POLISHED_OBSIDIAN))
-                .group("polished_obsidian_bricks").save(exporter, Phantasm.makeID("polished_obsidian_bricks"));
+                .group("polished_obsidian_bricks").save(exporter, Phantasm.MOD.makeID("polished_obsidian_bricks"));
         // Polished Obisidian Pillar
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.POLISHED_OBSIDIAN_PILLAR, 2)
                 .pattern("O")
                 .pattern("O")
                 .define('O', ModBlocks.POLISHED_OBSIDIAN_BRICKS)
                 .unlockedBy(getHasName(ModBlocks.POLISHED_OBSIDIAN_BRICKS), has(ModBlocks.POLISHED_OBSIDIAN_BRICKS))
-                .group("polished_obsidian_pillar").save(exporter, Phantasm.makeID("polished_obsidian_pillar"));
+                .group("polished_obsidian_pillar").save(exporter, Phantasm.MOD.makeID("polished_obsidian_pillar"));
         // Chiseled Obsidian
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHISELED_OBSIDIAN)
                 .pattern("O")
                 .pattern("O")
                 .define('O', ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB)
                 .unlockedBy(getHasName(ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB), has(ModBlocks.POLISHED_OBSIDIAN_BRICK_SLAB))
-                .group("chiseled_obsidian").save(exporter, Phantasm.makeID("chiseled_obsidian"));
+                .group("chiseled_obsidian").save(exporter, Phantasm.MOD.makeID("chiseled_obsidian"));
 
 
         // Crystal Tiles
@@ -190,7 +190,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
-                .group("crystalline_sword").save(exporter, Phantasm.makeID("crystalline_sword"));
+                .group("crystalline_sword").save(exporter, Phantasm.MOD.makeID("crystalline_sword"));
         // Crystalline Shovel
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_SHOVEL)
                 .pattern("V")
@@ -201,7 +201,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
-                .group("crystalline_shovel").save(exporter, Phantasm.makeID("crystalline_shovel"));
+                .group("crystalline_shovel").save(exporter, Phantasm.MOD.makeID("crystalline_shovel"));
         // Crystalline Pickaxe
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_PICKAXE)
                 .pattern("CVC")
@@ -212,7 +212,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
-                .group("crystalline_pickaxe").save(exporter, Phantasm.makeID("crystalline_pickaxe"));
+                .group("crystalline_pickaxe").save(exporter, Phantasm.MOD.makeID("crystalline_pickaxe"));
         // Crystalline Axe
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_AXE)
                 .pattern("CV")
@@ -223,7 +223,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
-                .group("crystalline_axe").save(exporter, Phantasm.makeID("crystalline_axe"));
+                .group("crystalline_axe").save(exporter, Phantasm.MOD.makeID("crystalline_axe"));
         // Crystalline Hoe
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CRYSTALLINE_HOE)
                 .pattern("CV")
@@ -234,7 +234,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(ModBlocks.VOID_CRYSTAL_BLOCK), has(ModBlocks.VOID_CRYSTAL_BLOCK))
                 .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
-                .group("crystalline_hoe").save(exporter, Phantasm.makeID("crystalline_hoe"));
+                .group("crystalline_hoe").save(exporter, Phantasm.MOD.makeID("crystalline_hoe"));
 
         // Delayer
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.DELAYER)
@@ -245,7 +245,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('R', Items.REDSTONE)
                 .define('S', Items.STONE)
                 .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
-                .group("delayer").save(exporter, Phantasm.makeID("delayer"));
+                .group("delayer").save(exporter, Phantasm.MOD.makeID("delayer"));
         // Splitter
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SPLITTER)
                 .pattern(" T ")
@@ -255,18 +255,18 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('T', Items.REDSTONE_TORCH)
                 .define('S', Items.STONE)
                 .unlockedBy(getHasName(ModBlocks.CRYSTAL_BLOCK), has(ModBlocks.CRYSTAL_BLOCK))
-                .group("splitter").save(exporter, Phantasm.makeID("splitter"));
+                .group("splitter").save(exporter, Phantasm.MOD.makeID("splitter"));
 
         // Pream Planks
         planksFromLogs(exporter, ModBlocks.PREAM_PLANKS, ModTags.Items.PREAM_LOGS, 4);
         polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.PREAM_WOOD,
                 Ingredient.of(ModBlocks.PREAM_LOG))
                 .unlockedBy(getHasName(ModBlocks.PREAM_LOG), has(ModBlocks.PREAM_LOG))
-                .group("pream_wood").save(exporter, Phantasm.makeID("pream_wood"));
+                .group("pream_wood").save(exporter, Phantasm.MOD.makeID("pream_wood"));
         polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.STRIPPED_PREAM_WOOD,
                 Ingredient.of(ModBlocks.STRIPPED_PREAM_LOG))
                 .unlockedBy(getHasName(ModBlocks.STRIPPED_PREAM_LOG), has(ModBlocks.STRIPPED_PREAM_LOG))
-                .group("stripped_pream_wood").save(exporter, Phantasm.makeID("stripped_pream_wood"));
+                .group("stripped_pream_wood").save(exporter, Phantasm.MOD.makeID("stripped_pream_wood"));
 
         // Pream Hanging Sign
         hangingSign(exporter, ModItems.PREAM_HANGING_SIGN, ModBlocks.STRIPPED_PREAM_LOG);
@@ -283,14 +283,14 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_BRICKS,
                 Ingredient.of(ModBlocks.RAW_PURPUR))
                 .unlockedBy(getHasName(ModBlocks.RAW_PURPUR), has(ModBlocks.RAW_PURPUR))
-                .group("raw_purpur_bricks").save(exporter, Phantasm.makeID("raw_purpur_bricks"));
+                .group("raw_purpur_bricks").save(exporter, Phantasm.MOD.makeID("raw_purpur_bricks"));
         // Raw Purpur Tiles
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_TILES, 4)
                 .pattern("AB").pattern("BA")
                 .define('A', ModBlocks.RAW_PURPUR).define('B', Blocks.END_STONE)
                 .unlockedBy(getHasName(ModBlocks.RAW_PURPUR), has(ModBlocks.RAW_PURPUR))
                 .unlockedBy(getHasName(Blocks.END_STONE), has(Blocks.END_STONE))
-                .group("raw_purpur_tiles").save(exporter, Phantasm.makeID("raw_purpur_tiles"));
+                .group("raw_purpur_tiles").save(exporter, Phantasm.MOD.makeID("raw_purpur_tiles"));
         // Raw Purpur Pillar
         mosaicBuilder(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.RAW_PURPUR_PILLAR, ModBlocks.RAW_PURPUR_BRICK_SLAB);
 
@@ -312,7 +312,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(Blocks.PURPUR_SLAB), has(Blocks.PURPUR_SLAB))
                 .unlockedBy(getHasName(Blocks.PURPLE_STAINED_GLASS_PANE), has(Blocks.PURPLE_STAINED_GLASS_PANE))
                 .unlockedBy(getHasName(Blocks.END_ROD), has(Blocks.END_ROD))
-                .group("purpur_lamp").save(exporter, Phantasm.makeID("purpur_lamp"));
+                .group("purpur_lamp").save(exporter, Phantasm.MOD.makeID("purpur_lamp"));
 
         // Oblivine to Oblivion
         twoByTwoPacker(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.OBLIVION, ModBlocks.OBLIVINE);
@@ -325,13 +325,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .requires(Items.BOWL)
                 .unlockedBy(getHasName(ModItems.PREAM_BERRY), has(ModItems.PREAM_BERRY))
                 .unlockedBy(getHasName(ModItems.OBLIFRUIT), has(ModItems.OBLIFRUIT))
-                .group("chorus_fruit_salad").save(exporter, Phantasm.makeID("chorus_fruit_salad"));
+                .group("chorus_fruit_salad").save(exporter, Phantasm.MOD.makeID("chorus_fruit_salad"));
 
         // Crystal Flowers to Shards
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.CRYSTAL_SHARD)
                 .requires(Ingredient.of(ModTags.Items.CRYSTAL_FLOWERS))
                 .unlockedBy("has_crystal_flower", has(ModTags.Items.CRYSTAL_FLOWERS))
-                .group("crystal_flower").save(exporter, Phantasm.makeID("crystal_flower"));
+                .group("crystal_flower").save(exporter, Phantasm.MOD.makeID("crystal_flower"));
 
         // Behemoth Meat Cooking
         simpleCookingRecipe(exporter, "furnace", SimpleCookingSerializer.SMELTING_RECIPE, 200,
@@ -350,7 +350,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('A', ModBlocks.ACIDIC_MASS)
                 .define('#', Ingredient.of(Items.MELON, Items.PUMPKIN))
                 .unlockedBy(getHasName(ModBlocks.ACIDIC_MASS), has(ModBlocks.ACIDIC_MASS))
-                .group("pomb").save(exporter, Phantasm.makeID("pomb_from_acidic_mass"));
+                .group("pomb").save(exporter, Phantasm.MOD.makeID("pomb_from_acidic_mass"));
 
         // Pop Rock Candy
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.POP_ROCK_CANDY, 2)
@@ -359,27 +359,27 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .requires(ModBlocks.ACIDIC_MASS)
                 .requires(Items.SUGAR)
                 .unlockedBy(getHasName(ModItems.POMB_SLICE), has(ModItems.POMB_SLICE))
-                .group("pop_rock_candy").save(exporter, Phantasm.makeID("pop_rock_candy"));
+                .group("pop_rock_candy").save(exporter, Phantasm.MOD.makeID("pop_rock_candy"));
 
         // Cirite Bricks
         polishedBuilder(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CIRITE_BRICKS,
                 Ingredient.of(ModBlocks.CIRITE))
                 .unlockedBy(getHasName(ModBlocks.CIRITE), has(ModBlocks.CIRITE))
-                .group("cirite_bricks").save(exporter, Phantasm.makeID("cirite_bricks"));
+                .group("cirite_bricks").save(exporter, Phantasm.MOD.makeID("cirite_bricks"));
         // Cirite Pillar
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CIRITE_PILLAR, 2)
                 .pattern("O")
                 .pattern("O")
                 .define('O', ModBlocks.CIRITE_BRICKS)
                 .unlockedBy(getHasName(ModBlocks.CIRITE_BRICKS), has(ModBlocks.CIRITE_BRICKS))
-                .group("cirite_pillar").save(exporter, Phantasm.makeID("cirite_pillar"));
+                .group("cirite_pillar").save(exporter, Phantasm.MOD.makeID("cirite_pillar"));
         // Chiseled Cirite
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHISELED_CIRITE)
                 .pattern("O")
                 .pattern("O")
                 .define('O', ModBlocks.CIRITE_BRICK_SLAB)
                 .unlockedBy(getHasName(ModBlocks.CIRITE_BRICK_SLAB), has(ModBlocks.CIRITE_BRICK_SLAB))
-                .group("chiseled_cirite").save(exporter, Phantasm.makeID("chiseled_cirite"));
+                .group("chiseled_cirite").save(exporter, Phantasm.MOD.makeID("chiseled_cirite"));
 
         // Cirite Iron Ore
         simpleCookingRecipe(exporter, "furnace", SimpleCookingSerializer.SMELTING_RECIPE, 200,
@@ -397,7 +397,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('O', Blocks.OBSIDIAN)
                 .unlockedBy(getHasName(ModBlocks.DRALGAE), has(ModBlocks.DRALGAE))
                 .unlockedBy(getHasName(Blocks.OBSIDIAN), has(Blocks.OBSIDIAN))
-                .group("obsidian").save(exporter, Phantasm.makeID("obsidian"));
+                .group("obsidian").save(exporter, Phantasm.MOD.makeID("obsidian"));
 
         // Choral Blocks
         twoByTwoPacker(exporter, RecipeCategory.BUILDING_BLOCKS, ModBlocks.CHORAL_BLOCK, ModBlocks.CHORAL_FAN);
@@ -410,7 +410,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('O', Blocks.NOTE_BLOCK)
                 .unlockedBy(getHasName(ModBlocks.CHORAL_BLOCK), has(ModBlocks.CHORAL_BLOCK))
                 .unlockedBy(getHasName(ModBlocks.CHORAL_FAN), has(ModBlocks.CHORAL_FAN))
-                .group("subwoofer_block").save(exporter, Phantasm.makeID("subwoofer_block"));
+                .group("subwoofer_block").save(exporter, Phantasm.MOD.makeID("subwoofer_block"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Blocks.JUKEBOX)
                 .pattern("###")
@@ -419,7 +419,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('C', ModBlocks.CHORAL_BLOCK)
                 .define('#', ItemTags.PLANKS)
                 .unlockedBy(getHasName(ModBlocks.CHORAL_BLOCK), has(ModBlocks.CHORAL_BLOCK))
-                .group("jukebox").save(exporter, Phantasm.makeID("jukebox"));
+                .group("jukebox").save(exporter, Phantasm.MOD.makeID("jukebox"));
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Blocks.NOTE_BLOCK)
                 .pattern("###")
                 .pattern("#C#")
@@ -427,7 +427,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('C', ModBlocks.CHORAL_FAN)
                 .define('#', ItemTags.PLANKS)
                 .unlockedBy(getHasName(ModBlocks.CHORAL_FAN), has(ModBlocks.CHORAL_FAN))
-                .group("note_block").save(exporter, Phantasm.makeID("note_block"));
+                .group("note_block").save(exporter, Phantasm.MOD.makeID("note_block"));
 
         // Choral Arrow
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.CHORAL_ARROW, 6)
@@ -437,7 +437,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('I', Items.IRON_INGOT)
                 .define('F', ModBlocks.CHORAL_FAN)
                 .unlockedBy(getHasName(ModBlocks.CHORAL_FAN), has(ModBlocks.CHORAL_FAN))
-                .group("choral_arrow").save(exporter, Phantasm.makeID("choral_arrow"));
+                .group("choral_arrow").save(exporter, Phantasm.MOD.makeID("choral_arrow"));
 
         // Eggs Nihilo
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.EGGS_NIHILO)
@@ -446,6 +446,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .requires(ModBlocks.FALLEN_STAR)
                 .requires(Items.BOWL)
                 .unlockedBy(getHasName(Items.DRAGON_EGG), has(Items.DRAGON_EGG))
-                .group("eggs_nihilo").save(exporter, Phantasm.makeID("eggs_nihilo"));
+                .group("eggs_nihilo").save(exporter, Phantasm.MOD.makeID("eggs_nihilo"));
     }
 }

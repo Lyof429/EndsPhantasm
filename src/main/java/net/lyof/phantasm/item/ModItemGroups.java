@@ -169,7 +169,7 @@ public class ModItemGroups {
 
 
     public static CreativeModeTab register(String id, CreativeModeTab tab) {
-        return Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Phantasm.makeID(id), tab);
+        return Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Phantasm.MOD.makeID(id), tab);
     }
 
     @SuppressWarnings("all")

@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.Slime;
 
 public class SourSludgeRenderer extends SlimeRenderer {
-    private static final ResourceLocation TEXTURE = Phantasm.makeID("textures/entity/sour_sludge/sour_sludge.png");
+    private static final ResourceLocation TEXTURE = Phantasm.MOD.makeID("textures/entity/sour_sludge/sour_sludge.png");
 
     public SourSludgeRenderer(EntityRendererProvider.Context context) {
         super(context);

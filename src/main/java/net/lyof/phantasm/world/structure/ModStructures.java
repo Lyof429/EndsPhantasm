@@ -12,7 +12,7 @@ public class ModStructures {
     public static void register() {}
 
     private static <S extends Structure, T extends StructureType<S>> StructureType<S> register(String name, Codec<S> codec) {
-        return Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Phantasm.makeID(name), () -> codec);
+        return Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Phantasm.MOD.makeID(name), () -> codec);
     }
 
 

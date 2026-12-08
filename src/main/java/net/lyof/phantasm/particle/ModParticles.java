@@ -9,6 +9,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public class ModParticles {
     public static void register() {}
 
-    public static final SimpleParticleType ZZZ = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Phantasm.makeID("zzz"),
+    public static final SimpleParticleType ZZZ = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Phantasm.MOD.makeID("zzz"),
             FabricParticleTypes.simple());
 }

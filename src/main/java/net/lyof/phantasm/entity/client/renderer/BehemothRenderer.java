@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 public class BehemothRenderer extends MobRenderer<BehemothEntity, BehemothModel<BehemothEntity>> {
-    private static final ResourceLocation TEXTURE = Phantasm.makeID("textures/entity/behemoth/behemoth.png");
-    private static final ResourceLocation TEXTURE_ANGRY = Phantasm.makeID("textures/entity/behemoth/behemoth_angry.png");
+    private static final ResourceLocation TEXTURE = Phantasm.MOD.makeID("textures/entity/behemoth/behemoth.png");
+    private static final ResourceLocation TEXTURE_ANGRY = Phantasm.MOD.makeID("textures/entity/behemoth/behemoth_angry.png");
 
     public BehemothRenderer(EntityRendererProvider.Context context) {
         super(context, new BehemothModel<>(context.bakeLayer(ModModelLayers.BEHEMOTH)), 0.6f);

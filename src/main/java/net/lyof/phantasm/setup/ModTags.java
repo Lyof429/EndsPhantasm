@@ -16,7 +16,7 @@ public class ModTags {
 
 
         private static TagKey<Item> create(String name) {
-            return TagKey.create(Registries.ITEM, Phantasm.makeID(name));
+            return TagKey.create(Registries.ITEM, Phantasm.MOD.makeID(name));
         }
     }
 
@@ -33,7 +33,7 @@ public class ModTags {
 
 
         private static TagKey<Block> create(String name) {
-            return TagKey.create(Registries.BLOCK, Phantasm.makeID(name));
+            return TagKey.create(Registries.BLOCK, Phantasm.MOD.makeID(name));
         }
     }
 
@@ -43,7 +43,7 @@ public class ModTags {
 
 
         private static TagKey<Biome> create(String name) {
-            return TagKey.create(Registries.BIOME, Phantasm.makeID(name));
+            return TagKey.create(Registries.BIOME, Phantasm.MOD.makeID(name));
         }
     }
 
@@ -52,7 +52,7 @@ public class ModTags {
         public static final TagKey<GameEvent> DORMANT_POLYPPIE_CAN_LISTEN = create("dormant_polyppie_can_listen");
 
         private static TagKey<GameEvent> create(String name) {
-            return TagKey.create(Registries.GAME_EVENT, Phantasm.makeID(name));
+            return TagKey.create(Registries.GAME_EVENT, Phantasm.MOD.makeID(name));
         }
     }
 }

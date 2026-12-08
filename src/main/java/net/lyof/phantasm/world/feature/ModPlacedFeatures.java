@@ -16,7 +16,7 @@ import java.util.List;
 
 public class ModPlacedFeatures {
     public static ResourceKey<PlacedFeature> create(String name) {
-        return ResourceKey.create(Registries.PLACED_FEATURE, Phantasm.makeID(name));
+        return ResourceKey.create(Registries.PLACED_FEATURE, Phantasm.MOD.makeID(name));
     }
 
     private static void register(BootstapContext<PlacedFeature> context,

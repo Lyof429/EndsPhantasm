@@ -37,7 +37,7 @@ public abstract class InventoryScreenMixin extends EffectRenderingInventoryScree
         super(screenHandler, playerInventory, text);
     }
 
-    @Unique private static final ResourceLocation INVENTORY_TEXTURE = Phantasm.makeID("textures/gui/polyppie_inventory.png");
+    @Unique private static final ResourceLocation INVENTORY_TEXTURE = Phantasm.MOD.makeID("textures/gui/polyppie_inventory.png");
 
     @Unique private Button phantasm_stop;
     @Unique private Button phantasm_play;

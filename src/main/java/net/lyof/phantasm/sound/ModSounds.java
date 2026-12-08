@@ -10,7 +10,7 @@ public class ModSounds {
     public static void register() {}
 
     public static SoundEvent register(String name) {
-        ResourceLocation id = Phantasm.makeID(name);
+        ResourceLocation id = Phantasm.MOD.makeID(name);
         return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
     }
 

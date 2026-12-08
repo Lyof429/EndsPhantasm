@@ -38,10 +38,10 @@ public class ModItems {
 
 
     public static final Item PREAM_BERRY = ModRegistry.ofItem("pream_berry",
-            new DescribedItem(new FabricItemSettings().food(ModRegistry.Foods.PREAM_BERRY)))
+            new DescribedItem(new FabricItemSettings().food(ModFoods.PREAM_BERRY)))
             .tag(ConventionalItemTags.FOODS).model().build();
     public static final Item OBLIFRUIT = ModRegistry.ofItem("oblifruit",
-            new DescribedItem(new FabricItemSettings().food(ModRegistry.Foods.OBLIFRUIT)))
+            new DescribedItem(new FabricItemSettings().food(ModFoods.OBLIFRUIT)))
             .tag(ConventionalItemTags.FOODS).model().build();
 
     public static final Item CRYSTALLINE_SHOVEL = ModRegistry.ofItem("crystalline_shovel",
@@ -76,17 +76,17 @@ public class ModItems {
             .fuel(200).build();
 
     public static final Item CHORUS_FRUIT_SALAD = ModRegistry.ofItem("chorus_fruit_salad",
-            new ChorusFruitSaladItem(new FabricItemSettings().food(ModRegistry.Foods.CHORUS_SALAD).craftRemainder(Items.BOWL)
+            new ChorusFruitSaladItem(new FabricItemSettings().food(ModFoods.CHORUS_SALAD).craftRemainder(Items.BOWL)
                     .stacksTo(ConfigEntries.chorusSaladStack)))
             .tag(ConventionalItemTags.FOODS)
             .model().build();
 
     public static final Item BEHEMOTH_MEAT = ModRegistry.ofItem("behemoth_meat",
-            new Item(new FabricItemSettings().food(ModRegistry.Foods.BEHEMOTH_MEAT)))
+            new Item(new FabricItemSettings().food(ModFoods.BEHEMOTH_MEAT)))
             .tag(ConventionalItemTags.FOODS)
             .model().build();
     public static final Item BEHEMOTH_STEAK = ModRegistry.ofItem("behemoth_steak",
-            new Item(new FabricItemSettings().food(ModRegistry.Foods.BEHEMOTH_STEAK)))
+            new Item(new FabricItemSettings().food(ModFoods.BEHEMOTH_STEAK)))
             .tag(ConventionalItemTags.FOODS)
             .model().build();
 
@@ -95,10 +95,10 @@ public class ModItems {
             .model().build();
 
     public static final Item POMB_SLICE = ModRegistry.ofItem("pomb_slice",
-            new CorrosiveFoodItem(ConfigEntries.pombSliceCorrosive, new FabricItemSettings().food(ModRegistry.Foods.POMB_SLICE)))
+            new CorrosiveFoodItem(ConfigEntries.pombSliceCorrosive, new FabricItemSettings().food(ModFoods.POMB_SLICE)))
             .tag(ConventionalItemTags.FOODS).model().build();
     public static final Item POP_ROCK_CANDY = ModRegistry.ofItem("pop_rock_candy",
-                    new CorrosiveFoodItem(ConfigEntries.popRockCandyCorrosive, new FabricItemSettings().food(ModRegistry.Foods.POP_ROCK_CANDY)))
+                    new CorrosiveFoodItem(ConfigEntries.popRockCandyCorrosive, new FabricItemSettings().food(ModFoods.POP_ROCK_CANDY)))
             .tag(ConventionalItemTags.FOODS).model().build();
 
     public static final Item MUSIC_DISC_ABRUPTION = ModRegistry.ofItem("music_disc_abruption",
@@ -110,7 +110,7 @@ public class ModItems {
             .model().tag(ItemTags.ARROWS).build();
 
     public static final Item EGGS_NIHILO = ModRegistry.ofItem("eggs_nihilo",
-            new EggsNihiloBlockItem(ModBlocks.EGGS_NIHILO, new FabricItemSettings().food(ModRegistry.Foods.EGGS_NIHILO).rarity(Rarity.EPIC)))
+            new EggsNihiloBlockItem(ModBlocks.EGGS_NIHILO, new FabricItemSettings().food(ModFoods.EGGS_NIHILO).rarity(Rarity.EPIC)))
             .model().build();
 
 

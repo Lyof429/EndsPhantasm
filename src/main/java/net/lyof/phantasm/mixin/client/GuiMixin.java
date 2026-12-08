@@ -22,9 +22,9 @@ public abstract class GuiMixin {
     @Unique private static final ResourceLocation VANILLA_ICONS = new ResourceLocation("textures/gui/icons.png");
     @Unique private static final ResourceLocation VANILLA_WIDGETS = new ResourceLocation("textures/gui/widgets.png");
 
-    @Unique private static final ResourceLocation CORROSION_ARMOR = Phantasm.makeID("textures/gui/corrosion_armor.png");
-    @Unique private static final ResourceLocation CORROSION_ATTACK = Phantasm.makeID("textures/gui/corrosion_attack_indicator.png");
-    @Unique private static final ResourceLocation CORROSION_HOTBAR = Phantasm.makeID("textures/gui/corrosion_hotbar.png");
+    @Unique private static final ResourceLocation CORROSION_ARMOR = Phantasm.MOD.makeID("textures/gui/corrosion_armor.png");
+    @Unique private static final ResourceLocation CORROSION_ATTACK = Phantasm.MOD.makeID("textures/gui/corrosion_attack_indicator.png");
+    @Unique private static final ResourceLocation CORROSION_HOTBAR = Phantasm.MOD.makeID("textures/gui/corrosion_hotbar.png");
 
     @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"))
     public void renderCorrodedArmor(GuiGraphics instance, ResourceLocation texture, int x, int y, int u, int v, int width, int height,

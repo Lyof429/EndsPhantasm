@@ -10,5 +10,5 @@ public class ModDensityFunctions {
     public static void register() {}
 
     public static final Codec<CenterDensityFunction> CENTER = Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE,
-            Phantasm.makeID("center"), CenterDensityFunction.CODEC);
+            Phantasm.MOD.makeID("center"), CenterDensityFunction.CODEC);
 }

@@ -11,7 +11,7 @@ public class ModBlockEntities {
     public static void register() {}
 
     public static <T extends BlockEntityType<?>> T register(String name, T blockEntityType) {
-        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Phantasm.makeID(name), blockEntityType);
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Phantasm.MOD.makeID(name), blockEntityType);
     }
 
     public static final BlockEntityType<ChallengeRuneBlockEntity> CHALLENGE_RUNE = register("challenge_rune",

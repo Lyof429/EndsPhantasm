@@ -12,7 +12,7 @@ public class ModProcessorTypes {
     public static void register() {}
 
     private static <T extends StructureProcessor> StructureProcessorType<T> register(String name, Codec<T> codec) {
-        return Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, Phantasm.makeID(name), () -> codec);
+        return Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, Phantasm.MOD.makeID(name), () -> codec);
     }
 
 

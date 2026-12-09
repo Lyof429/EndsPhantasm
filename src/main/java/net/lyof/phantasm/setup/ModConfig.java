@@ -1,100 +1,28 @@
-package net.lyof.phantasm.config;
+package net.lyof.phantasm.setup;
 
-import com.google.gson.Gson;
-import net.fabricmc.loader.api.FabricLoader;
-import net.lyof.phantasm.Phantasm;
-import org.apache.commons.io.FileUtils;
-
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import net.lcc.sollib.api.common.config.builder.IJsonBuilder;
 
 public class ModConfig {
-    static final ConfigEntry<Double> VERSION = new ConfigEntry<>("TECHNICAL.VERSION_DO_NOT_EDIT", 0d);
-    static final ConfigEntry<Boolean> RELOAD = new ConfigEntry<>("TECHNICAL.FORCE_RESET", false);
-
-    static Map CONFIG = new TreeMap<>();
-
-
-    public static void register() {
-        register(false);
+    public static void build(IJsonBuilder builder) {
+        builder.addObject("generation", generation -> generation
+                .addObject("raw_purpur", purpur -> purpur
+                        .comment("Should Raw Purpur stripes generate on the side of islands")
+                        .add("enable", true).bind(null)
+                        .comment("y level for the lowest stripe")
+                        .add("first_stripe", 29).bind(null)
+                )
+                .addObject("fallen_stars", stars -> stars
+                        .add("enable", true)
+                )
+                .comment()
+                .addObject("biomes", biomes -> {})
+        )
+        .addObject("general", general -> general
+                .comment("If true, End Portals will teleport you to the outer end instead of the Dragon's island")
+                .comment("  Use a gateway to fight her")
+                .add("outer_end_before_dragon", true).bind(null)
+        );
     }
-
-    public static void register(boolean force) {
-        String path = FabricLoader.getInstance().getConfigDir().resolve(Phantasm.MOD_ID + ".json").toString();
-
-        Phantasm.log("Loading Configs for Phantasm", 0);
-
-        // Create the config file if it doesn't exist already
-        File config = new File(path);
-        boolean create = !config.isFile();
-
-        if (create || force) {
-            try {
-                config.delete();
-                config.createNewFile();
-
-                FileWriter writer = new FileWriter(path);
-                writer.write(DEFAULT_CONFIG);
-                writer.close();
-
-                Phantasm.log("Phantasm Config file created", 3);
-            }
-            catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-
-
-        String configContent = DEFAULT_CONFIG;
-        try {
-            configContent = FileUtils.readFileToString(config, StandardCharsets.UTF_8);
-        }
-        catch (IOException e) {
-            e.printStackTrace();
-        }
-        CONFIG = new Gson().fromJson(parseJson(configContent), Map.class);
-        ConfigEntries.reload();
-
-        if (!force && RELOAD.get()) {
-            register(true);
-            return;
-        }
-
-        if (getVersion() > VERSION.get())
-            Phantasm.log("Your Phantasm configs are outdated! Consider deleting them so they can refresh", 1);
-    }
-
-    static String parseJson(String text) {
-        StringBuilder result = new StringBuilder();
-
-        for (String line : text.split("\n")) {
-            if (!line.strip().startsWith("//"))
-                result.append("\n").append(line);
-        }
-
-        return result.toString();
-    }
-
-    static double getVersion() {
-        String text = DEFAULT_CONFIG;
-        int start = 0;
-
-        while (!List.of('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.').contains(text.charAt(start))) {
-            start++;
-        }
-        int end = start + 1;
-        while (List.of('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.').contains(text.charAt(end))) {
-            end++;
-        }
-
-        return Double.parseDouble(text.substring(start, end));
-    }
-
 
     static final String DEFAULT_CONFIG = """
 {

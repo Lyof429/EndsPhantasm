@@ -82,7 +82,7 @@ public class DirectionalBlock extends Block {
 
     @Override
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
-        if (this == ModBlocks.CHORAL_FAN && random.nextInt(20) == 0) {
+        if (this == ModBlocks.CHORAL_FAN.get() && random.nextInt(20) == 0) {
             world.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                     SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1, 1, true);
         }

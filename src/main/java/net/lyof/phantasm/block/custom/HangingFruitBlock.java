@@ -81,9 +81,9 @@ public class HangingFruitBlock extends HangingPlantBlock implements Bonemealable
         if (random.nextInt(3) == 0)
             world.setBlockAndUpdate(pos, state.setValue(HAS_FRUIT, true));
 
-        if (state.is(ModBlocks.OBLIVINE) && random.nextInt(4) == 0 && world.getBlockState(pos.below()).isAir())
+        if (state.is(ModBlocks.OBLIVINE.get()) && random.nextInt(4) == 0 && world.getBlockState(pos.below()).isAir())
             world.setBlockAndUpdate(pos.below(), this.defaultBlockState());
-        else if (state.is(ModBlocks.OBLIVINE) && random.nextInt(5) == 0 && world.getBlockState(pos.below()).isAir())
-            world.setBlockAndUpdate(pos.below(), ModBlocks.CRYSTALILY.defaultBlockState());
+        else if (state.is(ModBlocks.OBLIVINE.get()) && random.nextInt(5) == 0 && world.getBlockState(pos.below()).isAir())
+            world.setBlockAndUpdate(pos.below(), ModBlocks.CRYSTALILY.get().defaultBlockState());
     }
 }

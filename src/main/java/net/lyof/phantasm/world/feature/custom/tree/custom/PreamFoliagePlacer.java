@@ -30,7 +30,7 @@ public class PreamFoliagePlacer extends FoliagePlacer {
                             FoliageAttachment treeNode, int foliageHeight, int radius, int offset) {
 
         BlockPos origin = treeNode.pos().below();
-        if (!world.isStateAtPosition(origin.above(), state -> state.is(ModBlocks.PREAM_LOG)))
+        if (!world.isStateAtPosition(origin.above(), state -> state.is(ModBlocks.PREAM.getLog().get())))
             radius = random.nextIntBetweenInclusive(3, 5);
         else radius = random.nextIntBetweenInclusive(2, 5);
 

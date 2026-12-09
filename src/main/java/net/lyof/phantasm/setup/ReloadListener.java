@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.challenge.Challenge;
 import net.lyof.phantasm.block.challenge.ChallengeRegistry;
-import net.lyof.phantasm.config.ModConfig;
 import net.lyof.phantasm.entity.custom.PolyppieEntity;
 import net.lyof.phantasm.screen.DiscVisuals;
 import net.lyof.phantasm.world.biome.EndDataCompat;
@@ -21,8 +20,6 @@ public class ReloadListener {
     public static final ReloadListener INSTANCE = new ReloadListener();
 
     public void preload(ResourceManager manager) {
-        ModConfig.register();
-
         EndDataCompat.clear();
         ChallengeRegistry.clear();
         PolyppieEntity.Variant.clear();

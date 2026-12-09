@@ -5,7 +5,7 @@ import net.lyof.phantasm.block.challenge.Challenge;
 import java.util.List;
 
 public class ConfigEntries {
-    public static void reload() {
+    public static void reload() {/*
         doRawPurpur = new ConfigEntry<>("generation.raw_purpur.enable", true).get();
         rawPurpurStart = new ConfigEntry<>("generation.raw_purpur.first_stripe", 29).get();
 
@@ -65,7 +65,7 @@ public class ConfigEntries {
         fallingPombDamage = new ConfigEntry<>("acidburnt_abysses.equipment.corrosion.falling_pomb.damage", 5).get();
         fallingPombDuration = new ConfigEntry<>("acidburnt_abysses.equipment.corrosion.falling_pomb.duration", 200).get();
         fallingPombAmplifier = new ConfigEntry<>("acidburnt_abysses.equipment.corrosion.falling_pomb.amplifier", 0).get();
-    }
+    */}
 
     public static boolean doRawPurpur;
     public static int rawPurpurStart;
@@ -103,8 +103,8 @@ public class ConfigEntries {
     public static int behemothSneakAggroRange;
     public static double behemothSnoringVolume;
 
-    public static boolean chorusSaladTeleportation;
-    public static int chorusSaladStack;
+    public static boolean chorusSaladTeleportation = true;
+    public static int chorusSaladStack = 1;
 
     public static int crystallineDurability;
     public static double crystallineXpBoost;

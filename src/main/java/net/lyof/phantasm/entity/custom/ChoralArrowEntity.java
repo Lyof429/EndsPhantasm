@@ -54,14 +54,14 @@ public class ChoralArrowEntity extends Arrow {
         if (!this.shotByCrossbow) {
             super.doPostHurtEffects(target);
             if (!target.getType().is(ConventionalEntityTypeTags.BOSSES))
-                target.addEffect(new MobEffectInstance(ModEffects.CHARM, target instanceof Player ?
+                target.addEffect(new MobEffectInstance(ModEffects.CHARM.get(), target instanceof Player ?
                         ConfigEntries.choralArrowCharmPlayer : ConfigEntries.choralArrowCharm, 0));
         }
     }
 
     @Override
     public ItemStack getPickupItem() {
-        return ModItems.CHORAL_ARROW.getDefaultInstance();
+        return ModItems.CHORAL_ARROW.get().getDefaultInstance();
     }
 
     @Override

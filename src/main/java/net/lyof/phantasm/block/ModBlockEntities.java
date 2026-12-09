@@ -15,8 +15,8 @@ public class ModBlockEntities {
     }
 
     public static final BlockEntityType<ChallengeRuneBlockEntity> CHALLENGE_RUNE = register("challenge_rune",
-            BlockEntityType.Builder.of(ChallengeRuneBlockEntity::new, ModBlocks.CHALLENGE_RUNE).build(null));
+            BlockEntityType.Builder.of(ChallengeRuneBlockEntity::new, ModBlocks.CHALLENGE_RUNE.get()).build(null));
 
     public static final BlockEntityType<DormantPolyppieBlockEntity> DORMANT_POLYPPIE = register("dormant_polyppie",
-            BlockEntityType.Builder.of(DormantPolyppieBlockEntity::new, ModBlocks.DORMANT_POLYPPIE).build(null));
+            BlockEntityType.Builder.of(DormantPolyppieBlockEntity::new, ModBlocks.DORMANT_POLYPPIE.get()).build(null));
 }

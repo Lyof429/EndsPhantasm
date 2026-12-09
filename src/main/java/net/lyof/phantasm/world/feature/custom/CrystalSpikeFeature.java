@@ -31,10 +31,10 @@ public class CrystalSpikeFeature extends Feature<CrystalSpikeFeatureConfig> {
         int size = config.size().sample(random);
         float chance = config.voidChance();
 
-        BlockState top = ModBlocks.CRYSTAL_SHARD.defaultBlockState();
+        BlockState top = ModBlocks.CRYSTAL_SHARD.get().defaultBlockState();
         BlockState bottom = random.nextFloat() < chance
-                ? ModBlocks.VOID_CRYSTAL_SHARD.defaultBlockState()
-                : ModBlocks.CRYSTAL_SHARD.defaultBlockState();
+                ? ModBlocks.VOID_CRYSTAL_SHARD.get().defaultBlockState()
+                : ModBlocks.CRYSTAL_SHARD.get().defaultBlockState();
 
         BlockPos pos = new BlockPos(origin).atY(1);
         while (pos.getY() < world.getHeight() && !(world.getBlockState(pos).is(ModTags.Blocks.END_PLANTS_GROWABLE_ON)

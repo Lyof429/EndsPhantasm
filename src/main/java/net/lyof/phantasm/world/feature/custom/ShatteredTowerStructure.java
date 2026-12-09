@@ -1,6 +1,7 @@
 package net.lyof.phantasm.world.feature.custom;
 
 import com.mojang.serialization.Codec;
+import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.block.entity.ChallengeRuneBlockEntity;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 public class ShatteredTowerStructure extends Feature<CountConfiguration> {
     public static final int R = 7;
 
-    private static final ResourceLocation DRAGLING = ResourceLocation.tryBuild("unusualend", "dragling");
+    private static final ResourceLocation DRAGLING = Identifier.of("unusualend", "dragling");
     private static final ResourceLocation LOOT_TABLE = Phantasm.MOD.makeID("chests/shattered_tower");
     private static final ResourceLocation CHALLENGE = Phantasm.MOD.makeID("shattered_tower");
 
@@ -50,7 +51,7 @@ public class ShatteredTowerStructure extends Feature<CountConfiguration> {
         int maxy = config.count().sample(random) + origin.getY();
         maxy = maxy + 7 - maxy % 7;
 
-        this.setBlock(world, origin.atY(maxy + 1), ModBlocks.CHALLENGE_RUNE.defaultBlockState());
+        this.setBlock(world, origin.atY(maxy + 1), ModBlocks.CHALLENGE_RUNE.get().defaultBlockState());
         if (world.getBlockEntity(origin.atY(maxy + 1)) instanceof ChallengeRuneBlockEntity challengeRune) {
             challengeRune.renderBase = true;
             challengeRune.setChallenge(CHALLENGE);
@@ -71,14 +72,14 @@ public class ShatteredTowerStructure extends Feature<CountConfiguration> {
                             if (Math.random() + 0.1 < crying * crying * crying)
                                 block = Blocks.CRYING_OBSIDIAN;
                             else if (Math.random() < 0.35)
-                                block = Math.random() < 0.4 ? ModBlocks.POLISHED_OBSIDIAN : ModBlocks.POLISHED_OBSIDIAN_BRICKS;
+                                block = Math.random() < 0.4 ? ModBlocks.POLISHED_OBSIDIAN.get() : ModBlocks.POLISHED_OBSIDIAN_BRICKS.get();
 
                             this.setBlock(world, origin.atY(sy).east(sx).north(sz),
                                     block.defaultBlockState());
                         }
                         else if (sy == maxy) {
                             this.setBlock(world, origin.atY(sy).east(sx).north(sz),
-                                    ModBlocks.POLISHED_OBSIDIAN_BRICKS.defaultBlockState());
+                                    ModBlocks.POLISHED_OBSIDIAN_BRICKS.get().defaultBlockState());
                         }
                         else if (sy == miny) {
                             this.setBlock(world, origin.atY(sy).east(sx).north(sz),

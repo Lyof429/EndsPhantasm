@@ -1,85 +1,55 @@
-package net.lyof.phantasm.setup.datagen.config;
+package net.lyof.phantasm.setup;
 
 import com.google.gson.*;
 import com.mojang.datafixers.util.Pair;
 import net.fabricmc.loader.api.FabricLoader;
+import net.lcc.sollib.api.common.SolRegistries;
+import net.lcc.sollib.api.common.config.builder.JsonBuilder;
+import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.config.ConfigEntries;
 import net.lyof.phantasm.world.biome.EndDataCompat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biomes;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.LinkedList;
 import java.util.List;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
-public class ConfiguredData {
-    private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-
-    public final ResourceLocation target;
-    public Function<JsonElement, String> provider;
-    public final Supplier<Boolean> enabled;
-
-    public ConfiguredData(ResourceLocation target, Supplier<Boolean> enabled, Function<JsonElement, String> provider) {
-        this.target = target;
-        this.provider = provider;
-        this.enabled = enabled;
-    }
-
-    public String apply(@Nullable String original) {
-        return this.provider.apply(gson.fromJson(original == null ? "" : original, JsonElement.class));
-    }
-
-
-    public static List<ConfiguredData> INSTANCES = new LinkedList<>();
-
-    public static @Nullable ConfiguredData get(ResourceLocation id) {
-        for (ConfiguredData data : INSTANCES) {
-            if (data.target.equals(id)) return data;
-        }
-        return null;
-    }
-
-    protected static void register(ResourceLocation target, Supplier<Boolean> enabled, Function<JsonElement, String> provider) {
-        INSTANCES.add(new ConfiguredData(target, enabled, provider));
-    }
-
-
-    public static void register() {
-        register(ResourceLocation.tryBuild("minecraft", "dimension/the_end.json"), () -> true,
+public class ModRuntime {
+    public static void load() {
+        SolRegistries.Data.RUNTIME.addJson(Identifier.of("minecraft", "dimension/the_end.json"),
                 Common::changeBiomeSource);
 
         // Huge thanks to Ice (https://linktr.ee/icycrystal) for these noise values
-        register(ResourceLocation.tryBuild("minecraft", "worldgen/noise_settings/end.json"), () -> true,
+        SolRegistries.Data.RUNTIME.addJson(Identifier.of("minecraft", "worldgen/noise_settings/end.json"),
                 Common::changeNoiseRouter);
 
-        register(Phantasm.MOD.makeID("loot_tables/chests/challenges/elytra.json"),
-                () -> FabricLoader.getInstance().isModLoaded("grindy-elytras"),
-                Common::changeElytraChallengeLoot);
+        SolRegistries.Data.RUNTIME.addJson(Phantasm.MOD.makeID("loot_tables/chests/challenges/elytra.json"),
+                Common::changeElytraChallengeLoot,
+                () -> FabricLoader.getInstance().isModLoaded("grindy-elytras"));
 
-        register(ResourceLocation.tryBuild("minecraft", "advancements/end/elytra.json"),
-                () -> ConfigEntries.elytraChallenge, Common::changeElytraParent);
+        SolRegistries.Data.RUNTIME.addJson(Identifier.of("minecraft", "advancements/end/elytra.json"),
+                Common::changeElytraParent,
+                () -> ConfigEntries.elytraChallenge);
     }
 
-    public static void registerClient() {
-        register(Phantasm.MOD.makeID("models/item/crystalline_knife.json"),
-                () -> FabricLoader.getInstance().isModLoaded("kitchenprojectiles") && Phantasm.isFarmersDelightLoaded(),
-                Client::changeKnifeModel);
+    public static void loadClient() {
+        SolRegistries.Data.RUNTIME.addJson(Phantasm.MOD.makeID("models/item/crystalline_knife.json"),
+                Client::changeKnifeModel,
+                () -> FabricLoader.getInstance().isModLoaded("kitchenprojectiles") && Phantasm.isFarmersDelightLoaded());
     }
 
+
+    private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     protected static JsonElement getJson(String string) {
         return gson.fromJson(string, JsonElement.class);
     }
 
-
     private static class Common {
-        public static String changeBiomeSource(JsonElement json) {
+        public static JsonObject changeBiomeSource(JsonObject json) {
             if (json == null) {
                 json = getJson("""
                         { "type": "minecraft:the_end", "generator": { "type": "minecraft:noise", "biome_source":
-                        { "type": "minecraft:the_end" }, "settings": "minecraft:end" } }""");
+                        { "type": "minecraft:the_end" }, "settings": "minecraft:end" } }""").getAsJsonObject();
             }
 
             // Replaces the End's hardcoded biome source with a multinoise
@@ -89,8 +59,7 @@ public class ConfiguredData {
                     .getAsJsonObject().get("type")
                     .getAsString().equals("minecraft:the_end")) {
 
-                json.getAsJsonObject().get("generator")
-                        .getAsJsonObject().asMap().replace("biome_source", getJson("""
+                json.get("generator").getAsJsonObject().asMap().replace("biome_source", getJson("""
                      {
                        "biomes": [
                          {
@@ -158,28 +127,26 @@ public class ConfiguredData {
                      }"""));
             }
 
-            if (json.getAsJsonObject().get("generator")
-                    .getAsJsonObject().get("biome_source")
-                    .getAsJsonObject().get("type")
-                    .getAsString().equals("minecraft:multi_noise")) {
+            if (json.getAsJsonObject("generator")
+                    .getAsJsonObject("biome_source")
+                    .get("type").getAsString().equals("minecraft:multi_noise")) {
 
                 // Adds custom biomes to the biome source
-                List<JsonElement> entries = json.getAsJsonObject().get("generator")
-                        .getAsJsonObject().get("biome_source").getAsJsonObject().get("biomes").getAsJsonArray().asList();
+                List<JsonElement> entries = json.getAsJsonObject("generator")
+                        .getAsJsonObject("biome_source").getAsJsonArray("biomes").asList();
                 JsonArray endEntries = new JsonArray();
                 JsonObject highlands = null;
 
                 for (JsonElement e : entries) {
                     if (e.getAsJsonObject().get("biome").getAsString().equals(Biomes.END_HIGHLANDS.location().toString())) {
-                        highlands = e.getAsJsonObject().get("parameters").getAsJsonObject();
+                        highlands = e.getAsJsonObject().getAsJsonObject("parameters");
                         break;
                     }
                 }
 
                 // Adds biomes which already have noise parameters
-                for (JsonObject biome : EndDataCompat.getNoiseBiomes().stream().map(Pair::getSecond).toList()) {
+                for (JsonObject biome : EndDataCompat.getNoiseBiomes().stream().map(Pair::getSecond).toList())
                     endEntries.add(biome);
-                }
 
                 // Calculate the other biomes
                 int customCount = EndDataCompat.getEnabledWeightedBiomes().size();
@@ -225,18 +192,17 @@ public class ConfiguredData {
                             .filter(p -> !p.getAsJsonObject().get("biome").getAsString().equals(Biomes.END_HIGHLANDS.location().toString())
                                     && !EndDataCompat.contains(new ResourceLocation(p.getAsJsonObject().get("biome").getAsString()))).toList());
 
-                    json.getAsJsonObject().get("generator")
-                            .getAsJsonObject().get("biome_source")
-                            .getAsJsonObject().asMap().replace("biomes", endEntries);
+                    json.getAsJsonObject("generator")
+                            .getAsJsonObject("biome_source")
+                            .asMap().replace("biomes", endEntries);
                 }
             }
 
-            return gson.toJson(json);
+            return json;
         }
 
-        public static String changeNoiseRouter(JsonElement json) {
-            if (json.getAsJsonObject().get("noise_router")
-                    .getAsJsonObject().get("temperature").isJsonPrimitive()) {
+        public static JsonObject changeNoiseRouter(JsonObject json) {
+            if (json.getAsJsonObject("noise_router").get("temperature").isJsonPrimitive()) {
 
                 JsonElement temperature = getJson("""
                         {
@@ -247,28 +213,28 @@ public class ConfiguredData {
                             "y_scale": 0
                           }
                         }""");
-                temperature.getAsJsonObject().get("argument").getAsJsonObject()
+                temperature.getAsJsonObject().getAsJsonObject("argument")
                         .addProperty("xz_scale", ConfigEntries.noiseScale > 0 ? 1 / ConfigEntries.noiseScale : 1);
 
-                json.getAsJsonObject().get("noise_router")
-                        .getAsJsonObject().asMap().replace("temperature", temperature);
+                json.getAsJsonObject().getAsJsonObject("noise_router")
+                        .asMap().replace("temperature", temperature);
             }
 
 
             if (EndDataCompat.getCompatibilityMode() == EndDataCompat.Mode.CUSTOM) {
-                json.getAsJsonObject().asMap().replace("noise", getJson("""
+                json.asMap().replace("noise", getJson("""
                         { "min_y": 0, "height": 256, "size_horizontal": 2, "size_vertical": 1 }"""));
 
-                json.getAsJsonObject().get("noise_router")
-                        .getAsJsonObject().asMap().replace("depth", new JsonPrimitive("phantasm:is_center"));
+                json.getAsJsonObject("noise_router")
+                        .asMap().replace("depth", new JsonPrimitive("phantasm:is_center"));
 
-                json.getAsJsonObject().get("noise_router")
-                        .getAsJsonObject().asMap().replace("initial_density_without_jaggedness", new JsonPrimitive("phantasm:initial_density_without_jaggedness"));
-                json.getAsJsonObject().get("noise_router")
-                        .getAsJsonObject().asMap().replace("final_density", new JsonPrimitive("phantasm:final_density"));
+                json.getAsJsonObject("noise_router")
+                        .asMap().replace("initial_density_without_jaggedness", new JsonPrimitive("phantasm:initial_density_without_jaggedness"));
+                json.getAsJsonObject("noise_router")
+                        .asMap().replace("final_density", new JsonPrimitive("phantasm:final_density"));
             }
 
-            JsonObject baseRules = json.getAsJsonObject().get("surface_rule").getAsJsonObject();
+            JsonObject baseRules = json.getAsJsonObject("surface_rule");
             JsonArray sequence = new JsonArray();
             for (Pair<ResourceLocation, JsonObject> biome : EndDataCompat.getCustomRules()) {
                 JsonObject condition = getJson("""
@@ -279,7 +245,7 @@ public class ConfiguredData {
                             "biome_is": []
                           }
                         }""").getAsJsonObject();
-                condition.get("if_true").getAsJsonObject().get("biome_is").getAsJsonArray().add(biome.getFirst().toString());
+                condition.getAsJsonObject("if_true").getAsJsonArray("biome_is").add(biome.getFirst().toString());
                 condition.add("then_run", biome.getSecond());
 
                 sequence.add(condition);
@@ -291,39 +257,36 @@ public class ConfiguredData {
                       "type": "minecraft:sequence"
                     }""").getAsJsonObject();
             rules.add("sequence", sequence);
-            json.getAsJsonObject().asMap().replace("surface_rule", rules);
+            json.asMap().replace("surface_rule", rules);
 
-            return gson.toJson(json);
+            return json;
         }
 
-        public static String changeElytraChallengeLoot(JsonElement json) {
-            return gson.toJson(json).replace("minecraft:elytra", "grindy-elytras:elytra_fragment");
+        public static JsonObject changeElytraChallengeLoot(JsonObject json) {
+            return getJson(gson.toJson(json).replace("minecraft:elytra", "grindy-elytras:elytra_fragment")).getAsJsonObject();
         }
 
-        public static String changeElytraParent(JsonElement json) {
-            json.getAsJsonObject().asMap().replace("parent", new JsonPrimitive(Phantasm.MOD.makeID("beat_challenge").toString()));
-            return json.toString();
+        public static JsonObject changeElytraParent(JsonObject json) {
+            json.asMap().replace("parent", new JsonPrimitive(Phantasm.MOD.makeID("beat_challenge").toString()));
+            return json;
         }
     }
 
-
     private static class Client {
-        public static String changeKnifeModel(JsonElement json) {
-            if (json == null || !json.isJsonObject()) return "{}";
-            JsonObject o = json.getAsJsonObject();
+        public static JsonObject changeKnifeModel(JsonObject json) {
+            if (json == null) return null;
 
-            if (!o.has("overrides") || !o.get("overrides").isJsonArray())
-                o.add("overrides", new JsonArray());
-            JsonArray overrides = o.getAsJsonArray("overrides");
-            overrides.add(getJson("""
-                        {
-                          "predicate": {
-                            "kitchenprojectiles:throwing": 1
-                          },
-                          "model": "phantasm:item/crystalline_knife_throwing"
-                        }"""));
-            o.add("overrides", overrides);
-            return json.toString();
+            if (!json.has("overrides") || !json.get("overrides").isJsonArray())
+                json.add("overrides", new JsonArray());
+
+            JsonArray overrides = json.getAsJsonArray("overrides");
+            overrides.add(new JsonBuilder()
+                    .addObject("predicate", predicate -> predicate
+                        .add("kitchenprojectiles:throwing", 1))
+                    .add("model", "phantasm:item/crystalline_knife_throwing").toJson());
+
+            json.add("overrides", overrides);
+            return json;
         }
     }
 }

@@ -2,17 +2,19 @@ package net.lyof.phantasm.item;
 
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags;
+import net.lcc.sollib.api.common.registry.holder.ItemHolder;
+import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.config.ConfigEntries;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.entity.custom.ChoralArrowEntity;
 import net.lyof.phantasm.item.custom.*;
-import net.lyof.phantasm.setup.ModRegistry;
 import net.lyof.phantasm.setup.compat.FarmersDelightCompat;
 import net.lyof.phantasm.sound.ModSounds;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.minecraft.data.models.model.ModelTemplate;
 import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -22,9 +24,12 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 
+import java.util.Optional;
+import java.util.function.Supplier;
+
 public class ModItems {
     public static void register() {
-        DispenserBlock.registerBehavior(CHORAL_ARROW, new AbstractProjectileDispenseBehavior() {
+        DispenserBlock.registerBehavior(CHORAL_ARROW.get(), new AbstractProjectileDispenseBehavior() {
             protected Projectile getProjectile(Level world, Position position, ItemStack stack) {
                 Arrow arrowEntity = ChoralArrowEntity.create(world, position.x(), position.y(), position.z());
                 arrowEntity.pickup = AbstractArrow.Pickup.ALLOWED;
@@ -36,94 +41,87 @@ public class ModItems {
             FarmersDelightCompat.register();
     }
 
+    private static ItemHolder register(String name, Supplier<Item> item) {
+        return Phantasm.MOD.register(ItemHolder.class, name, item);
+    }
 
-    public static final Item PREAM_BERRY = ModRegistry.ofItem("pream_berry",
-            new DescribedItem(new FabricItemSettings().food(ModFoods.PREAM_BERRY)))
-            .tag(ConventionalItemTags.FOODS).model().build();
-    public static final Item OBLIFRUIT = ModRegistry.ofItem("oblifruit",
-            new DescribedItem(new FabricItemSettings().food(ModFoods.OBLIFRUIT)))
-            .tag(ConventionalItemTags.FOODS).model().build();
 
-    public static final Item CRYSTALLINE_SHOVEL = ModRegistry.ofItem("crystalline_shovel",
-            new ShovelItem(ModTiers.CRYSTALLINE, 2, -3f, new FabricItemSettings()))
-            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.SHOVELS).build();
-    public static final Item CRYSTALLINE_PICKAXE = ModRegistry.ofItem("crystalline_pickaxe",
-            new PickaxeItem(ModTiers.CRYSTALLINE, 2, -2.8f, new FabricItemSettings()))
-            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.PICKAXES).build();
-    public static final Item CRYSTALLINE_AXE = ModRegistry.ofItem("crystalline_axe",
-            new AxeItem(ModTiers.CRYSTALLINE, 7, -3f, new FabricItemSettings()))
-            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.AXES).build();
-    public static final Item CRYSTALLINE_HOE = ModRegistry.ofItem("crystalline_hoe",
-            new HoeItem(ModTiers.CRYSTALLINE, 0, -3f, new FabricItemSettings()))
-            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.HOES).build();
-    public static final Item CRYSTALLINE_SWORD = ModRegistry.ofItem("crystalline_sword",
-            new SwordItem(ModTiers.CRYSTALLINE, 4, -2.4f, new FabricItemSettings()))
-            .model(ModelTemplates.FLAT_HANDHELD_ITEM).tag(ItemTags.SWORDS).build();
+    public static final ItemHolder PREAM_BERRY = register("pream_berry",
+            () -> new DescribedItem(new FabricItemSettings().food(ModFoods.PREAM_BERRY)))
+            .withTags(ConventionalItemTags.FOODS).withModel(ModelTemplates.FLAT_ITEM);
+    public static final ItemHolder OBLIFRUIT = register("oblifruit",
+            () -> new DescribedItem(new FabricItemSettings().food(ModFoods.OBLIFRUIT)))
+            .withTags(ConventionalItemTags.FOODS).withModel(ModelTemplates.FLAT_ITEM);
 
-    public static Item CRYSTALLINE_KNIFE = null;
+    public static final ItemHolder CRYSTALLINE_SHOVEL = register("crystalline_shovel",
+            () -> new ShovelItem(ModTiers.CRYSTALLINE, 2, -3f, new FabricItemSettings()))
+            .withModel(ModelTemplates.FLAT_HANDHELD_ITEM).withTags(ItemTags.SHOVELS);
+    public static final ItemHolder CRYSTALLINE_PICKAXE = register("crystalline_pickaxe",
+            () -> new PickaxeItem(ModTiers.CRYSTALLINE, 2, -2.8f, new FabricItemSettings()))
+            .withModel(ModelTemplates.FLAT_HANDHELD_ITEM).withTags(ItemTags.PICKAXES);
+    public static final ItemHolder CRYSTALLINE_AXE = register("crystalline_axe",
+            () -> new AxeItem(ModTiers.CRYSTALLINE, 7, -3f, new FabricItemSettings()))
+            .withModel(ModelTemplates.FLAT_HANDHELD_ITEM).withTags(ItemTags.AXES);
+    public static final ItemHolder CRYSTALLINE_HOE = register("crystalline_hoe",
+            () -> new HoeItem(ModTiers.CRYSTALLINE, 0, -3f, new FabricItemSettings()))
+            .withModel(ModelTemplates.FLAT_HANDHELD_ITEM).withTags(ItemTags.HOES);
+    public static final ItemHolder CRYSTALLINE_SWORD = register("crystalline_sword",
+            () -> new SwordItem(ModTiers.CRYSTALLINE, 4, -2.4f, new FabricItemSettings()))
+            .withModel(ModelTemplates.FLAT_HANDHELD_ITEM).withTags(ItemTags.SWORDS);
 
-    /*public static final Item REALITY_BREAKER = ModRegistry.ofItem("reality_breaker",
-            new RealityBreakerItem(ModTiers.RELIC, 1, -3.2f, new FabricItemSettings()))
-            .model(Models.HANDHELD).tag(ItemTags.TOOLS, ItemTags.PICKAXES).build();*/
+    public static ItemHolder CRYSTALLINE_KNIFE = null;
 
-    public static final Item PREAM_SIGN = ModRegistry.ofItem("pream_sign",
-            new SignItem(new FabricItemSettings(), ModBlocks.PREAM_SIGN, ModBlocks.PREAM_WALL_SIGN))
-            .tag(ItemTags.SIGNS)
-            .fuel(200).build();
-    public static final Item PREAM_HANGING_SIGN = ModRegistry.ofItem("pream_hanging_sign",
-            new HangingSignItem(ModBlocks.PREAM_HANGING_SIGN, ModBlocks.PREAM_WALL_HANGING_SIGN, new FabricItemSettings()))
-            .tag(ItemTags.HANGING_SIGNS)
-            .fuel(200).build();
-
-    public static final Item CHORUS_FRUIT_SALAD = ModRegistry.ofItem("chorus_fruit_salad",
-            new ChorusFruitSaladItem(new FabricItemSettings().food(ModFoods.CHORUS_SALAD).craftRemainder(Items.BOWL)
+    public static final ItemHolder CHORUS_FRUIT_SALAD = register("chorus_fruit_salad",
+            () -> new ChorusFruitSaladItem(new FabricItemSettings().food(ModFoods.CHORUS_SALAD).craftRemainder(Items.BOWL)
                     .stacksTo(ConfigEntries.chorusSaladStack)))
-            .tag(ConventionalItemTags.FOODS)
-            .model().build();
+            .withTags(ConventionalItemTags.FOODS)
+            .withModel(ModelTemplates.FLAT_ITEM);
 
-    public static final Item BEHEMOTH_MEAT = ModRegistry.ofItem("behemoth_meat",
-            new Item(new FabricItemSettings().food(ModFoods.BEHEMOTH_MEAT)))
-            .tag(ConventionalItemTags.FOODS)
-            .model().build();
-    public static final Item BEHEMOTH_STEAK = ModRegistry.ofItem("behemoth_steak",
-            new Item(new FabricItemSettings().food(ModFoods.BEHEMOTH_STEAK)))
-            .tag(ConventionalItemTags.FOODS)
-            .model().build();
+    public static final ItemHolder BEHEMOTH_MEAT = register("behemoth_meat",
+            () -> new Item(new FabricItemSettings().food(ModFoods.BEHEMOTH_MEAT)))
+            .withTags(ConventionalItemTags.FOODS)
+            .withModel(ModelTemplates.FLAT_ITEM);
+    public static final ItemHolder BEHEMOTH_STEAK = register("behemoth_steak",
+            () -> new Item(new FabricItemSettings().food(ModFoods.BEHEMOTH_STEAK)))
+            .withTags(ConventionalItemTags.FOODS)
+            .withModel(ModelTemplates.FLAT_ITEM);
 
-    public static final Item SHATTERED_PENDANT = ModRegistry.ofItem("shattered_pendant",
-            new ShatteredPendantItem(new FabricItemSettings()))
-            .model().build();
+    public static final ItemHolder SHATTERED_PENDANT = register("shattered_pendant",
+            () -> new ShatteredPendantItem(new FabricItemSettings()))
+            .withModel(ModelTemplates.FLAT_ITEM);
 
-    public static final Item POMB_SLICE = ModRegistry.ofItem("pomb_slice",
-            new CorrosiveFoodItem(ConfigEntries.pombSliceCorrosive, new FabricItemSettings().food(ModFoods.POMB_SLICE)))
-            .tag(ConventionalItemTags.FOODS).model().build();
-    public static final Item POP_ROCK_CANDY = ModRegistry.ofItem("pop_rock_candy",
-                    new CorrosiveFoodItem(ConfigEntries.popRockCandyCorrosive, new FabricItemSettings().food(ModFoods.POP_ROCK_CANDY)))
-            .tag(ConventionalItemTags.FOODS).model().build();
+    public static final ItemHolder POMB_SLICE = register("pomb_slice",
+            () -> new CorrosiveFoodItem(ConfigEntries.pombSliceCorrosive, new FabricItemSettings().food(ModFoods.POMB_SLICE)))
+            .withTags(ConventionalItemTags.FOODS).withModel(ModelTemplates.FLAT_ITEM);
+    public static final ItemHolder POP_ROCK_CANDY = register("pop_rock_candy",
+            () -> new CorrosiveFoodItem(ConfigEntries.popRockCandyCorrosive, new FabricItemSettings().food(ModFoods.POP_ROCK_CANDY)))
+            .withTags(ConventionalItemTags.FOODS).withModel(ModelTemplates.FLAT_ITEM);
 
-    public static final Item MUSIC_DISC_ABRUPTION = ModRegistry.ofItem("music_disc_abruption",
-            new RecordItem(4, ModSounds.MUSIC_DISC_ABRUPTION, new FabricItemSettings().stacksTo(1).rarity(Rarity.RARE), 239))
-            .model().tag(ItemTags.MUSIC_DISCS).build();
+    public static final ItemHolder MUSIC_DISC_ABRUPTION = register("music_disc_abruption",
+            () -> new RecordItem(4, ModSounds.MUSIC_DISC_ABRUPTION, new FabricItemSettings().stacksTo(1).rarity(Rarity.RARE), 239))
+            .withModel(ModelTemplates.FLAT_ITEM).withTags(ItemTags.MUSIC_DISCS);
 
-    public static final Item CHORAL_ARROW = ModRegistry.ofItem("choral_arrow",
-            new ChoralArrowItem(new FabricItemSettings()))
-            .model().tag(ItemTags.ARROWS).build();
+    public static final ItemHolder CHORAL_ARROW = register("choral_arrow",
+            () -> new ChoralArrowItem(new FabricItemSettings()))
+            .withModel(ModelTemplates.FLAT_ITEM).withTags(ItemTags.ARROWS);
 
-    public static final Item EGGS_NIHILO = ModRegistry.ofItem("eggs_nihilo",
-            new EggsNihiloBlockItem(ModBlocks.EGGS_NIHILO, new FabricItemSettings().food(ModFoods.EGGS_NIHILO).rarity(Rarity.EPIC)))
-            .model().build();
+    public static final ItemHolder EGGS_NIHILO = register("eggs_nihilo",
+            () -> new EggsNihiloBlockItem(ModBlocks.EGGS_NIHILO.get(), new FabricItemSettings().food(ModFoods.EGGS_NIHILO).rarity(Rarity.EPIC)))
+            .withModel(ModelTemplates.FLAT_ITEM);
 
 
-    public static final Item CRYSTIE_SPAWN_EGG = ModRegistry.ofItem("crystie_spawn_egg",
-            new SpawnEggItem(ModEntities.CRYSTIE, 0xB7C6E2, 0x5E58A0, new FabricItemSettings()))
-            .build();
-    public static final Item BEHEMOTH_SPAWN_EGG = ModRegistry.ofItem("behemoth_spawn_egg",
-            new SpawnEggItem(ModEntities.BEHEMOTH, 0x60548D, 0x1C1947, new FabricItemSettings()))
-            .build();
-    public static final Item POLYPPIE_SPAWN_EGG = ModRegistry.ofItem("polyppie_spawn_egg",
-                    new SpawnEggItem(ModEntities.POLYPPIE, 0xCD98BC, 0xF6EAEA, new FabricItemSettings()))
-            .build();
-    public static final Item SOUR_SLUDGE_SPAWN_EGG = ModRegistry.ofItem("sour_sludge_spawn_egg",
-                    new SpawnEggItem(ModEntities.SOUR_SLUDGE, 0xca2656, 0x5d2a4d, new FabricItemSettings()))
-            .build();
+    private static final ModelTemplate SPAWN_EGG = new ModelTemplate(Optional.of(Identifier.of("minecraft", "item/template_spawn_egg")), Optional.empty());
+
+    public static final ItemHolder CRYSTIE_SPAWN_EGG = register("crystie_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.CRYSTIE, 0xB7C6E2, 0x5E58A0, new FabricItemSettings()))
+            .withModel(SPAWN_EGG);
+    public static final ItemHolder BEHEMOTH_SPAWN_EGG = register("behemoth_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.BEHEMOTH, 0x60548D, 0x1C1947, new FabricItemSettings()))
+            .withModel(SPAWN_EGG);
+    public static final ItemHolder POLYPPIE_SPAWN_EGG = register("polyppie_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.POLYPPIE, 0xCD98BC, 0xF6EAEA, new FabricItemSettings()))
+            .withModel(SPAWN_EGG);
+    public static final ItemHolder SOUR_SLUDGE_SPAWN_EGG = register("sour_sludge_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.SOUR_SLUDGE, 0xca2656, 0x5d2a4d, new FabricItemSettings()))
+            .withModel(SPAWN_EGG);
 }

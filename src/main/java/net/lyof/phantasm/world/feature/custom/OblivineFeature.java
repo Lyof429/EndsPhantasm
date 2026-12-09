@@ -29,7 +29,7 @@ public class OblivineFeature extends Feature<BlockColumnConfiguration> {
         int size = world.getRandom().nextIntBetweenInclusive(4, 12);
 
         BlockPos pos = new BlockPos(origin).atY(world.getMinBuildHeight());
-        while (pos.getY() < world.getMaxBuildHeight() && !(world.getBlockState(pos.above()).is(ModBlocks.OBLIVION)
+        while (pos.getY() < world.getMaxBuildHeight() && !(world.getBlockState(pos.above()).is(ModBlocks.OBLIVION.get())
                 && world.getBlockState(pos).is(Blocks.AIR))) {
 
             pos = pos.above();
@@ -44,7 +44,7 @@ public class OblivineFeature extends Feature<BlockColumnConfiguration> {
             pos = pos.below();
         }
         if (random.nextInt(5) == 0)
-            this.setBlock(world, pos, ModBlocks.CRYSTALILY.defaultBlockState());
+            this.setBlock(world, pos, ModBlocks.CRYSTALILY.get().defaultBlockState());
 
         if (Math.random() < 0.9) {
             FeaturePlaceContext<BlockColumnConfiguration> contextnext =

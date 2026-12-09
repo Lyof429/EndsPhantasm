@@ -43,7 +43,7 @@ public class SourSludgeEntity extends Slime {
     @Override
     protected ParticleOptions getParticleType() {
         if (particles == null)
-            particles = new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.ACIDIC_MASS.defaultBlockState());
+            particles = new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.ACIDIC_MASS.get().defaultBlockState());
         return particles;
     }
 
@@ -98,7 +98,7 @@ public class SourSludgeEntity extends Slime {
         RandomSource random = this.getRandom();
         if (b && source.is(DamageTypes.DROWN) && random.nextFloat() < 0.2) {
             AreaEffectCloud cloud = EntityType.AREA_EFFECT_CLOUD.create(this.level());
-            cloud.addEffect(new MobEffectInstance(ModEffects.CORROSION, random.nextIntBetweenInclusive(100, 400), random.nextInt(3)));
+            cloud.addEffect(new MobEffectInstance(ModEffects.CORROSION.get(), random.nextIntBetweenInclusive(100, 400), random.nextInt(3)));
             cloud.setOwner(this);
             cloud.setPos(this.position());
             this.level().addFreshEntity(cloud);
@@ -108,7 +108,7 @@ public class SourSludgeEntity extends Slime {
 
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
-        return super.canBeAffected(effect) && effect.getEffect() != ModEffects.CORROSION;
+        return super.canBeAffected(effect) && effect.getEffect() != ModEffects.CORROSION.get();
     }
 
     @Override
@@ -134,12 +134,12 @@ public class SourSludgeEntity extends Slime {
         super.doEnchantDamageEffects(attacker, target);
         if (target instanceof LivingEntity living) {
             int duration = 60, amplifier = Math.random() < 0.2 ? 1 : 0;
-            MobEffectInstance effect = living.getEffect(ModEffects.CORROSION);
+            MobEffectInstance effect = living.getEffect(ModEffects.CORROSION.get());
             if (effect != null) {
                 duration += effect.getDuration();
                 amplifier += effect.getAmplifier();
             }
-            living.addEffect(new MobEffectInstance(ModEffects.CORROSION, duration, amplifier));
+            living.addEffect(new MobEffectInstance(ModEffects.CORROSION.get(), duration, amplifier));
         }
     }
 }

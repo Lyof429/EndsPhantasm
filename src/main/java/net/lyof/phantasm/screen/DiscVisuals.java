@@ -1,6 +1,7 @@
 package net.lyof.phantasm.screen;
 
 import com.google.gson.JsonObject;
+import net.lcc.sollib.core.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -20,8 +21,8 @@ public class DiscVisuals {
     }
 
 
-    private static final DiscVisuals DEFAULT = new DiscVisuals(ResourceLocation.tryBuild("minecraft", "textures/gui/polyppie/progress_bar.png"),
-            ResourceLocation.tryBuild("minecraft", "textures/gui/polyppie/notes.png"));
+    private static final DiscVisuals DEFAULT = new DiscVisuals(Identifier.of("minecraft", "textures/gui/polyppie/progress_bar.png"),
+            Identifier.of("minecraft", "textures/gui/polyppie/notes.png"));
     private static final Map<ResourceLocation, DiscVisuals> toLoad = new HashMap<>();
     private static final Map<Item, DiscVisuals> instances = new HashMap<>();
 

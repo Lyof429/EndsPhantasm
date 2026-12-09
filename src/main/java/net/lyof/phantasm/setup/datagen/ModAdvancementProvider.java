@@ -1,7 +1,8 @@
-package net.lyof.phantasm.setup.datagen.fabric;
+package net.lyof.phantasm.setup.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
+import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.entity.ModEntities;
@@ -24,7 +25,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
         public ResourceKey<Biome> biome;
 
         private BiomeCriterion(ResourceKey<Biome> biome, int min, int max) {
-            super(ResourceLocation.tryBuild("minecraft", "location"),
+            super(Identifier.of("minecraft", "location"),
                     ContextAwarePredicate.create(LocationCheck.checkLocation(
                             LocationPredicate.Builder.location().setBiome(biome).setY(MinMaxBounds.Doubles.between(min, max))).build()));
         }
@@ -51,7 +52,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
     @Override
     public void generateAdvancement(Consumer<Advancement> consumer) {
         Advancement DREAMING_DEN = Advancement.Builder.advancement()
-                .display(ModBlocks.VIVID_NIHILIUM,
+                .display(ModBlocks.VIVID_NIHILIUM.get(),
                         Component.translatable(BASE + "find_dreaming_den"),
                         Component.translatable(BASE + "find_dreaming_den" + DESC),
                         null,
@@ -62,19 +63,19 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 //.build(consumer, "phantasm:find_dreaming_den")
 
         Advancement CRYSTAL_SHARD = Advancement.Builder.advancement()
-                .display(ModBlocks.CRYSTAL_SHARD,
+                .display(ModBlocks.CRYSTAL_SHARD.get(),
                         Component.translatable(BASE + "get_crystal"),
                         Component.translatable(BASE + "get_crystal" + DESC),
                         null,
                         FrameType.TASK,
                         true, true, false)
-                .addCriterion("has_crystal", InventoryChangeTrigger.TriggerInstance.hasItems(ModBlocks.CRYSTAL_SHARD))
+                .addCriterion("has_crystal", InventoryChangeTrigger.TriggerInstance.hasItems(ModBlocks.CRYSTAL_SHARD.get()))
                 .rewards(AdvancementRewards.EMPTY)
                 .parent(DREAMING_DEN)
                 .save(consumer, "phantasm:get_crystal");
 
         Advancement UNDERISLAND = Advancement.Builder.advancement()
-                .display(ModBlocks.OBLIVION,
+                .display(ModBlocks.OBLIVION.get(),
                         Component.translatable(BASE + "find_underisland"),
                         Component.translatable(BASE + "find_underisland" + DESC),
                         null,
@@ -86,7 +87,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 .save(consumer, "phantasm:find_underisland");
 
         Advancement CRYSTAL_TOOLS = Advancement.Builder.advancement()
-                .display(ModItems.CRYSTALLINE_PICKAXE,
+                .display(ModItems.CRYSTALLINE_PICKAXE.get(),
                         Component.translatable(BASE + "get_crystal_tools"),
                         Component.translatable(BASE + "get_crystal_tools" + DESC),
                         null,
@@ -94,17 +95,17 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                         true, true, false)
                 .addCriterion("has_crystal_tool",
                         InventoryChangeTrigger.TriggerInstance.hasItems(
-                                ModItems.CRYSTALLINE_AXE,
-                                ModItems.CRYSTALLINE_SWORD,
-                                ModItems.CRYSTALLINE_PICKAXE,
-                                ModItems.CRYSTALLINE_HOE,
-                                ModItems.CRYSTALLINE_SHOVEL))
+                                ModItems.CRYSTALLINE_AXE.get(),
+                                ModItems.CRYSTALLINE_SWORD.get(),
+                                ModItems.CRYSTALLINE_PICKAXE.get(),
+                                ModItems.CRYSTALLINE_HOE.get(),
+                                ModItems.CRYSTALLINE_SHOVEL.get()))
                 .rewards(AdvancementRewards.Builder.experience(100))
                 .parent(CRYSTAL_SHARD)
                 .save(consumer, "phantasm:get_crystal_tools");
 
         Advancement ACIDBURNT_ABYSSES = Advancement.Builder.advancement()
-                .display(ModBlocks.ACIDIC_NIHILIUM,
+                .display(ModBlocks.ACIDIC_NIHILIUM.get(),
                         Component.translatable(BASE + "find_acidburnt_abysses"),
                         Component.translatable(BASE + "find_acidburnt_abysses" + DESC),
                         null,
@@ -115,7 +116,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 //.build(consumer, "phantasm:find_acidburnt_abysses");
 
         Advancement SOUR_SLUDGE = Advancement.Builder.advancement()
-                .display(ModBlocks.ACIDIC_MASS,
+                .display(ModBlocks.ACIDIC_MASS.get(),
                         Component.translatable(BASE + "kill_sour_sludge"),
                         Component.translatable(BASE + "kill_sour_sludge" + DESC),
                         null,
@@ -130,7 +131,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 .save(consumer, "phantasm:kill_sour_sludge");
 
         Advancement CHORAL_RIFF = Advancement.Builder.advancement()
-                .display(ModBlocks.CHORAL_BLOCK,
+                .display(ModBlocks.CHORAL_BLOCK.get(),
                         Component.translatable(BASE + "find_choral_riff"),
                         Component.translatable(BASE + "find_choral_riff" + DESC),
                         null,
@@ -142,7 +143,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 .save(consumer, "phantasm:find_choral_riff");
 
         Advancement CHORAL_ARROW = Advancement.Builder.advancement()
-                .display(ModItems.CHORAL_ARROW,
+                .display(ModItems.CHORAL_ARROW.get(),
                         Component.translatable(BASE + "use_choral_arrow"),
                         Component.translatable(BASE + "use_choral_arrow" + DESC),
                         null,
@@ -158,19 +159,19 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 .save(consumer, "phantasm:use_choral_arrow");
 
         Advancement DORMANT_POLYPPIE = Advancement.Builder.advancement()
-                .display(ModBlocks.DORMANT_POLYPPIE,
+                .display(ModBlocks.DORMANT_POLYPPIE.get(),
                         Component.translatable(BASE + "get_dormant_polyppie"),
                         Component.translatable(BASE + "get_dormant_polyppie" + DESC),
                         null,
                         FrameType.GOAL,
                         true, true, false)
-                .addCriterion("has_dormant_polyppie", InventoryChangeTrigger.TriggerInstance.hasItems(ModBlocks.DORMANT_POLYPPIE))
+                .addCriterion("has_dormant_polyppie", InventoryChangeTrigger.TriggerInstance.hasItems(ModBlocks.DORMANT_POLYPPIE.get()))
                 .rewards(AdvancementRewards.EMPTY)
                 .parent(CHORAL_RIFF)
                 .save(consumer, "phantasm:get_dormant_polyppie");
 
         Advancement CHALLENGE = Advancement.Builder.advancement()
-                .display(ModBlocks.CHALLENGE_RUNE,
+                .display(ModBlocks.CHALLENGE_RUNE.get(),
                         Component.translatable(BASE + "beat_challenge"),
                         Component.translatable(BASE + "beat_challenge" + DESC),
                         null,

@@ -63,7 +63,7 @@ public class OceanRuinPiecesMixin {
         private static StructurePlaceSettings alterPlacementData(Rotation rotation, float integrity, OceanRuinStructure.Type temperature, Operation<StructurePlaceSettings> original) {
             if (integrity < 0)
                 return original.call(rotation, -integrity, temperature)
-                        .addProcessor(new RandomReplaceStructureProcessor(0.15f, ModTags.Blocks.END_CRYSTAL_PLACEABLE_ON, ModBlocks.ACIDIC_MASS));
+                        .addProcessor(new RandomReplaceStructureProcessor(0.15f, ModTags.Blocks.END_CRYSTAL_PLACEABLE_ON, ModBlocks.ACIDIC_MASS.get()));
             return original.call(rotation, integrity, temperature);
         }
     }

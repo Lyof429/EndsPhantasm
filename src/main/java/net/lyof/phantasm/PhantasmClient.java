@@ -1,7 +1,6 @@
 package net.lyof.phantasm;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -17,25 +16,18 @@ import net.lyof.phantasm.entity.client.renderer.*;
 import net.lyof.phantasm.particle.ModParticles;
 import net.lyof.phantasm.particle.custom.ZzzParticle;
 import net.lyof.phantasm.setup.ModPackets;
-import net.lyof.phantasm.setup.ModRegistry;
+import net.lyof.phantasm.setup.ModRuntime;
 import net.lyof.phantasm.setup.ReloadListener;
-import net.lyof.phantasm.setup.datagen.config.ConfiguredData;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.world.level.block.Block;
 
 public class PhantasmClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        ConfiguredData.registerClient();
+        ModRuntime.load();
         registerPackets();
 
         registerRenderers();
-
-        for (Block block : ModRegistry.BLOCK_CUTOUT)
-            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
-
         ParticleFactoryRegistry.getInstance().register(ModParticles.ZZZ, ZzzParticle.Factory::new);
 
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new ReloadListener.Client());

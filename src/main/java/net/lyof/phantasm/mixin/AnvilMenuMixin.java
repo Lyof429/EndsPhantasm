@@ -33,7 +33,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
         ItemStack input = this.inputSlots.getItem(0);
         ItemStack add = this.inputSlots.getItem(1);
 
-        if (!input.isEmpty() && input.getDamageValue() > 0 && add.is(ModBlocks.OBLIVION.asItem())) {
+        if (!input.isEmpty() && input.getDamageValue() > 0 && add.is(ModBlocks.OBLIVION.get().asItem())) {
             int dura = Math.min((input.getDamageValue() + oblivionRepair - 1) / oblivionRepair, add.getCount());
             ItemStack output = input.copy();
             output.setDamageValue(Math.min(0, output.getDamageValue() - oblivionRepair*dura));

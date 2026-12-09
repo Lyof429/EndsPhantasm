@@ -78,7 +78,7 @@ public class SpikeFeature extends Feature<SizedBlockFeatureConfig> {
         for (int i = 0; i < 20; i++) {
             pos = start.atY((int) (start.getY() + Math.pow(-1, i)*i/2));
             if (world.getBlockState(pos).canBeReplaced() && world.getBlockState(pos.below()).is(ModTags.Blocks.END_PLANTS_GROWABLE_ON)
-                    && !world.getBlockState(pos.below()).is(ModBlocks.CIRITE))
+                    && !world.getBlockState(pos.below()).is(ModBlocks.CIRITE.get()))
                 return pos;
         }
         return null;

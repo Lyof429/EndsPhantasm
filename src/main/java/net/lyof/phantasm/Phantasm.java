@@ -11,20 +11,17 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.lcc.sollib.api.common.registry.SolModContainer;
 import net.lyof.phantasm.block.ModBlockEntities;
 import net.lyof.phantasm.block.ModBlocks;
-import net.lyof.phantasm.config.ModConfig;
 import net.lyof.phantasm.effect.ModEffects;
-import net.lyof.phantasm.effect.ModPotions;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.entity.access.PolyppieCarrier;
 import net.lyof.phantasm.entity.custom.PolyppieEntity;
 import net.lyof.phantasm.item.ModItemGroups;
 import net.lyof.phantasm.item.ModItems;
 import net.lyof.phantasm.particle.ModParticles;
-import net.lyof.phantasm.setup.ModDataGenerator;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.setup.ModPackets;
-import net.lyof.phantasm.setup.ModRegistry;
+import net.lyof.phantasm.setup.ModRuntime;
 import net.lyof.phantasm.setup.compat.FarmersDelightCompat;
-import net.lyof.phantasm.setup.datagen.config.ConfiguredData;
 import net.lyof.phantasm.sound.ModSounds;
 import net.lyof.phantasm.world.ModWorldGeneration;
 import net.lyof.phantasm.world.biome.EndDataCompat;
@@ -35,7 +32,6 @@ import net.lyof.phantasm.world.structure.ModProcessorTypes;
 import net.lyof.phantasm.world.structure.ModStructures;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,8 +42,8 @@ public class Phantasm implements ModInitializer {
 
     @Override
 	public void onInitialize() {
-		ModConfig.register();
-		ConfiguredData.register();
+		MOD.createConfig(MOD_ID, 3.0, ModConfig::build);
+		ModRuntime.load();
 
 		if (Phantasm.isFarmersDelightLoaded())
 			FarmersDelightCompat.setup();
@@ -60,7 +56,6 @@ public class Phantasm implements ModInitializer {
 		ModParticles.register();
 		ModSounds.register();
 		ModEffects.register();
-		ModPotions.register();
 
 		EndDataCompat.register();
 		ModTreePlacerTypes.register();
@@ -73,10 +68,6 @@ public class Phantasm implements ModInitializer {
 		registerPackets();
 		registerEvents();
 		registerModules();
-
-		//TrinketsApi.registerTrinket(Items.DIAMOND, new Trinket() {});
-
-		if (!FabricLoader.getInstance().isDevelopmentEnvironment()) ModRegistry.clear();
 	}
 
 	private static void registerPackets() {

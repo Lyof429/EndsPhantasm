@@ -8,7 +8,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 public enum ModTiers implements Tier {
     CRYSTALLINE(Tiers.IRON.getLevel(), ConfigEntries.crystallineDurability, 8f, 1f, 17,
-            Ingredient.of(ModBlocks.CRYSTAL_SHARD, ModBlocks.VOID_CRYSTAL_SHARD))/*,
+            Ingredient.of(ModBlocks.CRYSTAL_SHARD.get(), ModBlocks.VOID_CRYSTAL_SHARD.get()))/*,
     RELIC(MiningLevels.NETHERITE, 3145, 10f, 4f, 0,
             Ingredient.empty())*/
     ;

@@ -52,7 +52,7 @@ public abstract class EntityMixin {
 
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     public void charmCursor(double cursorDeltaX, double cursorDeltaY, CallbackInfo ci) {
-        if (((Entity) (Object) this) instanceof LivingEntity living && living.hasEffect(ModEffects.CHARM))
+        if (((Entity) (Object) this) instanceof LivingEntity living && living.hasEffect(ModEffects.CHARM.get()))
             ci.cancel();
     }
 

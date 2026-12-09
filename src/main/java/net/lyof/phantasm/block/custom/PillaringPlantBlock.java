@@ -47,8 +47,8 @@ public class PillaringPlantBlock extends BushBlock implements BonemealableBlock 
 
     @Override
     public void performBonemeal(ServerLevel world, RandomSource random, BlockPos pos, BlockState state) {
-        if (state.is(ModBlocks.DRALGAE) && random.nextInt(10) == 0)
-            world.setBlockAndUpdate(pos.above(), ModBlocks.POMB.defaultBlockState());
+        if (state.is(ModBlocks.DRALGAE.get()) && random.nextInt(10) == 0)
+            world.setBlockAndUpdate(pos.above(), ModBlocks.POMB.get().defaultBlockState());
         else
             world.setBlockAndUpdate(pos.above(), this.defaultBlockState());
     }

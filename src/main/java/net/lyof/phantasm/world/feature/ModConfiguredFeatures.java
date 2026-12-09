@@ -42,9 +42,9 @@ public class ModConfiguredFeatures {
 
     public static void bootstrap(BootstapContext<ConfiguredFeature<?, ?>> context) {
         register(context, PREAM, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
-                BlockStateProvider.simple(ModBlocks.PREAM_LOG),
+                BlockStateProvider.simple(ModBlocks.PREAM.getLog().get()),
                 new PreamTrunkPlacer(3, 2, 6),
-                BlockStateProvider.simple(ModBlocks.PREAM_LEAVES),
+                BlockStateProvider.simple(ModBlocks.PREAM_LEAVES.get()),
                 new PreamFoliagePlacer(UniformInt.of(3, 5), ConstantInt.of(0)),
                 new TwoLayersFeatureSize(1, 0, 2)
                 ).dirt(BlockStateProvider.simple(Blocks.END_STONE))
@@ -54,7 +54,7 @@ public class ModConfiguredFeatures {
                                 1,
                                 0,
                                 new WeightedStateProvider(
-                                        SimpleWeightedRandomList.single(ModBlocks.HANGING_PREAM_LEAVES.defaultBlockState())
+                                        SimpleWeightedRandomList.single(ModBlocks.HANGING_PREAM_LEAVES.get().defaultBlockState())
                                 ),
                                 1,
                                 List.of(Direction.DOWN)
@@ -66,76 +66,76 @@ public class ModConfiguredFeatures {
                 new CrystalSpikeFeatureConfig(UniformInt.of(3, 5), 0.3f));
 
         register(context, FALLEN_STAR, SingleBlockFeature.INSTANCE,
-                new SizedBlockFeatureConfig(UniformInt.of(110, 180), BlockStateProvider.simple(ModBlocks.FALLEN_STAR)));
+                new SizedBlockFeatureConfig(UniformInt.of(110, 180), BlockStateProvider.simple(ModBlocks.FALLEN_STAR.get())));
 
         register(context, VIVID_NIHILIS, Feature.FLOWER, new RandomPatchConfiguration(
                 48, 6, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
-                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.VIVID_NIHILIS)))));
+                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.VIVID_NIHILIS.get())))));
 
         register(context, TALL_VIVID_NIHILIS, Feature.FLOWER, new RandomPatchConfiguration(
                 20, 10, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
-                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.TALL_VIVID_NIHILIS)))));
+                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.TALL_VIVID_NIHILIS.get())))));
 
         register(context, STARFLOWER, Feature.FLOWER, new RandomPatchConfiguration(
                 2, 8, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
-                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.STARFLOWER)))));
+                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.STARFLOWER.get())))));
 
         register(context, SHATTERED_TOWER, ShatteredTowerStructure.INSTANCE,
                 new CountConfiguration(UniformInt.of(50, 70)));
 
         register(context, RAW_PURPUR_COAL_ORE, Feature.ORE, new OreConfiguration(
-                new BlockMatchTest(ModBlocks.RAW_PURPUR), ModBlocks.RAW_PURPUR_COAL_ORE.defaultBlockState(), 24));
+                new BlockMatchTest(ModBlocks.RAW_PURPUR.get()), ModBlocks.RAW_PURPUR_COAL_ORE.get().defaultBlockState(), 24));
 
         register(context, OBLIVINE, OblivineFeature.INSTANCE,
-                BlockColumnConfiguration.simple(UniformInt.of(5, 8), BlockStateProvider.simple(ModBlocks.OBLIVINE)));
+                BlockColumnConfiguration.simple(UniformInt.of(5, 8), BlockStateProvider.simple(ModBlocks.OBLIVINE.get())));
 
         register(context, ACIDIC_NIHILIS, Feature.FLOWER, new RandomPatchConfiguration(
                 48, 6, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
-                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.ACIDIC_NIHILIS)))));
+                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.ACIDIC_NIHILIS.get())))));
 
         register(context, TALL_ACIDIC_NIHILIS, Feature.FLOWER, new RandomPatchConfiguration(
                 20, 10, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
-                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.TALL_ACIDIC_NIHILIS)))));
+                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.TALL_ACIDIC_NIHILIS.get())))));
 
         register(context, DRAGON_MINT, Feature.FLOWER, new RandomPatchConfiguration(
                 4, 2, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
-                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.DRAGON_MINT)))));
+                new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.DRAGON_MINT.get())))));
 
         register(context, DRALGAE, DralgaeFeature.INSTANCE,
-                new Sized2BlocksFeatureConfig(UniformInt.of(5, 10), BlockStateProvider.simple(ModBlocks.DRALGAE),
-                        BlockStateProvider.simple(ModBlocks.DRALGAE)));
+                new Sized2BlocksFeatureConfig(UniformInt.of(5, 10), BlockStateProvider.simple(ModBlocks.DRALGAE.get()),
+                        BlockStateProvider.simple(ModBlocks.DRALGAE.get())));
 
         register(context, TALL_DRALGAE, DralgaeFeature.INSTANCE,
-                new Sized2BlocksFeatureConfig(UniformInt.of(5, 20), BlockStateProvider.simple(ModBlocks.DRALGAE),
-                        BlockStateProvider.simple(ModBlocks.POMB)));
+                new Sized2BlocksFeatureConfig(UniformInt.of(5, 20), BlockStateProvider.simple(ModBlocks.DRALGAE.get()),
+                        BlockStateProvider.simple(ModBlocks.POMB.get())));
 
         register(context, HUGE_DRALGAE, HugeDralgaeFeature.INSTANCE,
                 new Sized2BlocksFeatureConfig(UniformInt.of(15, 30), BlockStateProvider.simple(Blocks.OBSIDIAN),
-                        BlockStateProvider.simple(ModBlocks.ACIDIC_MASS)));
+                        BlockStateProvider.simple(ModBlocks.ACIDIC_MASS.get())));
 
         register(context, CIRITE_SPIKE, SpikeFeature.INSTANCE,
                 new SizedBlockFeatureConfig(UniformInt.of(3, 10), new WeightedStateProvider(
-                        SimpleWeightedRandomList.<BlockState>builder().add(ModBlocks.CIRITE.defaultBlockState(), 9)
-                                .add(ModBlocks.CIRITE_IRON_ORE.defaultBlockState(), 1))));
+                        SimpleWeightedRandomList.<BlockState>builder().add(ModBlocks.CIRITE.get().defaultBlockState(), 9)
+                                .add(ModBlocks.CIRITE_IRON_ORE.get().defaultBlockState(), 1))));
 
         register(context, CIRITE_CEILING_SPIKE, CeilingSpikeFeature.INSTANCE,
                 new SizedBlockFeatureConfig(UniformInt.of(7, 13), new WeightedStateProvider(
-                        SimpleWeightedRandomList.<BlockState>builder().add(ModBlocks.CIRITE.defaultBlockState(), 7)
-                                .add(ModBlocks.CIRITE_IRON_ORE.defaultBlockState(), 2))));
+                        SimpleWeightedRandomList.<BlockState>builder().add(ModBlocks.CIRITE.get().defaultBlockState(), 7)
+                                .add(ModBlocks.CIRITE_IRON_ORE.get().defaultBlockState(), 2))));
 
         register(context, CHORAL_RIFF, ChoralFeature.INSTANCE,
                 new Sized2BlocksFeatureConfig(UniformInt.of(4, 9),
-                        SimpleStateProvider.simple(ModBlocks.CHORAL_BLOCK),
+                        SimpleStateProvider.simple(ModBlocks.CHORAL_BLOCK.get()),
                         new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
-                                .add(ModBlocks.CHORAL_FAN.defaultBlockState(), 200)
-                                .add(ModBlocks.DORMANT_POLYPPIE.defaultBlockState(), 1))));
+                                .add(ModBlocks.CHORAL_FAN.get().defaultBlockState(), 200)
+                                .add(ModBlocks.DORMANT_POLYPPIE.get().defaultBlockState(), 1))));
 
         register(context, CHORAL_FAN, ChoralFeature.INSTANCE,
                 new Sized2BlocksFeatureConfig(ConstantInt.of(0),
-                        SimpleStateProvider.simple(ModBlocks.CHORAL_BLOCK),
+                        SimpleStateProvider.simple(ModBlocks.CHORAL_BLOCK.get()),
                         new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
-                                .add(ModBlocks.CHORAL_FAN.defaultBlockState(), 200)
-                                .add(ModBlocks.DORMANT_POLYPPIE.defaultBlockState(), 1))));
+                                .add(ModBlocks.CHORAL_FAN.get().defaultBlockState(), 200)
+                                .add(ModBlocks.DORMANT_POLYPPIE.get().defaultBlockState(), 1))));
     }
 
 

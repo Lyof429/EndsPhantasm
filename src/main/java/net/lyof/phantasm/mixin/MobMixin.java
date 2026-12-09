@@ -21,7 +21,7 @@ public abstract class MobMixin extends LivingEntity {
 
     @Inject(method = "serverAiStep", at = @At("HEAD"), cancellable = true)
     private void charmAi(CallbackInfo ci) {
-        if (this.hasEffect(ModEffects.CHARM)) ci.cancel();
+        if (this.hasEffect(ModEffects.CHARM.get())) ci.cancel();
     }
 
     @Inject(method = "finalizeSpawn", at = @At("HEAD"))

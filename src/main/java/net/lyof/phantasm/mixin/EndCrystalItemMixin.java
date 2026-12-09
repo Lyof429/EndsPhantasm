@@ -26,7 +26,7 @@ public class EndCrystalItemMixin {
         if (block == Blocks.OBSIDIAN) {
             if (original.call(instance, block) || instance.is(ModTags.Blocks.END_CRYSTAL_PLACEABLE_ON))
                 return true;
-            if (instance.is(ModBlocks.CHALLENGE_RUNE))
+            if (instance.is(ModBlocks.CHALLENGE_RUNE.get()))
                     return context.getPlayer() instanceof ServerPlayer serverPlayer
                             && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof ChallengeRuneBlockEntity rune
                             && rune.canStart(serverPlayer);

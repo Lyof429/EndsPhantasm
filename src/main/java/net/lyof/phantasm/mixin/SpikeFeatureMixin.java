@@ -29,8 +29,8 @@ public abstract class SpikeFeatureMixin {
             if (Math.random() < crying * crying * crying)
                 state = Blocks.CRYING_OBSIDIAN.defaultBlockState();
             else if (Math.random() < 0.35)
-                state = Math.random() < 0.4 ? ModBlocks.POLISHED_OBSIDIAN.defaultBlockState()
-                        : ModBlocks.POLISHED_OBSIDIAN_BRICKS.defaultBlockState();
+                state = Math.random() < 0.4 ? ModBlocks.POLISHED_OBSIDIAN.get().defaultBlockState()
+                        : ModBlocks.POLISHED_OBSIDIAN_BRICKS.get().defaultBlockState();
         }
 
         original.call(instance, modifiableWorld, pos, state);

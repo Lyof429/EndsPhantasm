@@ -496,7 +496,7 @@ public class PolyppieEntity extends TamableAnimal implements VariantHolder<Polyp
 
         public static Variant getDefault() {
             if (DEFAULT == null)
-                DEFAULT = new Variant(DEFAULT_ID, ModBlocks.CHORAL_BLOCK.asItem(), Phantasm.MOD.makeID("textures/entity/polyppie/polyppie.png"));
+                DEFAULT = new Variant(DEFAULT_ID, ModBlocks.CHORAL_BLOCK.get().asItem(), Phantasm.MOD.makeID("textures/entity/polyppie/polyppie.png"));
             return DEFAULT;
         }
 

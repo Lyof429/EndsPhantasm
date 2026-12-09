@@ -1,13 +1,8 @@
-package net.lyof.phantasm.setup.datagen.fabric;
+package net.lyof.phantasm.setup.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
-import net.lyof.phantasm.setup.ModRegistry;
-import net.lyof.phantasm.setup.ModTags;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 
 import java.util.concurrent.CompletableFuture;
 

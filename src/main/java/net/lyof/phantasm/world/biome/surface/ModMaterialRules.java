@@ -18,7 +18,7 @@ public class ModMaterialRules {
         return SurfaceRules.state(b.defaultBlockState());
     }
 
-    private static final SurfaceRules.RuleSource RAW_PURPUR = block(ModBlocks.RAW_PURPUR);
+    private static final SurfaceRules.RuleSource RAW_PURPUR = block(ModBlocks.RAW_PURPUR.get());
 
     public static SurfaceRules.RuleSource createPhantasmRules() {
 

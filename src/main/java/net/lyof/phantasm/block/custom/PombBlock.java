@@ -41,7 +41,7 @@ public class PombBlock extends FallingBlock {
         for (Entity entity : world.getEntities(null, new AABB(pos).inflate(5))) {
             if (entity instanceof LivingEntity living) {
                 living.hurt(living.damageSources().dragonBreath(), (float) ConfigEntries.fallingPombDamage);
-                living.addEffect(new MobEffectInstance(ModEffects.CORROSION, ConfigEntries.fallingPombDuration, ConfigEntries.fallingPombAmplifier));
+                living.addEffect(new MobEffectInstance(ModEffects.CORROSION.get(), ConfigEntries.fallingPombDuration, ConfigEntries.fallingPombAmplifier));
                 entity.setDeltaMovement(entity.position().add(0, 0.5, 0).subtract(pos.getCenter()).normalize().scale(3));
             }
         }

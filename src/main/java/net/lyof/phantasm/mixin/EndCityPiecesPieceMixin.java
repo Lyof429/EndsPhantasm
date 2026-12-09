@@ -1,5 +1,6 @@
 package net.lyof.phantasm.mixin;
 
+import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.block.entity.ChallengeRuneBlockEntity;
@@ -28,7 +29,7 @@ import java.util.List;
 @Mixin(EndCityPieces.EndCityPiece.class)
 public abstract class EndCityPiecesPieceMixin extends TemplateStructurePiece {
     @Unique private static final ResourceLocation CHALLENGE_ID = Phantasm.MOD.makeID("elytra");
-    @Unique private static final ResourceLocation STRUCTURE_ID = ResourceLocation.tryBuild("minecraft", "end_city/ship");
+    @Unique private static final ResourceLocation STRUCTURE_ID = Identifier.of("minecraft", "end_city/ship");
 
     @Shadow protected abstract ResourceLocation makeTemplateLocation();
 
@@ -45,7 +46,7 @@ public abstract class EndCityPiecesPieceMixin extends TemplateStructurePiece {
             pos = pos.relative(axis.getClockWise(), ConfigEntries.elytraChallengeOffset.get(0).intValue())
                     .below(ConfigEntries.elytraChallengeOffset.get(1).intValue())
                     .relative(axis, ConfigEntries.elytraChallengeOffset.get(2).intValue());
-            world.setBlock(pos, ModBlocks.CHALLENGE_RUNE.defaultBlockState(), Block.UPDATE_ALL);
+            world.setBlock(pos, ModBlocks.CHALLENGE_RUNE.get().defaultBlockState(), Block.UPDATE_ALL);
 
             if (world.getBlockEntity(pos) instanceof ChallengeRuneBlockEntity rune) {
                 rune.setChallenge(CHALLENGE_ID);

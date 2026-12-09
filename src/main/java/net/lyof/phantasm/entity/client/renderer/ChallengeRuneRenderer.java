@@ -2,6 +2,7 @@ package net.lyof.phantasm.entity.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.block.challenge.Challenge;
@@ -48,7 +49,7 @@ public class ChallengeRuneRenderer implements BlockEntityRenderer<ChallengeRuneB
     }
 
 
-    public static final ResourceLocation TOWER_BASE_TEXTURE = ResourceLocation.tryBuild("minecraft", "textures/block/obsidian.png");
+    public static final ResourceLocation TOWER_BASE_TEXTURE = Identifier.of("minecraft", "textures/block/obsidian.png");
     public static final ResourceLocation RUNE_BARRIER_TEXTURE = Phantasm.MOD.makeID("textures/particle/rune_barrier.png");
 
     @Override
@@ -60,7 +61,7 @@ public class ChallengeRuneRenderer implements BlockEntityRenderer<ChallengeRuneB
         if (world == null) return;
         Player player = Minecraft.getInstance().player;
 
-        BlockState state = ModBlocks.CHALLENGE_RUNE.defaultBlockState()
+        BlockState state = ModBlocks.CHALLENGE_RUNE.get().defaultBlockState()
                 .setValue(ChallengeRuneBlock.COMPLETED, self.hasCompleted(player));
 
 

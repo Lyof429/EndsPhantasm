@@ -2,20 +2,12 @@ package net.lyof.phantasm.setup;
 
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
-import net.fabricmc.fabric.api.registry.FuelRegistry;
-import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
-import net.lyof.phantasm.setup.datagen.fabric.*;
+import net.lyof.phantasm.setup.datagen.*;
 import net.lyof.phantasm.world.biome.ModBiomes;
 import net.lyof.phantasm.world.feature.ModConfiguredFeatures;
 import net.lyof.phantasm.world.feature.ModPlacedFeatures;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.util.Tuple;
-import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
-
-import java.util.Map;
 
 public class ModDataGenerator implements DataGeneratorEntrypoint {
 	@Override

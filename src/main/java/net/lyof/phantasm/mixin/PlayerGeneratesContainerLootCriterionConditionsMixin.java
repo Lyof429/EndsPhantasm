@@ -2,7 +2,7 @@ package net.lyof.phantasm.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.lyof.phantasm.setup.datagen.fabric.ModAdvancementProvider;
+import net.lyof.phantasm.setup.datagen.ModAdvancementProvider;
 import net.minecraft.advancements.critereon.LootTableTrigger;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;

@@ -1,4 +1,4 @@
-package net.lyof.phantasm.setup.datagen.fabric;
+package net.lyof.phantasm.setup.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.lyof.phantasm.setup.ModTags;

@@ -2,6 +2,7 @@ package net.lyof.phantasm.block.entity;
 
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.block.ModBlockEntities;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.block.challenge.Challenge;
@@ -40,7 +41,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class ChallengeRuneBlockEntity extends BlockEntity {
-    private static final ResourceLocation DRAGON = ResourceLocation.tryBuild("minecraft", "end/kill_dragon");
+    private static final ResourceLocation DRAGON = Identifier.of("minecraft", "end/kill_dragon");
 
     private final List<UUID> completedPlayerUuids;
     private final List<UUID> challengerUuids;
@@ -55,7 +56,7 @@ public class ChallengeRuneBlockEntity extends BlockEntity {
         super(ModBlockEntities.CHALLENGE_RUNE, pos, state);
         this.completedPlayerUuids = new ArrayList<>();
         this.challengerUuids = new ArrayList<>();
-        this.bossbar = new ServerBossEvent(ModBlocks.CHALLENGE_RUNE.getName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_20);
+        this.bossbar = new ServerBossEvent(ModBlocks.CHALLENGE_RUNE.get().getName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_20);
 
         this.tick = -1;
     }

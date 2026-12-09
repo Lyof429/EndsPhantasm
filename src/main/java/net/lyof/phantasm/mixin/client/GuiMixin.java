@@ -31,7 +31,7 @@ public abstract class GuiMixin {
                                     Operation<Void> original) {
 
         if (v == 9 && (u == 16 || u == 25 || u == 34) && texture.equals(VANILLA_ICONS)
-                && this.getCameraPlayer().hasEffect(ModEffects.CORROSION)) {
+                && this.getCameraPlayer().hasEffect(ModEffects.CORROSION.get())) {
 
             int offset = (int) Math.round(Math.pow(Math.sin((x + this.getCameraPlayer().level().getDayTime()) / 2f), 2));
             instance.blit(CORROSION_ARMOR, x, y + offset, 0, 0, 9, 9, 9, 9);

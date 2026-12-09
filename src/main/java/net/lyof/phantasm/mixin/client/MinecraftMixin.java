@@ -17,19 +17,19 @@ public class MinecraftMixin {
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     public void charmAttack(CallbackInfoReturnable<Boolean> cir) {
-        if (this.player != null && this.player.hasEffect(ModEffects.CHARM))
+        if (this.player != null && this.player.hasEffect(ModEffects.CHARM.get()))
             cir.setReturnValue(false);
     }
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     public void charmItemUse(CallbackInfo ci) {
-        if (this.player != null && this.player.hasEffect(ModEffects.CHARM))
+        if (this.player != null && this.player.hasEffect(ModEffects.CHARM.get()))
             ci.cancel();
     }
 
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     public void charmBlockBreaking(CallbackInfo ci) {
-        if (this.player != null && this.player.hasEffect(ModEffects.CHARM))
+        if (this.player != null && this.player.hasEffect(ModEffects.CHARM.get()))
             ci.cancel();
     }
 }

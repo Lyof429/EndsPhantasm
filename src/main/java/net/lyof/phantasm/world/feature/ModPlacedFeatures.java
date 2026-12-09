@@ -40,7 +40,7 @@ public class ModPlacedFeatures {
         register(context, PREAM, configLookup.getOrThrow(ModConfiguredFeatures.PREAM),
                 VegetationPlacements.treePlacement(
                         PlacementUtils.countExtra(1, 0.5f, 2),
-                        ModBlocks.PREAM_SAPLING));
+                        ModBlocks.PREAM_SAPLING.get()));
 
         register(context, CRYSTAL_SPIKE, configLookup.getOrThrow(ModConfiguredFeatures.CRYSTAL_SPIKE),
                 InSquarePlacement.spread(),

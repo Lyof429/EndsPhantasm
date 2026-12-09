@@ -3,11 +3,13 @@ package net.lyof.phantasm.setup.compat;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
+import net.lcc.sollib.api.common.registry.holder.BlockHolder;
+import net.lcc.sollib.api.common.registry.holder.ItemHolder;
+import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.item.ModFoods;
 import net.lyof.phantasm.item.ModItems;
 import net.lyof.phantasm.item.ModTiers;
-import net.lyof.phantasm.setup.ModRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -30,17 +32,17 @@ public class FarmersDelightCompat {
     }
 
     public static void register() {
-        ModItems.CRYSTALLINE_KNIFE = ModRegistry.ofItem("crystalline_knife",
-                new KnifeItem(ModTiers.CRYSTALLINE, 1.5f, -2f, new FabricItemSettings())).build();
+        ModItems.CRYSTALLINE_KNIFE = Phantasm.MOD.register(ItemHolder.class, "crystalline_knife",
+                () -> new KnifeItem(ModTiers.CRYSTALLINE, 1.5f, -2f, new FabricItemSettings()));
 
-        ModBlocks.PREAM_CABINET = ModRegistry.ofBlock("pream_cabinet",
-                new CabinetBlock(FabricBlockSettings.copyOf(Blocks.BARREL).mapColor(MapColor.TERRACOTTA_YELLOW))).build();
+        ModBlocks.PREAM_CABINET = Phantasm.MOD.register(BlockHolder.class, "pream_cabinet",
+                () -> new CabinetBlock(FabricBlockSettings.copyOf(Blocks.BARREL).mapColor(MapColor.TERRACOTTA_YELLOW))).withItem();
 
         ItemGroupEvents.modifyEntriesEvent(getKey(ModCreativeTabs.TAB_FARMERS_DELIGHT)).register(entries -> {
             entries.addAfter(vectorwing.farmersdelight.common.registry.ModItems.IRON_KNIFE.get(),
-                    ModItems.CRYSTALLINE_KNIFE);
+                    ModItems.CRYSTALLINE_KNIFE.get());
             entries.addAfter(vectorwing.farmersdelight.common.registry.ModBlocks.WARPED_CABINET.get(),
-                    ModBlocks.PREAM_CABINET);
+                    ModBlocks.PREAM_CABINET.get());
         });
     }
 

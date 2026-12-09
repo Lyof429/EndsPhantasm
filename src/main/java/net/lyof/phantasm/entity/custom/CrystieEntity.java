@@ -177,7 +177,7 @@ public class CrystieEntity extends Animal {
         InteractionResult result = super.mobInteract(player, hand);
 
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.is(ModBlocks.VOID_CRYSTAL_GLASS.asItem())) {
+        if (stack.is(ModBlocks.VOID_CRYSTAL_GLASS.get().asItem())) {
             this.discard();
             stack.shrink(1);
             player.addItem(Items.END_CRYSTAL.getDefaultInstance());

@@ -44,42 +44,42 @@ public abstract class LivingEntityMixin extends Entity implements Challenger, Co
 
     @WrapOperation(method = "eat", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
     public void keepOblifruit(ItemStack instance, int amount, Operation<Void> original) {
-        if (instance.is(ModItems.OBLIFRUIT) && Math.random() < 0.05 && instance.getCount() < instance.getMaxStackSize()) {
+        if (instance.is(ModItems.OBLIFRUIT.get()) && Math.random() < 0.05 && instance.getCount() < instance.getMaxStackSize()) {
             instance.grow(1);
             return;
         }
-        if (instance.is(ModItems.OBLIFRUIT) && Math.random() < 0.4) return;
+        if (instance.is(ModItems.OBLIFRUIT.get()) && Math.random() < 0.4) return;
         original.call(instance, amount);
     }
 
     @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"))
     public float applyVulnerability(float original) {
-        if (!this.hasEffect(ModEffects.CORROSION)) return original;
+        if (!this.hasEffect(ModEffects.CORROSION.get())) return original;
 
-        int i = this.getEffect(ModEffects.CORROSION).getAmplifier() + 1;
+        int i = this.getEffect(ModEffects.CORROSION.get()).getAmplifier() + 1;
         return original * (1 + (float) ConfigEntries.corrosionMultiplier * i);
     }
 
     @WrapMethod(method = "hurt")
     public boolean doAttackEffects(DamageSource source, float amount, Operation<Boolean> original) {
-        if (source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.CHARM))
+        if (source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.CHARM.get()))
             return false;
 
         boolean v = original.call(source, amount);
 
         if (source.getEntity() instanceof Corrosive corrosive && corrosive.isCorrosive())
-            this.addEffect(new MobEffectInstance(ModEffects.CORROSION, ConfigEntries.corrosiveDuration, ConfigEntries.corrosiveAmplifier));
+            this.addEffect(new MobEffectInstance(ModEffects.CORROSION.get(), ConfigEntries.corrosiveDuration, ConfigEntries.corrosiveAmplifier));
         return v;
     }
 
     @Inject(method = "getSpeed()F", at = @At("HEAD"), cancellable = true)
     public void charmMovementSpeed(CallbackInfoReturnable<Float> cir) {
-        if (this.hasEffect(ModEffects.CHARM)) cir.setReturnValue(0f);
+        if (this.hasEffect(ModEffects.CHARM.get())) cir.setReturnValue(0f);
     }
 
     @Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true)
     public void charmMovement(CallbackInfo ci) {
-        if (this.hasEffect(ModEffects.CHARM)) ci.cancel();
+        if (this.hasEffect(ModEffects.CHARM.get())) ci.cancel();
     }
 
     @Inject(method = "die", at = @At("HEAD"))

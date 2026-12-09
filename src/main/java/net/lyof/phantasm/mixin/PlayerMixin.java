@@ -47,7 +47,7 @@ public abstract class PlayerMixin extends LivingEntity implements Challenger, Po
 
 	@Inject(method = "getSpeed()F", at = @At("HEAD"), cancellable = true)
 	public void charmMovementSpeed(CallbackInfoReturnable<Float> cir) {
-		if (this.hasEffect(ModEffects.CHARM)) cir.setReturnValue(0f);
+		if (this.hasEffect(ModEffects.CHARM.get())) cir.setReturnValue(0f);
 	}
 
 

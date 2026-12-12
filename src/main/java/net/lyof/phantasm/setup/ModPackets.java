@@ -75,7 +75,7 @@ public class ModPackets {
             int eventType = buf.readInt();
 
             if (eventType == 0)
-                ReloadListener.INSTANCE.reloadClient();
+                ReloadListener.Client.preload();
             else if (eventType == 1)
                 PolyppieEntity.Variant.read(buf);
         }

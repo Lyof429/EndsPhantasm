@@ -123,7 +123,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                         FrameType.TASK,
                         true, true, false)
                 .addCriterion("killed_sour_sludge", KilledTrigger.TriggerInstance.playerKilledEntity(
-                        EntityPredicate.Builder.entity().of(ModEntities.SOUR_SLUDGE),
+                        EntityPredicate.Builder.entity().of(ModEntities.SOUR_SLUDGE.get()),
                         DamageSourcePredicate.ANY
                 ))
                 .rewards(AdvancementRewards.EMPTY)
@@ -152,7 +152,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 .addCriterion("shot_choral_arrow", KilledTrigger.TriggerInstance.playerKilledEntity(
                         EntityPredicate.ANY,
                         DamageSourcePredicate.Builder.damageType()
-                                .direct(EntityPredicate.Builder.entity().of(ModEntities.CHORAL_ARROW))
+                                .direct(EntityPredicate.Builder.entity().of(ModEntities.CHORAL_ARROW.get()))
                 ))
                 .rewards(AdvancementRewards.EMPTY)
                 .parent(CHORAL_RIFF)

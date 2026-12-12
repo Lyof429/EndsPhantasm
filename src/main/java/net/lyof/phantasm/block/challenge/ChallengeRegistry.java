@@ -24,6 +24,8 @@ public class ChallengeRegistry {
     }
 
     public static void clear() {
-        ImmutableSet.copyOf(REGISTRY.entrySet()).stream().filter(e -> e.getValue().dataDriven).forEach(REGISTRY::remove);
+        ImmutableSet.copyOf(REGISTRY.entrySet()).stream()
+                .filter(e -> e.getValue().dataDriven)
+                .forEach(e -> REGISTRY.remove(e.getKey()));
     }
 }

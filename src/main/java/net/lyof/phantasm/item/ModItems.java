@@ -17,6 +17,8 @@ import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
 import net.minecraft.data.models.model.ModelTemplate;
 import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -113,15 +115,15 @@ public class ModItems {
     private static final ModelTemplate SPAWN_EGG = new ModelTemplate(Optional.of(Identifier.of("minecraft", "item/template_spawn_egg")), Optional.empty());
 
     public static final ItemHolder CRYSTIE_SPAWN_EGG = register("crystie_spawn_egg",
-            () -> new SpawnEggItem(ModEntities.CRYSTIE, 0xB7C6E2, 0x5E58A0, new FabricItemSettings()))
+            () -> new SpawnEggItem((EntityType<? extends Mob>) ModEntities.CRYSTIE.get(), 0xB7C6E2, 0x5E58A0, new FabricItemSettings()))
             .withModel(SPAWN_EGG);
     public static final ItemHolder BEHEMOTH_SPAWN_EGG = register("behemoth_spawn_egg",
-            () -> new SpawnEggItem(ModEntities.BEHEMOTH, 0x60548D, 0x1C1947, new FabricItemSettings()))
+            () -> new SpawnEggItem((EntityType<? extends Mob>) ModEntities.BEHEMOTH.get(), 0x60548D, 0x1C1947, new FabricItemSettings()))
             .withModel(SPAWN_EGG);
     public static final ItemHolder POLYPPIE_SPAWN_EGG = register("polyppie_spawn_egg",
-            () -> new SpawnEggItem(ModEntities.POLYPPIE, 0xCD98BC, 0xF6EAEA, new FabricItemSettings()))
+            () -> new SpawnEggItem((EntityType<? extends Mob>) ModEntities.POLYPPIE.get(), 0xCD98BC, 0xF6EAEA, new FabricItemSettings()))
             .withModel(SPAWN_EGG);
     public static final ItemHolder SOUR_SLUDGE_SPAWN_EGG = register("sour_sludge_spawn_egg",
-            () -> new SpawnEggItem(ModEntities.SOUR_SLUDGE, 0xca2656, 0x5d2a4d, new FabricItemSettings()))
+            () -> new SpawnEggItem((EntityType<? extends Mob>) ModEntities.SOUR_SLUDGE.get(), 0xca2656, 0x5d2a4d, new FabricItemSettings()))
             .withModel(SPAWN_EGG);
 }

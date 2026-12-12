@@ -3,9 +3,7 @@ package net.lyof.phantasm;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.lcc.sollib.api.common.SolRegistries;
 import net.lyof.phantasm.block.ModBlockEntities;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.entity.client.ModModelLayers;
@@ -19,7 +17,6 @@ import net.lyof.phantasm.setup.ModPackets;
 import net.lyof.phantasm.setup.ModRuntime;
 import net.lyof.phantasm.setup.ReloadListener;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.server.packs.PackType;
 
 public class PhantasmClient implements ClientModInitializer {
     @Override
@@ -30,22 +27,19 @@ public class PhantasmClient implements ClientModInitializer {
         registerRenderers();
         ParticleFactoryRegistry.getInstance().register(ModParticles.ZZZ, ZzzParticle.Factory::new);
 
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new ReloadListener.Client());
+        SolRegistries.Data.RELOAD.register(new ReloadListener.Client());
     }
 
     private static void registerRenderers() {
-        EntityRendererRegistry.register(ModEntities.CRYSTIE, CrystieRenderer::new);
-        EntityModelLayerRegistry.registerModelLayer(ModModelLayers.CRYSTIE, CrystieModel::getTexturedModelData);
+        ModEntities.CRYSTIE.addRenderer(CrystieRenderer::new)
+                .addModelLayer(ModModelLayers.CRYSTIE, CrystieModel::getTexturedModelData);
+        ModEntities.BEHEMOTH.addRenderer(BehemothRenderer::new)
+                .addModelLayer(ModModelLayers.BEHEMOTH, BehemothModel::getTexturedModelData);
+        ModEntities.POLYPPIE.addRenderer(PolyppieRenderer::new)
+                .addModelLayer(ModModelLayers.POLYPPIE, PolyppieModel::getTexturedModelData);
+        ModEntities.SOUR_SLUDGE.addRenderer(SourSludgeRenderer::new);
+        ModEntities.CHORAL_ARROW.addRenderer(ChoralArrowRenderer::new);
 
-        EntityRendererRegistry.register(ModEntities.BEHEMOTH, BehemothRenderer::new);
-        EntityModelLayerRegistry.registerModelLayer(ModModelLayers.BEHEMOTH, BehemothModel::getTexturedModelData);
-
-        EntityRendererRegistry.register(ModEntities.POLYPPIE, PolyppieRenderer::new);
-        EntityModelLayerRegistry.registerModelLayer(ModModelLayers.POLYPPIE, PolyppieModel::getTexturedModelData);
-
-        EntityRendererRegistry.register(ModEntities.SOUR_SLUDGE, SourSludgeRenderer::new);
-
-        EntityRendererRegistry.register(ModEntities.CHORAL_ARROW, ChoralArrowRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.CHALLENGE_RUNE, ChallengeRuneRenderer::new);
     }
 

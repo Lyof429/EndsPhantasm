@@ -44,7 +44,7 @@ public class ChoralArrowEntity extends Arrow {
     }
 
     public static ChoralArrowEntity create(Level world, double x, double y, double z) {
-        ChoralArrowEntity arrow = new ChoralArrowEntity(ModEntities.CHORAL_ARROW, world);
+        ChoralArrowEntity arrow = new ChoralArrowEntity((EntityType<? extends Arrow>) ModEntities.CHORAL_ARROW.get(), world);
         arrow.setPos(x, y, z);
         return arrow;
     }

@@ -71,7 +71,7 @@ public class PolyppieEntity extends TamableAnimal implements VariantHolder<Polyp
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel world, AgeableMob entity) {
-        return ModEntities.POLYPPIE.create(world);
+        return (AgeableMob) ModEntities.POLYPPIE.get().create(world);
     }
 
     @Override
@@ -388,7 +388,7 @@ public class PolyppieEntity extends TamableAnimal implements VariantHolder<Polyp
                 this.setOwnerUUID(null);
                 this.unsetRemoved();
 
-                PolyppieEntity polyppie = ModEntities.POLYPPIE.create(this.level());
+                PolyppieEntity polyppie = (PolyppieEntity) ModEntities.POLYPPIE.get().create(this.level());
                 polyppie.load(this.saveWithoutId(new CompoundTag()));
                 this.level().addFreshEntity(polyppie);
 

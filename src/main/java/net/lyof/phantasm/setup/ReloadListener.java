@@ -1,9 +1,9 @@
 package net.lyof.phantasm.setup;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
-import net.lyof.phantasm.Phantasm;
+import com.google.gson.JsonObject;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.lcc.sollib.api.common.data.reload.IReloadListener;
 import net.lyof.phantasm.block.challenge.Challenge;
 import net.lyof.phantasm.block.challenge.ChallengeRegistry;
 import net.lyof.phantasm.entity.custom.PolyppieEntity;
@@ -16,9 +16,11 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.util.Map;
 
-public class ReloadListener {
-    public static final ReloadListener INSTANCE = new ReloadListener();
+public class ReloadListener implements IReloadListener {
+    @Override
+    public void reload(ResourceManager manager) {}
 
+    @Override
     public void preload(ResourceManager manager) {
         EndDataCompat.clear();
         ChallengeRegistry.clear();
@@ -26,81 +28,48 @@ public class ReloadListener {
 
         for (Map.Entry<ResourceLocation, Resource> entry : manager.listResources("worldgen/end_biomes",
                 path -> path.toString().endsWith(".json")).entrySet()) {
+            JsonObject json = IReloadListener.open(entry);
+            if (json == null) continue;
 
-            try {
-                String content = new String(entry.getValue().open().readAllBytes());
-                JsonElement json = new Gson().fromJson(content, JsonElement.class);
-
-                if (json == null || !json.isJsonObject()) continue;
-
-                EndDataCompat.read(json.getAsJsonObject());
-            }
-            catch (Throwable e) {
-                Phantasm.log("Could not read data file " + entry.getKey(), 2);
-            }
+            EndDataCompat.read(json);
         }
 
         FileToIdConverter finder = FileToIdConverter.json("challenges");
         for (Map.Entry<ResourceLocation, Resource> entry : finder.listMatchingResources(manager).entrySet()) {
-            try {
-                String content = new String(entry.getValue().open().readAllBytes());
-                JsonElement json = new Gson().fromJson(content, JsonElement.class);
+            JsonObject json = IReloadListener.open(entry);
+            if (json == null) continue;
 
-                if (json == null || !json.isJsonObject()) continue;
-
-                Challenge.read(finder.fileToId(entry.getKey()), json.getAsJsonObject());
-            }
-            catch (Throwable e) {
-                Phantasm.log("Could not read data file " + entry.getKey(), 2);
-            }
+            Challenge.read(finder.fileToId(entry.getKey()), json);
         }
 
         finder = FileToIdConverter.json("entities/polyppie_variants");
         for (Map.Entry<ResourceLocation, Resource> entry : finder.listMatchingResources(manager).entrySet()) {
-            try {
-                String content = new String(entry.getValue().open().readAllBytes());
-                JsonElement json = new Gson().fromJson(content, JsonElement.class);
+            JsonObject json = IReloadListener.open(entry);
+            if (json == null) continue;
 
-                if (json == null || !json.isJsonObject()) continue;
-
-                PolyppieEntity.Variant.read(finder.fileToId(entry.getKey()), json.getAsJsonObject());
-            }
-            catch (Throwable e) {
-                Phantasm.log("Could not read data file " + entry.getKey(), 2);
-            }
+            PolyppieEntity.Variant.read(finder.fileToId(entry.getKey()), json);
         }
     }
 
-    public void reloadClient() {
-        PolyppieEntity.Variant.clear();
-
-        DiscVisuals.load();
-    }
 
 
-    public static class Client implements SimpleSynchronousResourceReloadListener {
-        @Override
-        public ResourceLocation getFabricId() {
-            return Phantasm.MOD.makeID("client_reload_listener");
+    @Environment(EnvType.CLIENT)
+    public static class Client implements IReloadListener {
+        public static void preload() {
+            PolyppieEntity.Variant.clear();
+            DiscVisuals.load();
         }
 
         @Override
-        public void onResourceManagerReload(ResourceManager manager) {
+        public void reload(ResourceManager manager) {
             DiscVisuals.clear();
 
             FileToIdConverter finder = FileToIdConverter.json("disc_visuals");
             for (Map.Entry<ResourceLocation, Resource> entry : finder.listMatchingResources(manager).entrySet()) {
-                try {
-                    String content = new String(entry.getValue().open().readAllBytes());
-                    JsonElement json = new Gson().fromJson(content, JsonElement.class);
+                JsonObject json = IReloadListener.open(entry);
+                if (json == null) continue;
 
-                    if (json == null || !json.isJsonObject()) continue;
-
-                    DiscVisuals.read(json.getAsJsonObject());
-                }
-                catch (Throwable e) {
-                    Phantasm.log("Could not read resource file " + entry.getKey(), 2);
-                }
+                DiscVisuals.read(json);
             }
         }
     }

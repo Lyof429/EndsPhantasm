@@ -1,7 +1,5 @@
 package net.lyof.phantasm.config;
 
-import net.lyof.phantasm.block.challenge.Challenge;
-
 import java.util.List;
 
 public class ConfigEntries {
@@ -67,19 +65,19 @@ public class ConfigEntries {
         fallingPombAmplifier = new ConfigEntry<>("acidburnt_abysses.equipment.corrosion.falling_pomb.amplifier", 0).get();
     */}
 
-    public static boolean doRawPurpur;
-    public static int rawPurpurStart;
+    public static boolean doRawPurpur = true;
+    public static int rawPurpurStart = 27;
 
     public static boolean doFallenStars;
 
     public static String datapackMode = "";
     public static double noiseScale = 2;
-    public static double endHighlandsWeight;
-    public static double dreamingDenWeight;
-    public static double acidburntAbyssesWeight;
+    public static double endHighlandsWeight = 2;
+    public static double dreamingDenWeight = 1;
+    public static double acidburntAbyssesWeight = 1;
 
-    public static boolean outerEndFirst;
-    public static boolean beginCutscene;
+    public static boolean outerEndFirst = true;
+    public static boolean beginCutscene = true;
 
     public static boolean darkEnd;
 
@@ -107,13 +105,13 @@ public class ConfigEntries {
     public static int chorusSaladStack = 1;
 
     public static int crystallineDurability;
-    public static double crystallineXpBoost;
+    public static double crystallineXpBoost = 3;
 
-    public static int choralArrowCrossbowRange;
-    public static int choralArrowCharm;
+    public static int choralArrowCrossbowRange = 16;
+    public static int choralArrowCharm = 20;
     public static int choralArrowCharmPlayer;
 
-    public static int subwooferRange;
+    public static int subwooferRange = 16;
 
     public static double corrosionMultiplier;
 

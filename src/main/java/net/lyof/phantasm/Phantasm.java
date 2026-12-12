@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.lcc.sollib.api.common.SolRegistries;
 import net.lcc.sollib.api.common.registry.SolModContainer;
 import net.lyof.phantasm.block.ModBlockEntities;
 import net.lyof.phantasm.block.ModBlocks;
@@ -21,6 +22,7 @@ import net.lyof.phantasm.particle.ModParticles;
 import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.setup.ModPackets;
 import net.lyof.phantasm.setup.ModRuntime;
+import net.lyof.phantasm.setup.ReloadListener;
 import net.lyof.phantasm.setup.compat.FarmersDelightCompat;
 import net.lyof.phantasm.sound.ModSounds;
 import net.lyof.phantasm.world.ModWorldGeneration;
@@ -68,6 +70,8 @@ public class Phantasm implements ModInitializer {
 		registerPackets();
 		registerEvents();
 		registerModules();
+
+		SolRegistries.Data.RELOAD.register(new ReloadListener());
 	}
 
 	private static void registerPackets() {

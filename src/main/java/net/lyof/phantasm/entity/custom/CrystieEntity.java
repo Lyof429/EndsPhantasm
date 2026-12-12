@@ -71,7 +71,7 @@ public class CrystieEntity extends Animal {
 
     @Override
     public Animal getBreedOffspring(ServerLevel world, AgeableMob entity) {
-        return ModEntities.CRYSTIE.create(world);
+        return (Animal) ModEntities.CRYSTIE.get().create(world);
     }
 
     @Override

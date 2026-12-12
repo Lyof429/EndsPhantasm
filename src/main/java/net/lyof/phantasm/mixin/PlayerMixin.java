@@ -83,7 +83,7 @@ public abstract class PlayerMixin extends LivingEntity implements Challenger, Po
 	@Override
 	public PolyppieEntity phantasm_getPolyppie() {
 		if (!this.getEntityData().get(POLYPPIE).isEmpty() && this.level() != null && this.polyppie == null) {
-			this.polyppie = ModEntities.POLYPPIE.create(this.level());
+			this.polyppie = (PolyppieEntity) ModEntities.POLYPPIE.get().create(this.level());
 			this.polyppie.load(this.getEntityData().get(POLYPPIE));
 			this.polyppie.tame((Player) (Object) this);
 			this.polyppie.remove(RemovalReason.UNLOADED_WITH_PLAYER);

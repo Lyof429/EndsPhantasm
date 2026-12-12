@@ -31,7 +31,7 @@ public class ServerPlayerInteractionManagerMixin {
 
             BlockPos pos = hitResult.getBlockPos().above();
 
-            AABB boundingBox = ModEntities.POLYPPIE.getAABB(hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z);
+            AABB boundingBox = ModEntities.POLYPPIE.get().getAABB(hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z);
             List<AABB> occupiedSpace = new ArrayList<>();
             for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1))) {
                 if (!world.getBlockState(p).getCollisionShape(world, p).isEmpty())

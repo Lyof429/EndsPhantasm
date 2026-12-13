@@ -1,13 +1,13 @@
 package net.lyof.phantasm.item;
 
 import net.lyof.phantasm.block.ModBlocks;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
 
 public enum ModTiers implements Tier {
-    CRYSTALLINE(Tiers.IRON.getLevel(), ConfigEntries.crystallineDurability, 8f, 1f, 17,
+    CRYSTALLINE(Tiers.IRON.getLevel(), ModConfig.crystallineDurability.get(), 8f, 1f, 17,
             Ingredient.of(ModBlocks.CRYSTAL_SHARD.get(), ModBlocks.VOID_CRYSTAL_SHARD.get()))/*,
     RELIC(MiningLevels.NETHERITE, 3145, 10f, 4f, 0,
             Ingredient.empty())*/

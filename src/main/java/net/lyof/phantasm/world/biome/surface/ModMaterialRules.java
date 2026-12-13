@@ -2,7 +2,7 @@ package net.lyof.phantasm.world.biome.surface;
 
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.mixin.access.NoiseGeneratorSettingsMixin;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -22,7 +22,7 @@ public class ModMaterialRules {
 
     public static SurfaceRules.RuleSource createPhantasmRules() {
 
-        int start = ConfigEntries.rawPurpurStart;
+        int start = ModConfig.rawPurpurStart.get();
         SurfaceRules.ConditionSource band_y_below = SurfaceRules.verticalGradient("raw_purpur_stripes_below1",
                 VerticalAnchor.absolute(start + 21), VerticalAnchor.absolute(start + 23));
         SurfaceRules.ConditionSource band_y_above = SurfaceRules.not(SurfaceRules.verticalGradient("raw_purpur_stripes_above1",
@@ -72,7 +72,7 @@ public class ModMaterialRules {
         );
 
 
-        return ConfigEntries.doRawPurpur ? raw_purpur_stripes : SurfaceRules.sequence();
+        return ModConfig.doRawPurpur.get() ? raw_purpur_stripes : SurfaceRules.sequence();
     }
 
     public static void addModMaterialRules(MinecraftServer server, ResourceKey<LevelStem> dimensionKey) {

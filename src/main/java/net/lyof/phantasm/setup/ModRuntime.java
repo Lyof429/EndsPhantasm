@@ -7,7 +7,7 @@ import net.lcc.sollib.api.common.SolRegistries;
 import net.lcc.sollib.api.common.config.builder.JsonBuilder;
 import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.world.biome.EndDataCompat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biomes;
@@ -16,8 +16,8 @@ import java.util.List;
 
 public class ModRuntime {
     public static void load() {
-        SolRegistries.Data.RUNTIME.addJson(Identifier.of("minecraft", "dimension/the_end.json"),
-                Common::changeBiomeSource);
+        //SolRegistries.Data.RUNTIME.addJson(Identifier.of("minecraft", "dimension/the_end.json"),
+        //        Common::changeBiomeSource);
 
         // Huge thanks to Ice (https://linktr.ee/icycrystal) for these noise values
         SolRegistries.Data.RUNTIME.addJson(Identifier.of("minecraft", "worldgen/noise_settings/end.json"),
@@ -29,7 +29,7 @@ public class ModRuntime {
 
         SolRegistries.Data.RUNTIME.addJson(Identifier.of("minecraft", "advancements/end/elytra.json"),
                 Common::changeElytraParent,
-                () -> ConfigEntries.elytraChallenge);
+                ModConfig.elytraChallenge);
     }
 
     public static void loadClient() {
@@ -45,7 +45,7 @@ public class ModRuntime {
     }
 
     private static class Common {
-        public static JsonObject changeBiomeSource(JsonObject json) {
+        public static JsonObject changeBiomeSource(JsonObject json) {/*
             if (json == null) {
                 json = getJson("""
                         { "type": "minecraft:the_end", "generator": { "type": "minecraft:noise", "biome_source":
@@ -160,9 +160,9 @@ public class ModRuntime {
                     double customStep = 0;
                     for (Pair<ResourceLocation, Double> entry : EndDataCompat.getEnabledWeightedBiomes())
                         customStep += entry.getSecond();
-                    double highlandsRange = (pMax - pMin) * (ConfigEntries.endHighlandsWeight / (customStep + ConfigEntries.endHighlandsWeight));
+                    double highlandsRange = (pMax - pMin) * (ModConfig.endHighlandsWeight / (customStep + ModConfig.endHighlandsWeight));
                     double highlandsStep = customCount == 1 ? highlandsRange : highlandsRange / (customCount - 1);
-                    double customRange = (pMax - pMin) * (customStep / (customStep + ConfigEntries.endHighlandsWeight));
+                    double customRange = (pMax - pMin) * (customStep / (customStep + ModConfig.endHighlandsWeight));
 
 
                     double min = pMin;
@@ -197,11 +197,11 @@ public class ModRuntime {
                             .asMap().replace("biomes", endEntries);
                 }
             }
-
+*/
             return json;
         }
 
-        public static JsonObject changeNoiseRouter(JsonObject json) {
+        public static JsonObject changeNoiseRouter(JsonObject json) {/*
             if (json.getAsJsonObject("noise_router").get("temperature").isJsonPrimitive()) {
 
                 JsonElement temperature = getJson("""
@@ -214,11 +214,12 @@ public class ModRuntime {
                           }
                         }""");
                 temperature.getAsJsonObject().getAsJsonObject("argument")
-                        .addProperty("xz_scale", ConfigEntries.noiseScale > 0 ? 1 / ConfigEntries.noiseScale : 1);
+                        .addProperty("xz_scale", ModConfig.noiseScale > 0 ? 1 / ModConfig.noiseScale : 1);
 
                 json.getAsJsonObject().getAsJsonObject("noise_router")
                         .asMap().replace("temperature", temperature);
             }
+            */
 
 
             if (EndDataCompat.getCompatibilityMode() == EndDataCompat.Mode.CUSTOM) {
@@ -234,6 +235,7 @@ public class ModRuntime {
                         .asMap().replace("final_density", new JsonPrimitive("phantasm:final_density"));
             }
 
+            /*
             JsonObject baseRules = json.getAsJsonObject("surface_rule");
             JsonArray sequence = new JsonArray();
             for (Pair<ResourceLocation, JsonObject> biome : EndDataCompat.getCustomRules()) {
@@ -258,7 +260,7 @@ public class ModRuntime {
                     }""").getAsJsonObject();
             rules.add("sequence", sequence);
             json.asMap().replace("surface_rule", rules);
-
+            */
             return json;
         }
 

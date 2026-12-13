@@ -1,6 +1,6 @@
 package net.lyof.phantasm.mixin;
 
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.DragonFireball;
@@ -20,7 +20,7 @@ public abstract class DragonFireballMixin extends AbstractHurtingProjectile {
 
     @Inject(method = "onHit", at = @At("TAIL"))
     public void explode(HitResult hitResult, CallbackInfo ci) {
-        if (!(hitResult instanceof EntityHitResult entityHitResult) || !this.ownedBy(entityHitResult.getEntity()) && ConfigEntries.explosiveFireballs)
+        if (!(hitResult instanceof EntityHitResult entityHitResult) || !this.ownedBy(entityHitResult.getEntity()) && ModConfig.explosiveFireballs.get())
             this.level().explode((DragonFireball) (Object) this, this.getX(), this.getY() + 0.5, this.getZ(),
                     3, true, Level.ExplosionInteraction.MOB);
     }

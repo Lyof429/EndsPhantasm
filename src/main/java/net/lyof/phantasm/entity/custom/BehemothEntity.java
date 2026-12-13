@@ -3,7 +3,7 @@ package net.lyof.phantasm.entity.custom;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.entity.client.animation.BehemothAnimation;
 import net.lyof.phantasm.entity.goal.BehemothAttackGoal;
 import net.lyof.phantasm.entity.goal.SleepGoal;
@@ -167,7 +167,7 @@ public class BehemothEntity extends Monster implements Enemy {
             this.setTarget(null);
 
         if (!this.isAngry() && this.tickCount % 20 == 0) {
-            this.playSound(ModSounds.BEHEMOTH_AMBIENT, (float) ConfigEntries.behemothSnoringVolume, 1);
+            this.playSound(ModSounds.BEHEMOTH_AMBIENT, ModConfig.behemothSnoringVolume.get().floatValue(), 1);
             if (this.level().isClientSide() && this.getRandom().nextInt(2) == 0)
                 this.level().addParticle(ModParticles.ZZZ,
                         this.getX() - Math.sin(-this.getYRot() * Math.PI / 180), this.getY() + 0.3,

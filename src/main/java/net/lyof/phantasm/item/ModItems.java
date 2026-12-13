@@ -6,7 +6,7 @@ import net.lcc.sollib.api.common.registry.holder.ItemHolder;
 import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.entity.custom.ChoralArrowEntity;
 import net.lyof.phantasm.item.custom.*;
@@ -75,7 +75,7 @@ public class ModItems {
 
     public static final ItemHolder CHORUS_FRUIT_SALAD = register("chorus_fruit_salad",
             () -> new ChorusFruitSaladItem(new FabricItemSettings().food(ModFoods.CHORUS_SALAD).craftRemainder(Items.BOWL)
-                    .stacksTo(ConfigEntries.chorusSaladStack)))
+                    .stacksTo(ModConfig.chorusSaladStack.get())))
             .withTags(ConventionalItemTags.FOODS)
             .withModel(ModelTemplates.FLAT_ITEM);
 
@@ -93,10 +93,10 @@ public class ModItems {
             .withModel(ModelTemplates.FLAT_ITEM);
 
     public static final ItemHolder POMB_SLICE = register("pomb_slice",
-            () -> new CorrosiveFoodItem(ConfigEntries.pombSliceCorrosive, new FabricItemSettings().food(ModFoods.POMB_SLICE)))
+            () -> new CorrosiveFoodItem(ModConfig.pombSliceCorrosive.get(), new FabricItemSettings().food(ModFoods.POMB_SLICE)))
             .withTags(ConventionalItemTags.FOODS).withModel(ModelTemplates.FLAT_ITEM);
     public static final ItemHolder POP_ROCK_CANDY = register("pop_rock_candy",
-            () -> new CorrosiveFoodItem(ConfigEntries.popRockCandyCorrosive, new FabricItemSettings().food(ModFoods.POP_ROCK_CANDY)))
+            () -> new CorrosiveFoodItem(ModConfig.popRockCandyCorrosive.get(), new FabricItemSettings().food(ModFoods.POP_ROCK_CANDY)))
             .withTags(ConventionalItemTags.FOODS).withModel(ModelTemplates.FLAT_ITEM);
 
     public static final ItemHolder MUSIC_DISC_ABRUPTION = register("music_disc_abruption",

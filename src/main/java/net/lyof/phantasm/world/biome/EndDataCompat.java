@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
 import net.fabricmc.loader.api.FabricLoader;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -13,15 +13,15 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public class EndDataCompat {
-    public static void register() {
+    public static void register() {/*
         add(ModBiomes.DREAMING_DEN.location(),
-                () -> Math.max(ConfigEntries.dreamingDenWeight, 0));
+                () -> Math.max(ModConfig.dreamingDenWeight, 0));
         add(ModBiomes.ACIDBURNT_ABYSSES.location(),
-                () -> Math.max(ConfigEntries.acidburntAbyssesWeight, 0));
+                () -> Math.max(ModConfig.acidburntAbyssesWeight, 0));*/
     }
 
-    public static EndDataCompat.Mode getCompatibilityMode() {
-        return switch (ConfigEntries.datapackMode) {
+    public static EndDataCompat.Mode getCompatibilityMode() {/*
+        return switch (ModConfig.datapackMode) {
             case "automatic" -> {
                 if (FabricLoader.getInstance().isModLoaded("nullscape"))
                     yield Mode.NULLSCAPE;
@@ -31,7 +31,8 @@ public class EndDataCompat {
             case "default" -> Mode.DEFAULT;
             case "nullscape" -> Mode.NULLSCAPE;
             default -> Mode.CUSTOM;
-        };
+        };*/
+        return Mode.CUSTOM;
     }
 
 

@@ -1,6 +1,6 @@
 package net.lyof.phantasm.item.custom;
 
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +15,7 @@ public class ChorusFruitSaladItem extends DescribedItem {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
-        if (world instanceof ServerLevel server && user.canChangeDimensions() && !user.isShiftKeyDown() && ConfigEntries.chorusSaladTeleportation) {
+        if (world instanceof ServerLevel server && user.canChangeDimensions() && !user.isShiftKeyDown() && ModConfig.chorusSaladTeleportation.get()) {
             ResourceKey<Level> registryKey = world.dimension() == Level.END ? Level.OVERWORLD : Level.END;
             ServerLevel serverWorld = server.getServer().getLevel(registryKey);
             if (serverWorld == null)

@@ -2,7 +2,8 @@ package net.lyof.phantasm.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lcc.sollib.core.Identifier;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -17,7 +18,7 @@ public class FireworkRocketItemMixin {
     @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isFallFlying()Z"))
     public boolean cancelBoost(Player instance, Operation<Boolean> original) {
         if (instance instanceof ServerPlayer player) {
-            Advancement freetheend = player.getServer().getAdvancements().getAdvancement(new ResourceLocation(ConfigEntries.elytraBoostAdvancement));
+            Advancement freetheend = player.getServer().getAdvancements().getAdvancement(Identifier.of(ModConfig.elytraBoostAdvancement.get()));
             if ((freetheend == null || player.getAdvancements().getOrStartProgress(freetheend).isDone()) && original.call(instance)) {
                 instance.swing(instance.getUsedItemHand(), true);
                 return true;

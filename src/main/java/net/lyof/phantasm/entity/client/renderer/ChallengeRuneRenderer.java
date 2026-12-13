@@ -8,7 +8,7 @@ import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.block.challenge.Challenge;
 import net.lyof.phantasm.block.custom.ChallengeRuneBlock;
 import net.lyof.phantasm.block.entity.ChallengeRuneBlockEntity;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.entity.access.Challenger;
 import net.lyof.phantasm.util.RenderHelper;
 import net.minecraft.client.Minecraft;
@@ -115,7 +115,7 @@ public class ChallengeRuneRenderer implements BlockEntityRenderer<ChallengeRuneB
 
                 float radius = Challenge.R * Math.min(40, self.tick + tickDelta) / 40f;
 
-                if (ConfigEntries.altChallengeBarrier) {
+                if (ModConfig.altChallengeBarrier.get()) {
                     matrices.mulPose(Axis.YP.rotationDegrees(self.tick + tickDelta));
 
                     RenderHelper.renderCube(matrices, vertexConsumers.getBuffer(RenderType.eyes(RUNE_BARRIER_TEXTURE)), light,

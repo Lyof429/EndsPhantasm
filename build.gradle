@@ -81,6 +81,7 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 	include(implementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.2")))
 	modImplementation "maven.modrinth:sollib:${project.sollib_version}"
+	modImplementation "maven.modrinth:lithostitched:${project.lithostitched_version}"
 
 	// Farmer's Delight
 	modCompileOnly "maven.modrinth:farmers-delight-refabricated:${project.farmersdelight_version}"

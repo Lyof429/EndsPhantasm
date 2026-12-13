@@ -3,7 +3,7 @@ package net.lyof.phantasm.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.lyof.phantasm.block.ModBlocks;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelWriter;
@@ -25,7 +25,7 @@ public abstract class SpikeFeatureMixin {
                                   SpikeFeature.EndSpike spike) {
 
         double crying = (pos.getY() - 70) / (spike.getHeight() - 70d);
-        if (state.is(Blocks.OBSIDIAN) && ConfigEntries.prettyTowers) {
+        if (state.is(Blocks.OBSIDIAN) && ModConfig.prettyTowers.get()) {
             if (Math.random() < crying * crying * crying)
                 state = Blocks.CRYING_OBSIDIAN.defaultBlockState();
             else if (Math.random() < 0.35)

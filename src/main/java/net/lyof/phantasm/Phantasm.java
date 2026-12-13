@@ -16,6 +16,7 @@ import net.lyof.phantasm.effect.ModEffects;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.entity.access.PolyppieCarrier;
 import net.lyof.phantasm.entity.custom.PolyppieEntity;
+import net.lyof.phantasm.entity.custom.PolyppieVariant;
 import net.lyof.phantasm.item.ModItemGroups;
 import net.lyof.phantasm.item.ModItems;
 import net.lyof.phantasm.particle.ModParticles;
@@ -103,7 +104,7 @@ public class Phantasm implements ModInitializer {
 			packet.writeInt(0);
 			packets.add(packet);
 
-			PolyppieEntity.Variant.write(packets);
+			PolyppieVariant.write(packets);
 
 			packets.forEach(p -> ServerPlayNetworking.send(player, ModPackets.INITIALIZE, p));
 		});

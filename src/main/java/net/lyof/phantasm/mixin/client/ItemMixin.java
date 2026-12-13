@@ -1,6 +1,6 @@
 package net.lyof.phantasm.mixin.client;
 
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.setup.ModTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -23,7 +23,7 @@ public class ItemMixin {
     public void showCrystalBonus(ItemStack stack, @Nullable Level world, List<Component> tooltip, TooltipFlag context, CallbackInfo ci) {
         if (stack.is(ModTags.Items.XP_BOOSTED) && Minecraft.getInstance().player != null) {
             tooltip.add(Component.translatable("tooltip.xp_boosted").withStyle(ChatFormatting.GREEN));
-            String bonus = Math.round((float) ConfigEntries.crystallineXpBoost * Minecraft.getInstance().player.experienceLevel) + "%";
+            String bonus = Math.round(ModConfig.crystallineXpBoost.get() * Minecraft.getInstance().player.experienceLevel) + "%";
             tooltip.add(Component.translatable("tooltip.xp_boosted.value", bonus).withStyle(ChatFormatting.GREEN));
         }
     }

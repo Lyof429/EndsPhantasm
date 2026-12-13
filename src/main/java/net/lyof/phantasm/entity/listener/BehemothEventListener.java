@@ -1,6 +1,6 @@
 package net.lyof.phantasm.entity.listener;
 
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.entity.custom.BehemothEntity;
 import net.lyof.phantasm.setup.ModTags;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +25,7 @@ public class BehemothEventListener implements GameEventListener {
 
     @Override
     public int getListenerRadius() {
-        return ConfigEntries.behemothAggroRange;
+        return ModConfig.behemothDetectionRange.get();
     }
 
     @Override
@@ -33,7 +33,7 @@ public class BehemothEventListener implements GameEventListener {
         if (event.is(ModTags.GameEvents.BEHEMOTH_CAN_LISTEN) && !(emitter.sourceEntity() instanceof BehemothEntity)) {
             if (emitter.sourceEntity() instanceof Player player && !player.isCreative() && !player.isSpectator()) {
                 if (player.isShiftKeyDown()) {
-                    if (player.distanceTo(behemoth) < ConfigEntries.behemothSneakAggroRange)
+                    if (player.distanceTo(behemoth) < ModConfig.behemothSneakDetectionRange.get())
                         behemoth.setTarget(player);
                 } else
                     behemoth.setTarget(player);

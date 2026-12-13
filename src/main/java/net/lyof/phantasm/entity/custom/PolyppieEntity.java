@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
-public class PolyppieEntity extends TamableAnimal implements VariantHolder<PolyppieEntity.Variant> {
+public class PolyppieEntity extends TamableAnimal implements VariantHolder<PolyppieVariant> {
     private static final EntityDataAccessor<ItemStack> ITEM_STACK = SynchedEntityData.defineId(PolyppieEntity.class,
             EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<ResourceLocation> VARIANT = SynchedEntityData.defineId(PolyppieEntity.class,
@@ -98,7 +98,7 @@ public class PolyppieEntity extends TamableAnimal implements VariantHolder<Polyp
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.getEntityData().define(ITEM_STACK, ItemStack.EMPTY);
-        this.getEntityData().define(VARIANT, Variant.DEFAULT_ID);
+        this.getEntityData().define(VARIANT, PolyppieVariant.DEFAULT_ID);
         this.getEntityData().define(PAUSED, false);
         this.getEntityData().define(PLAYING, false);
     }
@@ -129,7 +129,7 @@ public class PolyppieEntity extends TamableAnimal implements VariantHolder<Polyp
         this.tickCount = nbt.getLong("TickCount");
 
         this.setSoundKey(nbt.getInt("SoundKey"));
-        this.setVariant(Variant.get(new ResourceLocation(nbt.getString("Variant"))));
+        this.setVariant(PolyppieVariant.get(new ResourceLocation(nbt.getString("Variant"))));
         this.setPaused(nbt.getBoolean("Paused"));
     }
 
@@ -197,12 +197,12 @@ public class PolyppieEntity extends TamableAnimal implements VariantHolder<Polyp
     }
 
     @Override
-    public Variant getVariant() {
-        return Variant.get(this.getEntityData().get(VARIANT));
+    public PolyppieVariant getVariant() {
+        return PolyppieVariant.get(this.getEntityData().get(VARIANT));
     }
 
     @Override
-    public void setVariant(Variant variant) {
+    public void setVariant(PolyppieVariant variant) {
         this.getEntityData().set(VARIANT, variant.id);
     }
 
@@ -319,7 +319,7 @@ public class PolyppieEntity extends TamableAnimal implements VariantHolder<Polyp
             return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
 
-        Variant variant = Variant.get(stack);
+        PolyppieVariant variant = PolyppieVariant.get(stack);
         if (variant != null && variant != this.getVariant()) {
             if (!this.level().isClientSide())
                 this.setVariant(variant);
@@ -481,76 +481,6 @@ public class PolyppieEntity extends TamableAnimal implements VariantHolder<Polyp
                     return false;
             }
             return true;
-        }
-    }
-
-
-    public static class Variant {
-        private static final ResourceLocation DEFAULT_ID = Phantasm.MOD.makeID("/default");
-        private static Variant DEFAULT = null;
-        private static final Map<ResourceLocation, Variant> instances = new HashMap<>();
-
-        public final ResourceLocation id;
-        public final Item coral;
-        public final ResourceLocation texture;
-
-        public static Variant getDefault() {
-            if (DEFAULT == null)
-                DEFAULT = new Variant(DEFAULT_ID, ModBlocks.CHORAL_BLOCK.get().asItem(), Phantasm.MOD.makeID("textures/entity/polyppie/polyppie.png"));
-            return DEFAULT;
-        }
-
-        protected Variant(ResourceLocation id, Item coral, ResourceLocation texture) {
-            this.id = id;
-            this.coral = coral;
-            this.texture = texture;
-        }
-
-        public static void read(ResourceLocation id, JsonObject json) {
-            if (json.has("coral") && json.has("texture")) {
-                Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(json.get("coral").getAsString()));
-                if (item != Items.AIR)
-                    instances.putIfAbsent(id, new Variant(id, item, new ResourceLocation(json.get("texture").getAsString())));
-            }
-        }
-
-        public static void clear() {
-            instances.clear();
-        }
-
-        public static Variant get(ResourceLocation id) {
-            return instances.getOrDefault(id, getDefault());
-        }
-
-        public static Variant get(ItemStack stack) {
-            if (stack.is(getDefault().coral))
-                return DEFAULT;
-            for (Map.Entry<ResourceLocation, Variant> entry : instances.entrySet()) {
-                if (stack.is(entry.getValue().coral))
-                    return entry.getValue();
-            }
-            return null;
-        }
-
-        public static void read(FriendlyByteBuf packet) {
-            ResourceLocation id = packet.readResourceLocation();
-            Item coral = BuiltInRegistries.ITEM.get(packet.readResourceLocation());
-            ResourceLocation texture = packet.readResourceLocation();
-
-            instances.putIfAbsent(id, new Variant(id, coral, texture));
-        }
-
-        public static void write(List<FriendlyByteBuf> packets) {
-            for (Map.Entry<ResourceLocation, Variant> entry : instances.entrySet()) {
-                FriendlyByteBuf packet = PacketByteBufs.create();
-                packet.writeInt(1);
-
-                packet.writeResourceLocation(entry.getKey());
-                packet.writeResourceLocation(BuiltInRegistries.ITEM.getKey(entry.getValue().coral));
-                packet.writeResourceLocation(entry.getValue().texture);
-
-                packets.add(packet);
-            }
         }
     }
 }

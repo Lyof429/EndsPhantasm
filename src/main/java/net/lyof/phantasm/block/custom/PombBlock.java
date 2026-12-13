@@ -1,6 +1,6 @@
 package net.lyof.phantasm.block.custom;
 
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.effect.ModEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -40,8 +40,8 @@ public class PombBlock extends FallingBlock {
     public void onBrokenAfterFall(Level world, BlockPos pos, FallingBlockEntity fallingBlockEntity) {
         for (Entity entity : world.getEntities(null, new AABB(pos).inflate(5))) {
             if (entity instanceof LivingEntity living) {
-                living.hurt(living.damageSources().dragonBreath(), (float) ConfigEntries.fallingPombDamage);
-                living.addEffect(new MobEffectInstance(ModEffects.CORROSION.get(), ConfigEntries.fallingPombDuration, ConfigEntries.fallingPombAmplifier));
+                living.hurt(living.damageSources().dragonBreath(), ModConfig.fallingPombDamage.get().floatValue());
+                living.addEffect(new MobEffectInstance(ModEffects.CORROSION.get(), ModConfig.fallingPombDuration.get(), ModConfig.fallingPombAmplifier.get()));
                 entity.setDeltaMovement(entity.position().add(0, 0.5, 0).subtract(pos.getCenter()).normalize().scale(3));
             }
         }

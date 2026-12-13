@@ -1,6 +1,6 @@
 package net.lyof.phantasm.mixin;
 
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.EnderMan;
@@ -27,6 +27,6 @@ public abstract class EnderManMixin extends Monster {
         List<EnderDragon> list = player.level().getEntities(EntityTypeTest.forClass(EnderDragon.class),
                 new AABB(player.blockPosition()).inflate(100),
                 a -> true);
-        if (ConfigEntries.passiveEndermen && !list.isEmpty()) cir.setReturnValue(false);
+        if (ModConfig.passiveEndermen.get() && !list.isEmpty()) cir.setReturnValue(false);
     }
 }

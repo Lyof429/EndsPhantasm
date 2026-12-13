@@ -1,6 +1,6 @@
 package net.lyof.phantasm.block.custom;
 
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -54,7 +54,7 @@ public class SubwooferBlock extends FacingBlock {
             if (b) {
                 List<UUID> affected = new ArrayList<>();
 
-                for (int i = 1; i < ConfigEntries.subwooferRange; i++) {
+                for (int i = 1; i < ModConfig.subwooferRange.get(); i++) {
                     p = pos.mutable().relative(dir, i);
                     if (world.getBlockState(p).is(BlockTags.OCCLUDES_VIBRATION_SIGNALS)) return;
 

@@ -9,6 +9,7 @@ import net.lyof.phantasm.entity.access.Challenger;
 import net.lyof.phantasm.entity.access.PolyppieCarrier;
 import net.lyof.phantasm.entity.custom.BehemothEntity;
 import net.lyof.phantasm.entity.custom.PolyppieEntity;
+import net.lyof.phantasm.entity.custom.PolyppieVariant;
 import net.lyof.phantasm.screen.access.PolyppieInventory;
 import net.lyof.phantasm.setup.compat.VinURLCompat;
 import net.lyof.phantasm.sound.ModSounds;
@@ -77,7 +78,7 @@ public class ModPackets {
             if (eventType == 0)
                 ReloadListener.Client.preload();
             else if (eventType == 1)
-                PolyppieEntity.Variant.read(buf);
+                PolyppieVariant.read(buf);
         }
 
         public static void behemothWakesUp(Minecraft client, ClientPacketListener handler, FriendlyByteBuf buf, PacketSender responseSender) {

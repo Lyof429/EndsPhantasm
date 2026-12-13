@@ -2,7 +2,7 @@ package net.lyof.phantasm.entity.custom;
 
 import net.fabricmc.fabric.api.tag.convention.v1.ConventionalEntityTypeTags;
 import net.lyof.phantasm.block.custom.SubwooferBlock;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.effect.ModEffects;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.item.ModItems;
@@ -55,7 +55,7 @@ public class ChoralArrowEntity extends Arrow {
             super.doPostHurtEffects(target);
             if (!target.getType().is(ConventionalEntityTypeTags.BOSSES))
                 target.addEffect(new MobEffectInstance(ModEffects.CHARM.get(), target instanceof Player ?
-                        ConfigEntries.choralArrowCharmPlayer : ConfigEntries.choralArrowCharm, 0));
+                        ModConfig.choralArrowCharmPlayer.get() : ModConfig.choralArrowCharm.get(), 0));
         }
     }
 
@@ -100,7 +100,7 @@ public class ChoralArrowEntity extends Arrow {
 
             Vec3 direction = this.getDeltaMovement().normalize();
             Vec3 position = this.position();
-            int range = ConfigEntries.choralArrowCrossbowRange;
+            int range = ModConfig.choralArrowCrossbowRange.get();
 
             List<UUID> affected = new ArrayList<>();
 

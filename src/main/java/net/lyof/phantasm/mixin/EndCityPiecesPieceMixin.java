@@ -4,7 +4,7 @@ import net.lcc.sollib.core.Identifier;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.ModBlocks;
 import net.lyof.phantasm.block.entity.ChallengeRuneBlockEntity;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -39,13 +39,11 @@ public abstract class EndCityPiecesPieceMixin extends TemplateStructurePiece {
 
     @Inject(method = "handleDataMarker", at = @At("HEAD"), cancellable = true)
     public void placeElytraChallenge(String metadata, BlockPos pos, ServerLevelAccessor world, RandomSource random, BoundingBox boundingBox, CallbackInfo ci) {
-        if (ConfigEntries.elytraChallenge && metadata.startsWith("Elytra") && this.makeTemplateLocation().equals(STRUCTURE_ID)) {
-            if (ConfigEntries.elytraChallengeOffset.size() < 3) ConfigEntries.elytraChallengeOffset = List.of(0d, 2d, 8d);
-
+        if (ModConfig.elytraChallenge.get() && metadata.startsWith("Elytra") && this.makeTemplateLocation().equals(STRUCTURE_ID)) {
             Direction axis = this.placeSettings.getRotation().rotate(Direction.SOUTH);
-            pos = pos.relative(axis.getClockWise(), ConfigEntries.elytraChallengeOffset.get(0).intValue())
-                    .below(ConfigEntries.elytraChallengeOffset.get(1).intValue())
-                    .relative(axis, ConfigEntries.elytraChallengeOffset.get(2).intValue());
+            pos = pos.relative(axis.getClockWise(), ModConfig.elytraChallengeOffset.get().get(0))
+                    .below(ModConfig.elytraChallengeOffset.get().get(1))
+                    .relative(axis, ModConfig.elytraChallengeOffset.get().get(2));
             world.setBlock(pos, ModBlocks.CHALLENGE_RUNE.get().defaultBlockState(), Block.UPDATE_ALL);
 
             if (world.getBlockEntity(pos) instanceof ChallengeRuneBlockEntity rune) {

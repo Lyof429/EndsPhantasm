@@ -2,7 +2,7 @@ package net.lyof.phantasm.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.lyof.phantasm.Phantasm;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.effect.ModEffects;
 import net.lyof.phantasm.entity.ModEntities;
 import net.lyof.phantasm.entity.access.Challenger;
@@ -40,7 +40,7 @@ public abstract class PlayerMixin extends LivingEntity implements Challenger, Po
 		ItemStack stack = self.getMainHandItem();
 		if (!stack.is(ModTags.Items.XP_BOOSTED) || !stack.getItem().isCorrectToolForDrops(state)) return original;
 
-		float bonus = 1 + (float) ConfigEntries.crystallineXpBoost * self.experienceLevel / 100f;
+		float bonus = 1 + ModConfig.crystallineXpBoost.get().floatValue() * self.experienceLevel / 100f;
 
 		return original * bonus;
 	}
@@ -115,11 +115,6 @@ public abstract class PlayerMixin extends LivingEntity implements Challenger, Po
 
 			this.polyppie.tick();
 		}
-/*
-		if (this.age % 20 == 0 && this.getChallengeRune() != null && this.getWorld() instanceof ServerWorld server) {
-			ChunkPos chunk = server.getChunk(this.getChallengeRune().getPos()).getPos();
-			server.setChunkForced(chunk.x, chunk.z, this.getChallengeRune().isChallengeRunning());
-		}*/
 	}
 
 	@Inject(method = "dropEquipment", at = @At("HEAD"))

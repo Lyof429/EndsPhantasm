@@ -2,7 +2,7 @@ package net.lyof.phantasm.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.lyof.phantasm.Phantasm;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.effect.ModEffects;
 import net.lyof.phantasm.mixin.access.TheEndGatewayBlockEntityAccessor;
 import net.minecraft.core.BlockPos;
@@ -34,7 +34,7 @@ public abstract class EntityMixin {
 
     @Inject(method = "findDimensionEntryPoint", at = @At("HEAD"), cancellable = true)
     public void spawnInOuterEnd(ServerLevel destination, CallbackInfoReturnable<PortalInfo> cir) {
-        if (destination.dimension() == Level.END && ConfigEntries.outerEndFirst) {
+        if (destination.dimension() == Level.END && ModConfig.outerEndFirst.get()) {
             BlockPos p = new BlockPos(1280, 60, 0);
 
             BlockPos pos = TheEndGatewayBlockEntityAccessor.getExitPos(destination, p);

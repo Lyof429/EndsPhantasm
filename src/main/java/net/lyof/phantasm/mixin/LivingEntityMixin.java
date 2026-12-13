@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.lyof.phantasm.Phantasm;
 import net.lyof.phantasm.block.entity.ChallengeRuneBlockEntity;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.effect.ModEffects;
 import net.lyof.phantasm.entity.access.Challenger;
 import net.lyof.phantasm.entity.access.Corrosive;
@@ -57,7 +57,7 @@ public abstract class LivingEntityMixin extends Entity implements Challenger, Co
         if (!this.hasEffect(ModEffects.CORROSION.get())) return original;
 
         int i = this.getEffect(ModEffects.CORROSION.get()).getAmplifier() + 1;
-        return original * (1 + (float) ConfigEntries.corrosionMultiplier * i);
+        return original * (1 + ModConfig.corrosionMultiplier.get().floatValue() * i);
     }
 
     @WrapMethod(method = "hurt")
@@ -68,7 +68,7 @@ public abstract class LivingEntityMixin extends Entity implements Challenger, Co
         boolean v = original.call(source, amount);
 
         if (source.getEntity() instanceof Corrosive corrosive && corrosive.isCorrosive())
-            this.addEffect(new MobEffectInstance(ModEffects.CORROSION.get(), ConfigEntries.corrosiveDuration, ConfigEntries.corrosiveAmplifier));
+            this.addEffect(new MobEffectInstance(ModEffects.CORROSION.get(), ModConfig.corrosiveDuration.get(), ModConfig.corrosiveAmplifier.get()));
         return v;
     }
 

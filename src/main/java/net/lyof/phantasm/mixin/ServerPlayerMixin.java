@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.lyof.phantasm.Phantasm;
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.lyof.phantasm.entity.access.PolyppieCarrier;
 import net.lyof.phantasm.setup.ModPackets;
 import net.lyof.phantasm.util.MixinAccess;
@@ -43,7 +43,7 @@ public abstract class ServerPlayerMixin extends Entity implements MixinAccess<Bo
 
     @WrapOperation(method = "changeDimension", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;createEndPlatform(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V"))
     public void noPlatform(ServerPlayer instance, ServerLevel world, BlockPos centerPos, Operation<Void> original) {
-        original.call(instance, world, FabricLoader.getInstance().isModLoaded("betterendisland") && !ConfigEntries.outerEndFirst
+        original.call(instance, world, FabricLoader.getInstance().isModLoaded("betterendisland") && !ModConfig.outerEndFirst.get()
                 ? ServerLevel.END_SPAWN_POINT.below() : ServerLevel.END_SPAWN_POINT);
     }
 
@@ -57,7 +57,7 @@ public abstract class ServerPlayerMixin extends Entity implements MixinAccess<Bo
         this.wonGame = false;
 
         if (destination.dimension() == Level.END) {
-            if (!this.phantasm_seenBeginning && ConfigEntries.beginCutscene) {
+            if (!this.phantasm_seenBeginning && ModConfig.beginCutscene.get()) {
                 this.isChangingDimension = true;
                 self.unRide();
                 this.serverLevel().removePlayerImmediately(self, RemovalReason.CHANGED_DIMENSION);

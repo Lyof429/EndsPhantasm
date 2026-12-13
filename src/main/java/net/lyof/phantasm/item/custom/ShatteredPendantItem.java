@@ -1,6 +1,6 @@
 package net.lyof.phantasm.item.custom;
 
-import net.lyof.phantasm.config.ConfigEntries;
+import net.lyof.phantasm.setup.ModConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class ShatteredPendantItem extends DescribedItem {
     public ShatteredPendantItem(Properties settings) {
-        super(settings.rarity(Rarity.RARE).stacksTo(1).durability(ConfigEntries.shatteredPendantDurability).fireResistant());
+        super(settings.rarity(Rarity.RARE).stacksTo(1).durability(ModConfig.shatteredPendantDurability.get()).fireResistant());
     }
 
     @Override
